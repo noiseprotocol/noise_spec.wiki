@@ -20,7 +20,7 @@ Let's design a new public-key encryption tool and format which is:
 
  * **Built on a better private-key format**: We want to use a simple private key format which uses authenticated encryption to avoid tampering and possible fault attacks on the private key, as well as implement the state-of-the-art in resistance to password cracking.  (Unlike existing mformats like PKCS#8, PKCS#12 etc. which are poorly documented, lack authenticated encryption, require complex ASN.1 parsing, and use older password-hashing methods).
 
-* ** Integrates with "Keybox" for distributed private-key backup**: We want to ease private-key backup by allowing private keys to be split into shares and encrypted under other parties' public keys.  This is the "keybox" protocol, TBD separately.
+* ** Built with "Keybox" support for distributed private-key backup**: We want to ease private-key backup by allowing private keys to be split into shares and encrypted under trusted parties' public keys.  In case of private key loss, the trusted parties can then help reconstruct the private key. This is the "keybox" protocol, TBD separately.
 
 == Design
 
@@ -45,3 +45,8 @@ struct {
     opaque mac[32];              /* HMAC-SHA256(mac_key, ciphertext) */
 } NoiseBlock;
 }}}
+
+Notes:
+ * The first 7 bits of temp_pubkey SHALL be random padding - the remaining 521 bits are the P-521 public key; this ensures that the file is indistinguishable from random.
+ * Length of ciphertext is not encoded in the file, and must be determined via other means (e.g. file length).
+ * The key derivation process basically mixes the two separate ECDH results together, using HMAC as a PRF, and one of the ECDH results as a key, the other as a message.  There may be better ways of doing this.  For example, it would be more efficient to do a single combined ECDH op (adding the private keys together; ditto for the public keys), but doing it as separate ops seems more likely to work with existing ECDH HW/SW.
