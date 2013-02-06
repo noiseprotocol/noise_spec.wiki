@@ -51,3 +51,16 @@ Notes:
  * Length of ciphertext is not encoded in the file, and must be determined via other means (e.g. file length).
  * The mac covers the entire file to ensure that even changes to temp_pubkey padding will cause file to be rejected. 
  * The key derivation process basically mixes the two separate ECDH results together, using HMAC as a PRF, and one of the ECDH results as a key, the other as a message.  There may be better ways of doing this.  For example, it would be more efficient to do a single combined ECDH op (adding the private keys together; ditto for the public keys), but doing it as separate ops seems more likely to work with existing ECDH HW/SW.
+
+
+== Key File Format
+
+TBD
+
+== Tool Interface
+
+{{{
+$ noise genkey > my.priv
+$ noise encrypt my.priv recip.pub msg.txt
+$ noise decrypt my.priv recip.pub msg.txt.noise
+}}}
