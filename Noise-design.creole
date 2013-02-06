@@ -1,0 +1,19 @@
+== Goals
+
+A file-encryption tool and format which is:
+
+ * **Simple**: We want a format that can be widely implemented without compatibility problems, or subtle security issues due to parsing or complex feature sets.
+
+ * **Deniable**: Any recipient can generate noise messages to himself which appear to come from any sender.  Thus, it's impossible for a malicious recipient to produce cryptographic evidence that incriminates a sender.  This is like OTR and NaCl, but different from PGP, S/MIME, or Keyczar, which rely on signatures for sender authentication.
+
+ * **Forward secure**: After encryption, only the recipient's private key can decrypt (Unlike NaCl, which uses static-static ECDH).
+
+ * **Indistinguishable from random**: Encrypted files appear as random byte sequences.  No information about sender, recipient, file formats, etc. is revealed.
+
+ * **256-bit security**: Encrypted files may need to remain secure for decades, so we want high security margins.
+
+ * **Authenticated encryption**: Any tampering with a noise file should cause the recipient to reject it as if it contained random junk.  This rules out oracle attacks, malleability attacks, or other issues relevant to PGP or S/MIME.
+
+ * **Standard crypto**: Unlike NaCl, we want to use standard, widely-accepted crypto primitives such as AES, HMAC, SHA256, and ECDH on NIST curves.
+
+ * **Secure private-key format**: Unlike existing private key formats, we want to use authenticated encryption to avoid tampering and possible fault attacks on the private key, as well as implement the state-of-the-art in resistance to password cracking (which is?? - TBD).
