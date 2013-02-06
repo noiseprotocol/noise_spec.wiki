@@ -1,8 +1,6 @@
 == Goals
 
-Not thrilled with existing public-key encryption tools and formats.  
-
-Systems like PGP and S/MIME are overcomplex and dated, and along with Keyczar have issues with combining separate signature and encryption layers and a lack of EC support.  NaCl is simpler but uses nonstandard DJB crypto and has the weaknesses of static-static Diffie-Hellman.
+Existing public-key encryption tools like PGP and S/MIME are overcomplex and dated, and along with Keyczar have issues with combining separate signature and encryption layers and a lack of EC support.  NaCl is simpler but uses nonstandard DJB crypto and has the weaknesses of static-static Diffie-Hellman.
 
 Let's design a new public-key encryption tool and format which is:
 
