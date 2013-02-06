@@ -6,7 +6,7 @@ NaCl was designed for high-speed packet encryption, not file encryption, nonethe
 
 So, let's design a new public-key encryption tool and format which is:
 
- * **Simple**: We want a format that can be widely implemented without the compatibility and security issues which can arise from complex parsing and large feature sets.
+ * **Simple**: We want to avoid the compatibility and security issues which may arise from complex parsing and large feature sets.
 
  * **Deniable**: Any recipient can generate messages to himself which appear to come from any sender.  Thus, it's impossible for a malicious recipient to produce cryptographic evidence that incriminates a sender.  (This is like OTR and NaCl, but different from PGP, S/MIME, or Keyczar, which rely on signatures for sender authentication.)
 
