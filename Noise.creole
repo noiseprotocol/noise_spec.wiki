@@ -52,7 +52,7 @@ Notes:
  * The first 7 bits of temp_pubkey SHALL be random padding - the remaining 521 bits are the P-521 public key; this ensures that the file is indistinguishable from random.
  * Length of ciphertext is not encoded in the file, and must be determined via other means (e.g. file length).
  * The mac covers the entire file to ensure that even changes to temp_pubkey padding will cause file to be rejected. 
- * The key derivation process basically mixes the two separate ECDH results together, using HMAC as a PRF, and one of the ECDH results as a key, the other as a message.  There may be better ways of doing this.  For example, it would be more efficient to do a single combined ECDH op (adding the private keys together; ditto for the public keys), but doing it as separate ops seems more likely to work with existing ECDH HW/SW.
+ * The key derivation process basically mixes the two separate ECDH results together using HMAC as a PRF.  One of the ECDH results is used as the HMAC key, the other as part of the HMAC message.  There may be better ways of doing this.  For example, it would be more efficient to do a single combined ECDH op (adding the private keys together; ditto for the public keys), but doing it as separate ops seems more likely to work with existing ECDH HW/SW.
 
 
 == Key File Format
