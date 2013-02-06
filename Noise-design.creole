@@ -14,7 +14,7 @@ So: Let's design a new public-key encryption tool and format which is:
 
  * **Indistinguishable from random**: Encrypted files appear as random byte sequences.  Unlike PGP, S/MIME, or Keyczar, no metadata about sender, recipient, file formats, etc. is stored in the file.
 
- * **256-bit security**: Encrypted files may need to remain secure for decades, so we want high security margins (Nacl's elliptic curve provides 128-bit security; PGP, S/MIME, and Keyczar would require enormous and slow DSA or RSA keys to achieve such a security level).
+ * **256-bit security**: Encrypted files may need to remain secure for decades, so we want high security margins (Nacl's elliptic curve provides 128-bit security; PGP, S/MIME, and Keyczar would require large and slow DSA or RSA keys to achieve a 256-bit security level).
 
  * **Authenticated encryption**: Any tampering with a noise file should cause the recipient to reject it as if it contained random junk.  This rules out oracle attacks, malleability attacks, or other issues relevant to PGP or S/MIME.
 
