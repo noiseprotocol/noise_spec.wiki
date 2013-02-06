@@ -1,16 +1,18 @@
 == Goals
 
-A file-encryption tool and format which is:
+Not thrilled with existing public-key encryption tools and formats.  Systems like PGP and S/MIME are overcomplex, and along with Keyczar have issues with combining separate signature and encryption layers.  NaCl is simpler but uses nonstandard crypto and has the weaknesses of static-static Diffie-Hellman.
+
+So: Let's design a new public-key encryption tool and format which is:
 
  * **Simple**: We want a format that can be widely implemented without compatibility problems, or subtle security issues due to parsing or complex feature sets.
 
- * **Deniable**: Any recipient can generate noise messages to himself which appear to come from any sender.  Thus, it's impossible for a malicious recipient to produce cryptographic evidence that incriminates a sender.  This is like OTR and NaCl, but different from PGP, S/MIME, or Keyczar, which rely on signatures for sender authentication.
+ * **Deniable**: Any recipient can generate messages to himself which appear to come from any sender.  Thus, it's impossible for a malicious recipient to produce cryptographic evidence that incriminates a sender.  This is like OTR and NaCl, but different from PGP, S/MIME, or Keyczar, which rely on signatures for sender authentication.
 
  * **Forward secure**: After encryption, only the recipient's private key can decrypt (Unlike NaCl, which uses static-static ECDH).
 
  * **Indistinguishable from random**: Encrypted files appear as random byte sequences.  Unlike PGP, S/MIME, or Keyczar, no metadata about sender, recipient, file formats, etc. is stored in the file.
 
- * **256-bit security**: Encrypted files may need to remain secure for decades, so we want high security margins.
+ * **256-bit security**: Encrypted files may need to remain secure for decades, so we want high security margins (Nacl's elliptic curve provides 128-bit security; PGP, S/MIME, and Keyczar would require enormous and slow DSA or RSA keys to achieve such a security level).
 
  * **Authenticated encryption**: Any tampering with a noise file should cause the recipient to reject it as if it contained random junk.  This rules out oracle attacks, malleability attacks, or other issues relevant to PGP or S/MIME.
 
