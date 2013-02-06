@@ -24,7 +24,7 @@ So, let's design a new public-key encryption tool and format which is:
 
 * ** Built with "Keybox" support for distributed private-key backup**: We want to ease private-key backup by allowing private keys to be split into shares and encrypted under trusted parties' public keys.  In case of private key loss, the trusted parties can then help reconstruct the private key. This is the "keybox" protocol, TBD separately.
 
-== Noise Block File Format
+== File Format
 
 Initial Keys:
  * **send**: Sender EC keypair on NIST P-521 curve
@@ -39,7 +39,7 @@ Key Derivation:
   mac_key = HMAC-SHA256(ecdh_1, ecdh_2 || "noise_v1_mac")
 }}}
 
-File Format:
+Noise Block:
 {{{
 struct {
     opaque temp_pubkey[66];      /* padded X coord for temp public key */
@@ -55,7 +55,7 @@ Notes:
  * The key derivation process basically mixes the two separate ECDH results together using HMAC as a PRF.  One of the ECDH results is used as the HMAC key, the other as part of the HMAC message.  There may be better ways of doing this.  For example, it would be more efficient to do a single combined ECDH op (adding the private keys together; ditto for the public keys), but doing it as separate ops seems more likely to work with existing ECDH HW/SW.
 
 
-== Noise Key File Format
+== Private Key Format
 
 TBD
 
