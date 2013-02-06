@@ -8,11 +8,11 @@ Let's design a new public-key encryption tool and format which is:
 
  * **Deniable**: Any recipient can generate messages to himself which appear to come from any sender.  Thus, it's impossible for a malicious recipient to produce cryptographic evidence that incriminates a sender.  (This is like OTR and NaCl, but different from PGP, S/MIME, or Keyczar, which rely on signatures for sender authentication.)
 
- * **Forward secure**: After encryption, only the recipient's private key can decrypt (Unlike NaCl, which uses static-static ECDH).
+ * **Forward secure**: After encryption, only the recipient's private key can decrypt.  (Unlike NaCl, which uses static-static ECDH).
 
  * **Indistinguishable from random**: Encrypted files appear as random byte sequences.  (Unlike PGP, S/MIME, or Keyczar, no metadata about sender, recipient, file formats, etc. is stored in the file.)
 
- * **256-bit secure**: Encrypted files may need to remain secure for decades, so we want high security margins (Nacl's elliptic curve provides 128-bit security; PGP, S/MIME, and Keyczar would require large and slow DSA or RSA keys to achieve a 256-bit security level).
+ * **256-bit secure**: Encrypted files may need to remain secure for decades, so we want high security margins. (Nacl's elliptic curve provides 128-bit security; PGP, S/MIME, and Keyczar would require large and slow DSA or RSA keys to achieve a 256-bit security level).
 
  * **Authenticated**: Tampering with an encrypted file should cause the recipient to reject it as if it contained random junk.  (This rules out oracle attacks, malleability attacks, or other issues relevant to PGP or S/MIME.)
 
