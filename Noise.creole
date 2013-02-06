@@ -1,8 +1,10 @@
 == Goals
 
-Existing public-key encryption tools like PGP and S/MIME are overcomplex and dated, and along with Keyczar have issues with combining separate signature and encryption layers and a lack of EC support.  NaCl is simpler but uses nonstandard DJB crypto and has the weaknesses of static-static Diffie-Hellman.
+Existing public-key encryption tools like PGP and S/MIME are overcomplex and dated, and along with Keyczar have some issues due to the combination of separate signature and encryption layers, and a lack of EC support.
 
-Let's design a new public-key encryption tool and format which is:
+NaCl was designed for high-speed packet encryption, not file encryption, nonetheless it could be considered for this use case.  NaCl uses modern elliptic curve cryptography and has a simple API, so is an inspiration.  However, for the file encryption use case speed is less critical, so NaCl's non-standard DJB crypto is a liability.  Also, the use of static-static ECDH as the main asymmetric primitive is undesirable.
+
+So, let's design a new public-key encryption tool and format which is:
 
  * **Simple**: We want a format that can be widely implemented without compatibility problems and security issues due to parsing and complex feature sets.
 
