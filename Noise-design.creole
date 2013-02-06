@@ -8,7 +8,7 @@ A file-encryption tool and format which is:
 
  * **Forward secure**: After encryption, only the recipient's private key can decrypt (Unlike NaCl, which uses static-static ECDH).
 
- * **Indistinguishable from random**: Encrypted files appear as random byte sequences.  No information about sender, recipient, file formats, etc. is revealed.
+ * **Indistinguishable from random**: Encrypted files appear as random byte sequences.  Unlike PGP, S/MIME, or Keyczar, no metadata about sender, recipient, file formats, etc. is stored in the file.
 
  * **256-bit security**: Encrypted files may need to remain secure for decades, so we want high security margins.
 
