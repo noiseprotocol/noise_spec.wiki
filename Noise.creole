@@ -1,18 +1,18 @@
 == Goals
 
-Existing public-key encryption tools like PGP and S/MIME are complex and dated, and along with Keyczar have some issues due to the combination of separate signature and encryption layers, and a lack of EC support.
+Existing public-key encryption tools like PGP and S/MIME are complicated and dated, and along with Keyczar have some issues due to the combination of separate signature and encryption layers, and a lack of EC support.
 
 NaCl was designed for high-speed packet encryption, not file encryption, nonetheless it could be considered for this use case.  NaCl uses modern cryptography and has a simple API.  However, for this use case speed is less critical, so NaCl's non-standard DJB crypto is a liability.  Also, the use of static-static ECDH as the main asymmetric primitive is undesirable.
 
 So, let's design a new public-key encryption tool and format which is:
 
- * **Simple**: We want to avoid the compatibility and security issues which may arise from complex parsing and large feature sets.
+ * **Simple**: We want to avoid the compatibility and security issues which arise from complex parsing and large feature sets.
 
  * **Deniable**: Messages can be sent so that the receiver can authenticate them, but cannot produce cryptographic evidence that incriminates the sender.  (This is like OTR and NaCl, but different from PGP, S/MIME, or Keyczar, which rely on signatures for sender authentication.)
 
  * **Forward secure**: After encryption, only the recipient's private key can decrypt.  (Unlike NaCl, which uses static-static ECDH).
 
- * **Indistinguishable from random**: Encrypted files appear as random byte sequences.  (Unlike PGP, S/MIME, or Keyczar, no metadata about sender, recipient, file formats, etc. is stored in the file.)
+ * **Indistinguishable from random**: Encrypted files appear as random byte sequences.  (Unlike PGP, S/MIME, or Keyczar, no metadata about sender, recipient, file formats, etc. is stored in the file.  An attacker cannot distinguish a Noise message from random data.)
 
  * **256-bit secure**: Encrypted files may need to remain secure for decades, so we want high security margins. (Nacl's elliptic curve provides 128-bit security; PGP, S/MIME, and Keyczar would require large and slow DSA or RSA keys to achieve a 256-bit security level).
 
@@ -34,14 +34,14 @@ So, let's design a new public-key encryption tool and format which is:
 
 Noise can encrypt messages using public keys or passwords.  (Noise password encryption is used to protect Noise private keys, though it can be used to encrypt general files).
 
-Noise public key messages can be anonymous or authenticated, in which case the following keys are involved:
+Noise public key messages can be "anonymous" or "authenticated", in which case the following keys are involved:
  * **send**: Sender's EC keypair on NIST P-521 curve (only for authenticated messages)
  * **recv**: Receiver's EC keypair on NIST P-521
  * **temp**: Ephemeral (per-message) EC keypair on NIST P-521
 
 == Key Derivation
 
-The Noise format depends on several cryptographic constructions for key derivation.  The inputs to key derivation are ECDH values or passwords, and the outputs are the keys and IVs necessary for authenticated encryption (see next section).
+The Noise format depends on several functions for key derivation.  The inputs to key derivation are ECDH values or passwords, and the outputs are the keys and IVs necessary for authenticated encryption (see next section).
 
 All key derivation depends on the "noisekdf" function:
 {{{
