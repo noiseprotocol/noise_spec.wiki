@@ -77,7 +77,10 @@ TBD
 == Command Line Tool
 
 {{{
-$ noise genkey > my.priv
+$ noise genkey > alice.priv
+$ noise pubkey alice.priv > alice.pub
+$ noise fingerprint alice.pub
+4bj3n.xvjcd.neczp.yhcgo.7dbbl
 
 # anonymous
 $ noise encrypt bob.pub msg.txt
