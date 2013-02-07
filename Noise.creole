@@ -165,8 +165,8 @@ A Noise private key file is a noise password message, containing either of two p
 == Command Line Tool
 
 {{{
-$ noise genkey > alice.priv
-$ noise pubkey alice.priv > alice.pub
+$ noise genkey -o alice.priv
+$ noise pubkey alice.priv -o alice.pub
 $ noise fingerprint alice.pub
 4bj3n.xvjcd.neczp.yhcgo.7dbbl
 
@@ -187,7 +187,7 @@ Decryption failed
 # signed (4 args)
 $ noise encrypt alice.priv bob.pub msg.txt -s
 $ noise decrypt bob.priv alice.pub msg.txt.noise -s
-$ noise getsig bob.priv alice.pub msg.txt.noise > msg.sig
+$ noise getsig bob.priv alice.pub msg.txt.noise -o msg.sig
 
 # signatures without encryption
 noise sign alice.priv msg.txt
