@@ -169,7 +169,7 @@ Notes:
 
 == Private Key Format
 
-A Noise private key file is a noise password message, containing either of two plaintext formats:
+A Noise private key file is a password message containing either of two plaintext formats:
  * "noise_v1_privatekey_p256" || 32 bytes private key
  * "noise_v1_privatekey_p521" || 64 bytes private key
 
