@@ -56,7 +56,7 @@ struct {
     opaque temp_pubkey[66];      /* padded X coord for temp public key */
     opaque ciphertext[length];   /* AES256-CTR(enc_key, plaintext, IV=0) */
     opaque mac[32];              /* HMAC-SHA256(mac_key, temp_pubkey || ciphertext) */
-} NoiseBlock;
+} NoiseMessage;
 }}}
 
 Notes:
