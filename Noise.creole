@@ -52,7 +52,7 @@ Notes:
  * The first 7 bits of temp_pubkey SHALL be random padding - the remaining 521 bits are the P-521 public key; this ensures that the file is indistinguishable from random (I think?).
  * Length of ciphertext is not encoded in the file, and must be determined by other means (e.g. file length).
  * The mac covers the entire file to ensure that even changes to temp_pubkey padding will cause the file to be rejected. 
- * Authenticated encryption is accomplished via composition of AES-CTR and HMAC-SHA256 using independently derived keys.  There are more efficient options, such as OCB or GCM.  However, OCB has a complicated licensing situation, and neither OCB or GCM are as widely available as (AES, HMAC, SHA256).  Additionally, GCM can be tricky to implement at high-speed without side-channels.
+ * Authenticated encryption is accomplished via composition of AES-CTR and HMAC-SHA256.  There are more efficient options, such as OCB or GCM.  However, OCB has a complicated licensing situation, and neither OCB or GCM are as widely available as (AES, HMAC, SHA256).  Additionally, GCM can be tricky to implement at high-speed without side-channels.
  * The key derivation process basically mixes the two separate ECDH results together using HMAC as a PRF.  One of the ECDH results is used as the HMAC key, the other as part of the HMAC message.  There may be better ways of doing this.  For example, it would be more efficient to do a single combined ECDH op (adding the private keys together; ditto for the public keys), but doing it as separate ops seems more likely to work with existing ECDH HW/SW.
 
 
