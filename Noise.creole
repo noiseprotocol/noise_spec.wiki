@@ -38,8 +38,8 @@ Initial keys:
 Key derivation for anonymous messages:
 {{{
   ecdh_anon = ECDH-xcoord(temp, recv)  # 66 bytes
-  enc_key_anon = HMAC-SHA256(ecdh_anon, "noise_v1_enc")  # 32 bytes
-  mac_key_anon = HMAC-SHA256(ecdh_anon, "noise_v1_mac")  # 32 byes
+  enc_key_anon = HMAC-SHA512(ecdh_anon, "noise_v1_enc")[0:32]  # 32 bytes
+  mac_key_anon = HMAC-SHA512(ecdh_anon, "noise_v1_mac")[0:32]  # 32 byes
   enc_key = enc_key_anon
   mac_key = mac_key_anon
 }}}
@@ -47,10 +47,10 @@ Key derivation for anonymous messages:
 For authenticated messages, the anonymous key derivation is performed followed by a second key derivation using the send and recv keys.  The keys from both derivations are hashed together:
 {{{
   ecdh_auth = ECDH-xcoord(send, recv)  # 66 bytes
-  enc_key_auth = HMAC-SHA256(ecdh_auth, "noise_v1_enc")  # 32 bytes
-  mac_key_auth = HMAC-SHA256(ecdh_auth, "noise_v1_mac")  # 32 byes
-  enc_key = SHA256(enc_key_anon || enc_key_auth)  # 32 bytes
-  mac_key = SHA256(mac_key_anon || mac_key_auth)  # 32 bytes
+  enc_key_auth = HMAC-SHA512(ecdh_auth, "noise_v1_enc")[0:32]  # 32 bytes
+  mac_key_auth = HMAC-SHA512(ecdh_auth, "noise_v1_mac")[0:32]  # 32 byes
+  enc_key = SHA512(enc_key_anon || enc_key_auth)[0:32] XOR enc_key_anon XOR enc_key_auth  # 32 bytes
+  mac_key = SHA512(mac_key_anon || mac_key_auth)[0:32] XOR mac_key_anon XOR mac_key_auth  # 32 bytes
 }}}
 
 
@@ -58,8 +58,8 @@ File Format:
 {{{
 struct {
     opaque temp_pubkey[66];      /* padded X coord for temp public key */
-    opaque ciphertext[length];   /* AES256-CTR(enc_key, plaintext, IV=0) */
-    opaque mac[32];              /* HMAC-SHA256(mac_key, temp_pubkey || ciphertext) */
+    opaque ciphertext[length];   /* AES256-CBC(enc_key, plaintext, IV=0) */
+    opaque mac[32];              /* HMAC-SHA512(mac_key, temp_pubkey || ciphertext)[0:32] */
 } NoiseMessage;
 }}}
 
@@ -68,7 +68,7 @@ Notes:
  * Ciphertext length is not encoded, so must be determined by other means (e.g. file length).
  * Authenticated encryption is accomplished with AES-CTR and HMAC-SHA256.  There are more efficient options, such as OCB or GCM.  However, OCB has a complicated licensing situation, and neither OCB nor GCM are as widely available as (AES, HMAC, SHA256).  Additionally, GCM can be tricky to implement at high-speed without side-channels.
  * For authenticated messages two ECDH ops are performed, and the results are combined.  It would be more efficient to do a single combined ECDH (adding the send and temp private keys and public keys).  However, doing it as separate ops seems more likely to work with existing ECDH HW/SW.
-
+ * The mixing of the auth and anon key derivations uses XORs to ensure that the output is secure provided either input is secure.  It also uses hashing to ensure that if a single input is fixed but unknown while the other input  is known to an attacker (perhaps due to a bad RNG), then the output differences are unknown, preventing related-key attacks.
 
 == Private Key Format
 
