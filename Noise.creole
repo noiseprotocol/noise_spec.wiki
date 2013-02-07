@@ -44,7 +44,7 @@ Key derivation for anonymous messages:
   mac_key = mac_key_anon
 }}}
 
-For authenticated messages, the anonymous key derivation is performed followed by a second key derivation using the send and recv keys.  The keys from both derivations are hashed together:
+For authenticated messages, the anonymous key derivation is performed followed by a second key derivation using the send and recv keys.  The keys from both derivations are then mixed using hashing and XOR:
 {{{
   ecdh_auth = ECDH-xcoord(send, recv)  # 66 bytes
   enc_key_auth = HMAC-SHA512(ecdh_auth, "noise_v1_enc")[0:32]  # 32 bytes
