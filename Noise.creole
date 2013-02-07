@@ -31,9 +31,9 @@ Non-goal: Provide a signing tool.  Existing signing tools could be used before e
 Noise messages can be anonymous or authenticated.
 
 Initial keys:
- * **send**: Sender EC keypair on NIST P-521 curve (only for authenticated messages)
- * **recv**: Receiver EC keypair on NIST P-521 curve
- * **temp**: Ephemeral EC keypair on NIST P-521 curve
+ * **send**: Sender's EC keypair on NIST P-521 curve (only for authenticated messages)
+ * **recv**: Receiver's EC keypair on NIST P-521 curve
+ * **temp**: Ephemeral's EC keypair on NIST P-521 curve
 
 Key derivation for anonymous messages:
 {{{
