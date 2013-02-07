@@ -146,7 +146,7 @@ struct {
 } NoisePubKeyMessage;
 }}}
 
-Signed messages use the above format with noisekdf_auth, and the last 132 bytes of the plaintext is an ECDSA signature over the string "noise_v1_sig" encodes as 2 66-byte big-endian integers (r,s). 
+Signed messages use the above format with noisekdf_auth.  Additionally, the last 132 bytes of the plaintext is an ECDSA signature over the string "noise_v1_sig" followed by the message's payload.  The signature is encoded as two 66-byte big-endian integers (r,s). 
 
 Password message format:
 {{{
