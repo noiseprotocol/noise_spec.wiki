@@ -24,6 +24,8 @@ So, let's design a new public-key encryption tool and format which is:
 
 * ** Built with "Keybox" support for distributed private-key backup**: We want to ease private-key backup by allowing private keys to be split into shares and encrypted under trusted parties' public keys.  In case of private key loss, the trusted parties can help reconstruct the private key. This is the "keybox" protocol, TBD separately.
 
+Non-goal: Provide a signing tool.  Existing signing tools could be used before encryption.
+
 == File Format
 
 Noise messages can be anonymous or authenticated.
