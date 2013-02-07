@@ -32,8 +32,8 @@ Noise messages can be anonymous or authenticated.
 
 Initial keys:
  * **send**: Sender's EC keypair on NIST P-521 curve (only for authenticated messages)
- * **recv**: Receiver's EC keypair on NIST P-521 curve
- * **temp**: Ephemeral's EC keypair on NIST P-521 curve
+ * **recv**: Receiver's EC keypair on NIST P-521
+ * **temp**: Ephemeral (per-message) EC keypair on NIST P-521
 
 Key derivation for anonymous messages:
 {{{
