@@ -38,19 +38,19 @@ Initial keys:
 Key derivation for anonymous messages:
 {{{
   ecdh_anon = ECDH-xcoord(temp, recv)  # 66 bytes
-  enc_key_anon = HMAC-SHA512(ecdh_anon, "noise_v1_enc")[0:32]  # 32 bytes
   mac_key_anon = HMAC-SHA512(ecdh_anon, "noise_v1_mac")[0:32]  # 32 byes
-  enc_key = enc_key_anon
+  enc_key_anon = HMAC-SHA512(ecdh_anon, "noise_v1_enc")[0:32]  # 32 bytes
   mac_key = mac_key_anon
+  enc_key = enc_key_anon
 }}}
 
 For authenticated messages, the anonymous key derivation is performed followed by a second key derivation using the send and recv keys.  The keys from both derivations are then mixed using hashing and XOR:
 {{{
   ecdh_auth = ECDH-xcoord(send, recv)  # 66 bytes
-  enc_key_auth = HMAC-SHA512(ecdh_auth, "noise_v1_enc")[0:32]  # 32 bytes
   mac_key_auth = HMAC-SHA512(ecdh_auth, "noise_v1_mac")[0:32]  # 32 byes
-  enc_key = SHA512(enc_key_anon || enc_key_auth)[0:32] XOR enc_key_anon XOR enc_key_auth  # 32 bytes
+  enc_key_auth = HMAC-SHA512(ecdh_auth, "noise_v1_enc")[0:32]  # 32 bytes
   mac_key = SHA512(mac_key_anon || mac_key_auth)[0:32] XOR mac_key_anon XOR mac_key_auth  # 32 bytes
+  enc_key = SHA512(enc_key_anon || enc_key_auth)[0:32] XOR enc_key_anon XOR enc_key_auth  # 32 bytes
 }}}
 
 
