@@ -64,11 +64,10 @@ struct {
 }}}
 
 Notes:
- * The first 7 bits of temp_pubkey SHALL be random padding - the remaining 521 bits are the P-521 public key; this ensures that the file is indistinguishable from random.
- * Length of ciphertext is not encoded in the file, and must be determined by other means (e.g. file length).
- * The mac covers the entire file to ensure that even changes to temp_pubkey padding will cause the file to be rejected. 
- * Authenticated encryption is accomplished via composition of AES-CTR and HMAC-SHA256.  There are more efficient options, such as OCB or GCM.  However, OCB has a complicated licensing situation, and neither OCB or GCM are as widely available as (AES, HMAC, SHA256).  Additionally, GCM can be tricky to implement at high-speed without side-channels.
- * For authenticated messages two ECDH ops are performed, and the results are combined.  It would be more efficient to do a single combined ECDH (adding the send and temp private keys and public keys), but doing it as separate ops seems more likely to work with existing ECDH HW/SW.
+ * The first 7 bits of temp_pubkey are random padding - the remaining 521 bits are the P-521 public key.  This ensures the message is indistinguishable from random.
+ * Ciphertext length is not encoded, so must be determined by other means (e.g. file length).
+ * Authenticated encryption is accomplished with AES-CTR and HMAC-SHA256.  There are more efficient options, such as OCB or GCM.  However, OCB has a complicated licensing situation, and neither OCB nor GCM are as widely available as (AES, HMAC, SHA256).  Additionally, GCM can be tricky to implement at high-speed without side-channels.
+ * For authenticated messages two ECDH ops are performed, and the results are combined.  It would be more efficient to do a single combined ECDH (adding the send and temp private keys and public keys).  However, doing it as separate ops seems more likely to work with existing ECDH HW/SW.
 
 
 == Private Key Format
