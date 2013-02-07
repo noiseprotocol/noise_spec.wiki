@@ -158,7 +158,9 @@ Notes:
 
 == Private Key Format
 
-TBD
+A Noise private key file is a noise password message, containing either of two plaintext formats:
+ * "noise_v1_privatekey_p256" || 32 bytes private key
+ * "noise_v1_privatekey_p521" || 64 bytes private key
 
 == Command Line Tool
 
@@ -168,14 +170,27 @@ $ noise pubkey alice.priv > alice.pub
 $ noise fingerprint alice.pub
 4bj3n.xvjcd.neczp.yhcgo.7dbbl
 
-# anonymous
+# password (1 arg)
+$ noise encrypt msg.txt
+$ noise decrypt msg.txt.noise
+
+# anonymous (2 args)
 $ noise encrypt bob.pub msg.txt
 $ noise decrypt bob.priv msg.txt.noise
 
-# authenticated
+# authenticated (3 args)
 $ noise encrypt alice.priv bob.pub msg.txt
 $ noise decrypt bob.priv alice.pub msg.txt.noise
-
 $ noise decrypt bob.priv alice.pub tampered_msg.noise
 Decryption failed
+
+# signed (4 args)
+$ noise encrypt alice.priv bob.pub msg.txt -s
+$ noise decrypt bob.priv alice.pub msg.txt.noise -s
+$ noise getsig bob.priv alice.pub msg.txt.noise > msg.sig
+
+# signatures without encryption
+noise sign alice.priv msg.txt
+noise verify alice.pub msg.txt msg.sig
+
 }}}
