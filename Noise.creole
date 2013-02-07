@@ -66,7 +66,7 @@ struct {
 Notes:
  * The first 7 bits of temp_pubkey are random padding - the remaining 521 bits are the P-521 public key.  This ensures the message is indistinguishable from random.
  * Ciphertext length is not encoded, so must be determined by other means (e.g. file length).
- * Authenticated encryption is accomplished with AES-CTR and HMAC-SHA256.  There are more efficient options, such as OCB or GCM.  However, OCB has a complicated licensing situation, and neither OCB nor GCM are as widely available as (AES, HMAC, SHA256).  Additionally, GCM can be tricky to implement at high-speed without side-channels.
+ * Authenticated encryption is accomplished with AES-CTR and HMAC-SHA512.  There are more efficient options, such as OCB or GCM.  However, OCB has a complicated licensing situation, and neither OCB nor GCM are as widely available as (AES, HMAC, SHA256).  Additionally, GCM can be tricky to implement at high-speed without side-channels.
  * For authenticated messages two ECDH ops are performed, and the results are combined.  It would be more efficient to do a single combined ECDH (adding the send and temp private keys and public keys).  However, doing it as separate ops seems more likely to work with existing ECDH HW/SW.
  * The mixing of the auth and anon key derivations uses XORs to ensure that the output is secure provided either input is secure.  It also uses hashing to ensure that if a single input is fixed but unknown while the other input  is known to an attacker (perhaps due to a bad RNG), then the output differences are unknown, preventing related-key attacks.
 
