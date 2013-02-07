@@ -39,7 +39,7 @@ Key derivation for anonymous messages:
   mac_key = HMAC-SHA256(ECDH-xcoord(temp, recv), "noise_v1_mac")  # 32 byes
 }}}
 
-For authenticated messages, the anonymous key derivation step is also performed.  Then a second key derivation step is performed using the send and recv keys, and the results from the anonymous and authenticated steps are XOR'd together:
+For authenticated messages, the anonymous key derivation process is performed followed by a second key derivation process using the send and recv keys.  The results from the anonymous and authenticated steps are XOR'd together to create the final encryption and MAC keys:
 {{{
   enc_key_auth = HMAC-SHA256(ECDH-xcoord(send, recv), "noise_v1_enc")  # 32 bytes
   mac_key_auth = HMAC-SHA256(ECDH-xcoord(recv, recv), "noise_v1_mac")  # 32 byes
