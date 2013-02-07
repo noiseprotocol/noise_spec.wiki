@@ -25,9 +25,9 @@ So, let's design a new public-key encryption tool and format which is:
 * ** Built with "keybox" support for distributed private-key backup**: We want to ease private-key backup by allowing private keys to be split into shares and encrypted under trusted parties' public keys.  In case of private key loss, the trusted parties can help reconstruct the private key. This is the "keybox" protocol, TBD separately.
 
 
-* ** Capable of performing signing and password encryption**:  These are expected functions of a general-purpose crypto utility.
+* ** Capable of signing and password encryption**:  These are expected functions of a general-purpose crypto utility.
 
-* ** Capable of signing and encrypting with same keypair**: This is secure with ECDSA and ECDH, and simplifies key management compared to existing tools.
+* ** Capable of signing and encrypting with the same keypair**: This is secure with ECDSA and ECDH, and simplifies key management compared to existing tools.
 
 
 == Keys in Noise
@@ -56,15 +56,15 @@ noisekdf(master_key):
 
 Key derivation using Noise public keys can be performed in either "anonymous" or "authenticated" modes:
 {{{
-noisemix(val_1, val_2, len):
-  # val_1 and val_2 are byte sequences of length "len"
-  return SHA512(val_1 || val_2)[0:len] XOR val_1 val key_2  # 32 bytes
-
 noisekdf_anon(temp_priv, recv_pub):
   # temp_priv is a private key for NIST P-521
   # recv_pub is a public key for NIST P-521
   master_key_anon = ECDH-xcoord(temp_priv, recv_pub)  # 66 bytes
   return noisekdf(master_key_anon)
+
+noisemix(val_1, val_2, len):
+  # val_1 and val_2 are byte sequences of length "len"
+  return SHA512(val_1 || val_2)[0:len] XOR val_1 XOR val key_2  # 32 bytes
 
 noisekdf_auth(send_priv, recv_pub):
   # send_priv is a private key for NIST P-521
@@ -89,8 +89,10 @@ noisecrypt-N(password, salt)
   # salt is 16 bytes 
 
   K = HMAC-SHA512(password, salt)[0:32] # 32 bytes
-  buffer = 1 MB of zeros
+  buffer = 2^N MB of zeros
   number_of_aes_block_in_buffer = 2^(N+16)
+  IV, CV, CV2 = 16 bytes arrays of zeros
+
   AES-CBC(K, buffer, IV=0)
   CV = 0
   for i = 0 to number_of_blocks_in_buffer: 
