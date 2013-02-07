@@ -68,7 +68,7 @@ Notes:
  * Length of ciphertext is not encoded in the file, and must be determined by other means (e.g. file length).
  * The mac covers the entire file to ensure that even changes to temp_pubkey padding will cause the file to be rejected. 
  * Authenticated encryption is accomplished via composition of AES-CTR and HMAC-SHA256.  There are more efficient options, such as OCB or GCM.  However, OCB has a complicated licensing situation, and neither OCB or GCM are as widely available as (AES, HMAC, SHA256).  Additionally, GCM can be tricky to implement at high-speed without side-channels.
- * Key derivation for authenticated messages ensures that the enc_key and mac_key will be secure provided that either of the ECDH results are secure.  It would be more efficient to do a single combined ECDH op (adding the send and temp private keys and public keys), but doing it as separate ops seems more likely to work with existing ECDH HW/SW.
+ * For authenticated messages two ECDH ops are performed, and the results are combined.  It would be more efficient to do a single combined ECDH (adding the send and temp private keys and public keys), but doing it as separate ops seems more likely to work with existing ECDH HW/SW.
 
 
 == Private Key Format
