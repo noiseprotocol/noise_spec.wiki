@@ -33,10 +33,10 @@ Initial Keys:
 
 Key Derivation:
 {{{
-  ecdh_1 = ECDH-xcoord(send, recv)
-  ecdh_2 = ECDH-xcoord(temp, recv)
-  enc_key = HMAC-SHA256(ecdh_1, ecdh_2 || "noise_v1_enc")
-  mac_key = HMAC-SHA256(ecdh_1, ecdh_2 || "noise_v1_mac")
+  ecdh_1 = ECDH-xcoord(send, recv)  # 66 bytes
+  ecdh_2 = ECDH-xcoord(temp, recv)  # 66 bytes
+  enc_key = HMAC-SHA256(ecdh_1, ecdh_2 || "noise_v1_enc")  # 32 bytes
+  mac_key = HMAC-SHA256(ecdh_1, ecdh_2 || "noise_v1_mac")  # 32 byes
 }}}
 
 Noise Block:
