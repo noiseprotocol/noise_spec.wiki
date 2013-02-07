@@ -39,7 +39,7 @@ Key Derivation:
   mac_key = HMAC-SHA256(ecdh_1, ecdh_2 || "noise_v1_mac")  # 32 byes
 }}}
 
-Noise Block:
+File Format:
 {{{
 struct {
     opaque temp_pubkey[66];      /* padded X coord for temp public key */
