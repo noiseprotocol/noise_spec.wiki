@@ -8,7 +8,7 @@ So, let's design a new public-key encryption tool and format which is:
 
  * **Simple**: We want to avoid the compatibility and security issues which may arise from complex parsing and large feature sets.
 
- * **Deniable**: Any recipient can generate messages to himself which appear to come from any sender.  Thus, it's impossible for a malicious recipient to produce cryptographic evidence that incriminates a sender.  (This is like OTR and NaCl, but different from PGP, S/MIME, or Keyczar, which rely on signatures for sender authentication.)
+ * **Deniable**: Messages can be sent so that the receiver can authenticate them, but cannot produce cryptographic evidence that incriminates the sender.  (This is like OTR and NaCl, but different from PGP, S/MIME, or Keyczar, which rely on signatures for sender authentication.)
 
  * **Forward secure**: After encryption, only the recipient's private key can decrypt.  (Unlike NaCl, which uses static-static ECDH).
 
@@ -22,45 +22,129 @@ So, let's design a new public-key encryption tool and format which is:
 
  * **Built on a better private-key format**: We want a simple private key format which uses authenticated encryption to avoid possible fault attacks on the private key, and has state-of-the-art resistance to password cracking.  (Unlike existing formats like PKCS#8, PKCS#12 etc. which are poorly documented, require complex parsing, lack authenticated encryption, and use older password-hashing methods).
 
-* ** Built with "Keybox" support for distributed private-key backup**: We want to ease private-key backup by allowing private keys to be split into shares and encrypted under trusted parties' public keys.  In case of private key loss, the trusted parties can help reconstruct the private key. This is the "keybox" protocol, TBD separately.
+* ** Built with "keybox" support for distributed private-key backup**: We want to ease private-key backup by allowing private keys to be split into shares and encrypted under trusted parties' public keys.  In case of private key loss, the trusted parties can help reconstruct the private key. This is the "keybox" protocol, TBD separately.
 
-Non-goal: Provide a signing tool.  Existing signing tools could be used before encryption.
 
-== File Format
+* ** Capable of performing signing and password encryption**:  These are expected functions of a general-purpose crypto utility.
 
-Noise messages can be anonymous or authenticated.
+* ** Capable of signing and encrypting with same keypair**: This is secure with ECDSA and ECDH, and simplifies key management compared to existing tools.
 
-Initial keys:
+
+== Keys in Noise
+
+Noise can encrypt messages using public keys or passwords.  (Noise password encryption is used to protect Noise private keys, though it can be used to encrypt general files).
+
+Noise public key messages can be anonymous or authenticated, in which case the following keys are involved:
  * **send**: Sender's EC keypair on NIST P-521 curve (only for authenticated messages)
  * **recv**: Receiver's EC keypair on NIST P-521
  * **temp**: Ephemeral (per-message) EC keypair on NIST P-521
 
-Key derivation for anonymous messages:
+== Key Derivation
+
+The Noise format depends on several cryptographic constructions for key derivation.  The inputs to key derivation are ECDH values or passwords, and the outputs are the keys and IVs necessary for authenticated encryption (see next section).
+
+All key derivation depends on the "noisekdf" function:
 {{{
-  ecdh_anon = ECDH-xcoord(temp, recv)  # 66 bytes
-  mac_key_anon = HMAC-SHA512(ecdh_anon, "noise_v1_mac")[0:32]  # 32 byes
-  enc_key_anon = HMAC-SHA512(ecdh_anon, "noise_v1_enc")[0:32]  # 32 bytes
-  mac_key = mac_key_anon
-  enc_key = enc_key_anon
+
+noisekdf(master_key):
+  # master_key is a byte sequence
+  mac_key = HMAC-SHA512(master_key, "noise_v1_mac")[0:32]  # 32 byes
+  enc_key = HMAC-SHA512(master_key, "noise_v1_enc")[0:32]  # 32 bytes
+  iv      = HMAC-SHA512(master_key, "noise_v1_iv")[0:16]   # 16 bytes
+  return (mac_key, enc_key, iv)
 }}}
 
-For authenticated messages, the anonymous key derivation is performed followed by a second key derivation using the send and recv keys.  The keys from both derivations are then mixed using hashing and XOR:
+Key derivation using Noise public keys can be performed in either "anonymous" or "authenticated" modes:
 {{{
-  ecdh_auth = ECDH-xcoord(send, recv)  # 66 bytes
-  mac_key_auth = HMAC-SHA512(ecdh_auth, "noise_v1_mac")[0:32]  # 32 byes
-  enc_key_auth = HMAC-SHA512(ecdh_auth, "noise_v1_enc")[0:32]  # 32 bytes
-  mac_key = SHA512(mac_key_anon || mac_key_auth)[0:32] XOR mac_key_anon XOR mac_key_auth  # 32 bytes
-  enc_key = SHA512(enc_key_anon || enc_key_auth)[0:32] XOR enc_key_anon XOR enc_key_auth  # 32 bytes
+noisemix(val_1, val_2, len):
+  # val_1 and val_2 are byte sequences of length "len"
+  return SHA512(val_1 || val_2)[0:len] XOR val_1 val key_2  # 32 bytes
+
+noisekdf_anon(temp_priv, recv_pub):
+  # temp_priv is a private key for NIST P-521
+  # recv_pub is a public key for NIST P-521
+  master_key_anon = ECDH-xcoord(temp_priv, recv_pub)  # 66 bytes
+  return noisekdf(master_key_anon)
+
+noisekdf_auth(send_priv, recv_pub):
+  # send_priv is a private key for NIST P-521
+  # recv_pub is a public key for NIST P-521
+  master_key_anon = ECDH-xcoord(temp_priv, recv_pub)  # 66 bytes
+  master_key_auth = ECDH-xcoord(send_priv, recv_pub)  # 66 bytes
+
+  mac_key_anon, enc_key_anon, iv_anon = noisekdf(master_key_anon)
+  mac_key_auth, enc_key_auth, iv_auth = noisekdf(master_key_auth)
+
+  mac_key = noisemix(mac_key_anon, mac_key_auth, 32)
+  enc_key = noisemix(enc_key_anon, enc_key_auth, 32)
+  iv      = noisemix(iv_auth, iv_anon, 16)
+  return (mac_key, enc_key, iv)
+}}}
+
+When the input to key derivation is a password, Noise first uses the "noisecrypt" password hashing function:
+{{{
+noisecrypt-N(password, salt)
+  # password is encoded as UTF8
+  # N is a uint8
+  # salt is 16 bytes 
+
+  K = HMAC-SHA512(password, salt)[0:32] # 32 bytes
+  buffer = 1 MB of zeros
+  number_of_aes_block_in_buffer = 2^(N+16)
+  AES-CBC(K, buffer, IV=0)
+  CV = 0
+  for i = 0 to number_of_blocks_in_buffer: 
+    CV = AES256-ENC(K, buffer[low_bits(CV)] xor CV)
+  CV2 = AES256-ENC(K, buffer[low_bits(CV)] xor CV)
+  return CV || CV2
+  
+noisekdf_password(password, N, salt):
+  master_key_password = noisecrypt(password, N, salt)
+  return noisekdf(master_key_password) 
+}}}
+
+== Authenticated Encryption
+
+Noise authenticated encryption is a composition of AES256-CBC and HMAC-SHA512.  It is equivalent to AEAD_AES_256_CBC_HMAC_SHA_512 as defined in draft-mcgrew-aead-aes-cbc-hmac-sha2-01.
+
+{{{
+noiseenc(authtext, plaintext, mac_key, enc_key, iv):
+  # authtext and plaintext are byte sequences
+  # mac_key, enc_key, and iv are outputs from Key Derivation
+
+  cbc_output = AES256-CBC(enc_key, plaintext, iv)
+  authtag = HMAC-SHA512(authtext || ciphertext || uint64_bigendian(len(authtext)*8))[0:32]
+  ciphertext = iv || cbc_output || authtag
+  return ciphertext
+
 }}}
 
 
-File Format:
+== File Format
+
+Public key message format:
 {{{
+mac_key_, enc_key, iv = noisekdf_anon(temp_pub)
+ or
+mac_key_, enc_key, iv = noisekdf_auth(temp_pub) 
+
 struct {
-    opaque temp_pubkey[66];    /* padded X coord for temp public key */
-    opaque ciphertext[?];      /* AES256-CBC(enc_key, plaintext, IV=0) */
-    opaque mac[32];            /* HMAC-SHA512(mac_key, temp_pubkey || ciphertext)[0:32] */
-} NoiseMessage;
+    opaque temp_pub[66];    /* padded X coord for temp public key */
+    opaque ciphertext[];    /* noiseenc(authtext="noise_v1_msg_pubkey" || temp_pub, 
+                                        plaintext, mac_key, enc_key, iv) */
+} NoisePubKeyMessage;
+}}}
+
+Password message format:
+{{{
+# N defaults to 1, user can override
+mac_key_, enc_key, iv = noisekdf_password(N=1, salt)
+
+struct {
+    opaque salt[16];        /* salt for noisecrypt */
+    opaque ciphertext[];    /* noiseenc(authtext="noise_v1_msg_password" || salt, 
+                                        plaintext, mac_key, enc_key, iv) */
+} NoisePasswordMessage;
 }}}
 
 Notes:
