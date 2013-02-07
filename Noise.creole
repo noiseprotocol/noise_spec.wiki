@@ -57,9 +57,9 @@ For authenticated messages, the anonymous key derivation is performed followed b
 File Format:
 {{{
 struct {
-    opaque temp_pubkey[66];      /* padded X coord for temp public key */
-    opaque ciphertext[length];   /* AES256-CBC(enc_key, plaintext, IV=0) */
-    opaque mac[32];              /* HMAC-SHA512(mac_key, temp_pubkey || ciphertext)[0:32] */
+    opaque temp_pubkey[66];    /* padded X coord for temp public key */
+    opaque ciphertext[?];      /* AES256-CBC(enc_key, plaintext, IV=0) */
+    opaque mac[32];            /* HMAC-SHA512(mac_key, temp_pubkey || ciphertext)[0:32] */
 } NoiseMessage;
 }}}
 
