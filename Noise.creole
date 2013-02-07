@@ -26,18 +26,27 @@ So, let's design a new public-key encryption tool and format which is:
 
 == File Format
 
-Initial Keys:
- * **send**: Sender EC keypair on NIST P-521 curve
+Noise messages can be authenticated or anonymous.
+
+Initial keys:
+ * **send**: Sender EC keypair on NIST P-521 curve (only for authenticated messages)
  * **recv**: Receiver EC keypair on NIST P-521 curve
  * **temp**: Ephemeral EC keypair on NIST P-521 curve
 
-Key Derivation:
+Key derivation for anonymous messages:
 {{{
-  ecdh_1 = ECDH-xcoord(send, recv)  # 66 bytes
-  ecdh_2 = ECDH-xcoord(temp, recv)  # 66 bytes
-  enc_key = HMAC-SHA256(ecdh_1, ecdh_2 || "noise_v1_enc")  # 32 bytes
-  mac_key = HMAC-SHA256(ecdh_1, ecdh_2 || "noise_v1_mac")  # 32 byes
+  enc_key = HMAC-SHA256(ECDH-xcoord(temp, recv), "noise_v1_enc")  # 32 bytes
+  mac_key = HMAC-SHA256(ECDH-xcoord(temp, recv), "noise_v1_mac")  # 32 byes
 }}}
+
+For authenticated messages, the anonymous key derivation step is also performed.  Then a second key derivation step is performed using the send and recv keys, and the results from the anonymous and authenticated steps are XOR'd together:
+{{{
+  enc_key_auth = HMAC-SHA256(ECDH-xcoord(send, recv), "noise_v1_enc")  # 32 bytes
+  mac_key_auth = HMAC-SHA256(ECDH-xcoord(recv, recv), "noise_v1_mac")  # 32 byes
+  enc_key = enc_key XOR enc_key_auth
+  mac_key = mac_key XOR mac_key_auth
+}}}
+
 
 File Format:
 {{{
