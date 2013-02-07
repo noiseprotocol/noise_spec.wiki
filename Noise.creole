@@ -35,16 +35,18 @@ Initial keys:
 
 Key derivation for anonymous messages:
 {{{
-  enc_key = HMAC-SHA256(ECDH-xcoord(temp, recv), "noise_v1_enc")  # 32 bytes
-  mac_key = HMAC-SHA256(ECDH-xcoord(temp, recv), "noise_v1_mac")  # 32 byes
+  enc_key_anon = HMAC-SHA256(ECDH-xcoord(temp, recv), "noise_v1_enc")  # 32 bytes
+  mac_key_anon = HMAC-SHA256(ECDH-xcoord(temp, recv), "noise_v1_mac")  # 32 byes
+  enc_key = enc_key_anon
+  mac_key = mac_key_anon
 }}}
 
 For authenticated messages, the anonymous key derivation is performed followed by a second key derivation using the send and recv keys.  The results from the anonymous and authenticated derivations are XOR'd to create the final encryption and MAC keys:
 {{{
   enc_key_auth = HMAC-SHA256(ECDH-xcoord(send, recv), "noise_v1_enc")  # 32 bytes
   mac_key_auth = HMAC-SHA256(ECDH-xcoord(recv, recv), "noise_v1_mac")  # 32 byes
-  enc_key = enc_key XOR enc_key_auth
-  mac_key = mac_key XOR mac_key_auth
+  enc_key = enc_key_anon XOR enc_key_auth
+  mac_key = mac_key_anon XOR mac_key_auth
 }}}
 
 
