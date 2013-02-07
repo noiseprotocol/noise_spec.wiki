@@ -204,6 +204,6 @@ $ noise getsig bob.priv alice.pub msg.txt.noise -o msg.sig
 
 # signatures without encryption
 noise sign alice.priv msg.txt
-noise verify alice.pub msg.txt msg.sig
+noise verify alice.pub msg.txt msg.txt.sig
 
 }}}
