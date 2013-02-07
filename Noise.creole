@@ -68,5 +68,5 @@ $ noise encrypt my.priv recip.pub msg.txt
 $ noise decrypt my.priv recip.pub msg.txt.noise
 
 $ noise decrypt my.priv recip.pub tampered_msg.noise
-File cannot be decrypted
+Decryption failed
 }}}
