@@ -151,7 +151,7 @@ label = "noise_v1_msg_anon", "noise_v1_msg_auth", or "noise_v1_msg_sig"
 
 struct {
     opaque temp_pub[66];    /* X coord for temp pubkey (first 7 bits are random padding) */
-    opaque ciphertext[];    /* noiseenc(authtext=label || temp_pub, plaintext, mac_key, enc_key) */
+    opaque ciphertext[];    /* noiseenc(label || temp_pub, plaintext, mac_key, enc_key) */
 } NoisePubKeyMessage;
 }}}
 
