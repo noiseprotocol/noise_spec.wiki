@@ -29,7 +29,7 @@ So, let's design a new encryption tool and format which is:
 
 * ** Capable of signing and encrypting with the same keypair**: This is secure with ECDSA and ECDH, and simplifies key management compared to existing tools.
 
-== Noise encryption modes.
+== Noise encryption modes
 
 Noise can encrypt messages in 4 different modes:
  * **Password**: The message is encrypted with a password.  This mode is used to protect Noise private key files.
