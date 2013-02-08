@@ -92,18 +92,7 @@ noisecrypt-N(salt, password)
   # password is encoded as UTF8
   # N is a uint8
   # salt is 16 bytes 
-
-  K = HMAC-SHA512(password, salt)[0:32] # 32 bytes
-  buffer = 2^N MB of zeros
-  number_of_aes_block_in_buffer = 2^(N+16)
-  IV, CV, CV2 = 16 bytes arrays of zeros
-
-  AES-CBC(K, buffer, IV=0)
-  CV = 0
-  for i = 0 to number_of_blocks_in_buffer: 
-    CV = AES256-ENC(K, buffer[low_bits(CV)] xor CV)
-  CV2 = AES256-ENC(K, buffer[low_bits(CV)] xor CV)
-  return CV || CV2
+  TBD - what is state of the art here??
   
 noisekdf_password(N, salt, password):
   master_key_password = noisecrypt-N(salt, password)
