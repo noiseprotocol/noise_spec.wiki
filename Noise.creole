@@ -64,21 +64,19 @@ noisekdf(master_key):
 
 Key derivation using Noise public keys can be performed in either "anonymous" or "authenticated" modes:
 {{{
-noisekdf_anon(temp_priv, recv_pub):
+noisekdf_anon(temp, recv):
   # temp_priv is a private key for NIST P-521
   # recv_pub is a public key for NIST P-521
-  master_key_anon = ECDH-xcoord(temp_priv, recv_pub)  # 66 bytes
+  master_key_anon = ECDH-xcoord(temp, recv)  # 66 bytes
   return noisekdf(master_key_anon)
 
 noisemix(key_1, key_2):
   # key_1 and key_2 are byte sequences of length 32
   return SHA512(key_1 || key_2)[0:32] XOR key_1 XOR key_2  # 32 bytes
 
-noisekdf_auth(send_priv, recv_pub):
-  # send_priv is a private key for NIST P-521
-  # recv_pub is a public key for NIST P-521
-  master_key_anon = ECDH-xcoord(temp_priv, recv_pub)  # 66 bytes
-  master_key_auth = ECDH-xcoord(send_priv, recv_pub)  # 66 bytes
+noisekdf_auth(send, temp, recv):
+  master_key_anon = ECDH-xcoord(temp, recv)  # 66 bytes
+  master_key_auth = ECDH-xcoord(send, recv)  # 66 bytes
 
   mac_key_anon, enc_key_anon = noisekdf(master_key_anon)
   mac_key_auth, enc_key_auth = noisekdf(master_key_auth)
@@ -145,9 +143,9 @@ Noise uses ECDSA signatures with NIST P-521 keys and SHA512. Signatures are calc
 
 **Public key message format**:
 {{{
-mac_key_, enc_key = noisekdf_anon(temp_pub)
+mac_key_, enc_key = noisekdf_anon(temp_priv, recv_pub)
  or
-mac_key_, enc_key = noisekdf_auth(temp_pub) 
+mac_key_, enc_key = noisekdf_auth(send_priv, temp_priv, recv_pub) 
 
 struct {
     opaque temp_pub[66];    /* X coord for temp pubkey (first 7 bits are random padding) */
