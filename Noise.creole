@@ -125,9 +125,8 @@ noiseenc(authtext, plaintext, mac_key, enc_key):
 
   iv = secure_random(16)
   cbc_output = AES256-CBC(enc_key, iv, plaintext)
-  authtag = HMAC-SHA512(authtext || ciphertext || uint64_bigendian(len(authtext)*8))[0:32]
-  ciphertext = iv || cbc_output || authtag
-  return ciphertext
+  auth_tag = HMAC-SHA512(authtext || iv || cbc_output || uint64_bigendian(len(authtext)*8))[0:32]
+  return (iv, cbc_output, auth_tag)
 }}}
 
 Notes:
@@ -151,7 +150,9 @@ label = "noise_v1_msg_anon", "noise_v1_msg_auth", or "noise_v1_msg_sig"
 
 struct {
     opaque temp_pub[66];    /* X coord for temp pubkey (first 7 bits are random padding) */
-    opaque ciphertext[];    /* noiseenc(label || temp_pub, plaintext, mac_key, enc_key) */
+    opaque iv[16];          /* noiseenc(label || temp_pub, plaintext, mac_key, enc_key) */
+    opaque cbc_output[];
+    opaque auth_tag[32];   
 } NoisePubKeyMessage;
 }}}
 
@@ -163,7 +164,7 @@ Notes:
    ** The cbc_output and authtag are "PRF" outputs from AES256 and HMAC-SHA256, using unknown keys.
    ** The temp public key's padding is chosen at random
    ** The temp public key's X coordinate is a 521-bit value chosen at random from the P-521 curve.  The probability that a randomly chosen 521-bit value is not a possible P-521 X coordinate is negligible  (< 2^-260).    
- * **Message length**: The ciphertext length is not encoded, so must be determined by other means (e.g. file length).
+ * **Message length**: The message length is not encoded, so must be determined by other means (e.g. file length).
 
 **Password message format**:
 {{{
@@ -174,7 +175,9 @@ label = "noise_v1_msg_pass_general" or "noise_v1_msg_pass_privkey"
 
 struct {
     opaque salt[16];        /* salt for noisecrypt */
-    opaque ciphertext[];    /* noiseenc(label || salt, plaintext, mac_key, enc_key) */
+    opaque iv[16];          /* noiseenc(label || salt, plaintext, mac_key, enc_key) */
+    opaque cbc_output[];
+    opaque auth_tag[32];   
 } NoisePasswordMessage;
 }}}
 
