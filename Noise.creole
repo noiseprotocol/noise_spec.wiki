@@ -135,7 +135,7 @@ Noise uses ECDSA signatures with NIST P-521 keys and SHA512. Signatures are calc
 
 == File Format
 
-Public key message format:
+**Public key message format**:
 {{{
 mac_key_, enc_key, iv = noisekdf_anon(temp_pub)
  or
@@ -150,7 +150,7 @@ struct {
 
 Signed messages use the above format with noisekdf_auth.  Additionally, the last 132 bytes of the plaintext is an ECDSA signature over the previous plaintext.
 
-Password message format:
+**Password message format**:
 {{{
 # N defaults to 1, user can override
 mac_key_, enc_key, iv = noisekdf_password(N=1, salt)
@@ -172,8 +172,8 @@ Notes:
 == Private Key Format
 
 A Noise private key file is a password message containing either of two plaintext formats:
- * "noise_v1_privatekey_p256" || 32 bytes private key
- * "noise_v1_privatekey_p521" || 64 bytes private key
+ * "noise_v1_privatekey_p256" || EC P-256 private key (32 bytes bigendian integer)
+ * "noise_v1_privatekey_p521" || EC P-521 private key (64 bytes bigendian integer)
 
 == Command Line Tool
 
