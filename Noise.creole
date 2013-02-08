@@ -56,7 +56,6 @@ All key derivation depends on the "noisekdf" function:
 {{{
 
 noisekdf(master_key):
-  # master_key is a byte sequence
   mac_key = HMAC-SHA512(master_key, "noise_v1_mac")[0:32]  # 32 byes
   enc_key = HMAC-SHA512(master_key, "noise_v1_enc")[0:32]  # 32 bytes
   return (mac_key, enc_key)
@@ -65,8 +64,6 @@ noisekdf(master_key):
 Key derivation using Noise public keys can be performed in either "anonymous" or "authenticated" modes:
 {{{
 noisekdf_anon(temp, recv):
-  # temp_priv is a private key for NIST P-521
-  # recv_pub is a public key for NIST P-521
   master_key_anon = ECDH-xcoord(temp, recv)  # 66 bytes
   return noisekdf(master_key_anon)
 
