@@ -160,10 +160,11 @@ Signed messages use the above format with noisekdf_auth.  Additionally, the last
 
 Notes:
  * **Indistinguishability**: Noise public key messages are computationally indistinguishable from random, since:
+   ** The temp public key's padding is chosen at random
+   ** The temp public key's X coordinate is a 521-bit value chosen at random from the P-521 curve.  The 
    ** The iv is chosen at random
    ** The cbc_output and authtag are "PRF" outputs from AES256 and HMAC-SHA256, using unknown keys.
-   ** The temp public key's padding is chosen at random
-   ** The temp public key's X coordinate is a 521-bit value chosen at random from the P-521 curve.  The probability that a randomly chosen 521-bit value is not a possible P-521 X coordinate is negligible  (< 2^-260).    
+probability that a randomly chosen 521-bit value is not a possible P-521 X coordinate is negligible  (< 2^-260).    
  * **Message length**: The message length is not encoded, so must be determined by other means (e.g. file length).
 
 **Password message format**:
