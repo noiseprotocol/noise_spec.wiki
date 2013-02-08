@@ -116,7 +116,7 @@ noisekdf_password(N, salt, password):
 
 == Encryption
 
-Noise encryption is a composition of AES256-CBC and HMAC-SHA512.  It is equivalent to AEAD_AES_256_CBC_HMAC_SHA_512 as defined in draft-mcgrew-aead-aes-cbc-hmac-sha2-01.
+Noise encryption is a composition of AES256-CBC and HMAC-SHA512.  It is equivalent to AEAD_AES_256_CBC_HMAC_SHA_512 in http://datatracker.ietf.org/doc/draft-mcgrew-aead-aes-cbc-hmac-sha2/?include_text=1.
 
 {{{
 noiseenc(authtext, plaintext, mac_key, enc_key):
