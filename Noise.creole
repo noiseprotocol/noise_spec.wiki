@@ -161,7 +161,7 @@ Notes:
    ** The iv is chosen at random
    ** The cbc_output and authtag are PRF outputs from AES256 and HMAC-SHA256, using unknown keys.
    ** The temp public key's padding is chosen at random
-   ** The temp public key's X coordinate is a 521-bit value chosen at random from the P-521 curve.  The probability that a randomly chosen 521-bit value is not a possible P-521 X coordinate is negligible  (< 2^-250).    
+   ** The temp public key's X coordinate is a 521-bit value chosen at random from the P-521 curve.  The probability that a randomly chosen 521-bit value is not a possible P-521 X coordinate is negligible  (< 2^-260).    
  * **Message length**: The ciphertext length is not encoded, so must be determined by other means (e.g. file length).
 
 
