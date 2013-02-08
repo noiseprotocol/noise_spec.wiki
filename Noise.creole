@@ -170,7 +170,7 @@ Notes:
 # N defaults to 1, user can override
 mac_key_, enc_key, = noisekdf_password(N=1, salt, password)
 
-label = "noise_v1_msg_pwd_general" or "noise_v1_pwd_privkey"
+label = "noise_v1_msg_pass_general" or "noise_v1_msg_pass_privkey"
 
 struct {
     opaque salt[16];        /* salt for noisecrypt */
