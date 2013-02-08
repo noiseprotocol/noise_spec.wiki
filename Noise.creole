@@ -88,6 +88,10 @@ noisekdf_auth(send_priv, recv_pub):
   return (mac_key, enc_key)
 }}}
 
+Notes:
+ * **Combining the ECDH ops**:For authenticated messages two ECDH ops are performed, and the results are combined. It would be more efficient to do a single combined ECDH (adding the send and temp private keys and public keys). However, doing it as separate ops seems more likely to work with existing ECDH implementations.
+* **Mixing the ECDH results**: noisemix() uses XORs to ensure that the output is secure provided either input is secure, without making assumptions about SHA512. It uses SHA512 to ensure that if a single input is fixed but unknown while the other input is known to an attacker (perhaps due to a bad RNG), then the output differences are unknown, preventing related-key attacks.
+
 When the input to key derivation is a password, Noise first uses the "noisecrypt" password hashing function:
 {{{
 noisecrypt-N(password, salt)
@@ -122,12 +126,16 @@ noiseenc(authtext, plaintext, mac_key, enc_key):
   # mac_key and enc_key are outputs from Key Derivation
 
   iv = secure_random(16)
-  cbc_output = AES256-CBC(enc_key, plaintext, iv)
+  cbc_output = AES256-CBC(enc_key, iv, plaintext)
   authtag = HMAC-SHA512(authtext || ciphertext || uint64_bigendian(len(authtext)*8))[0:32]
   ciphertext = iv || cbc_output || authtag
   return ciphertext
-
 }}}
+
+Notes:
+ * **Choice of AEAD algorithm**:  Authenticated encryption is accomplished with AES-CTR and HMAC-SHA512. There are more efficient options, such as OCB or GCM. However, OCB has a complicated licensing situation, and neither OCB nor GCM are as widely available as (AES, HMAC, SHA256). Additionally, GCM can be tricky to implement at high-speed without side-channels.
+ * **Choice of cipher mode**:  CBC is preferred to CTR, as more widely implemented and more resilient to RNG failure.
+ * **Choosing the IV**:  The IV is chosen independently, instead of being produced as part of key derivation, or being set to 0.  Since the existing Noise key derivations are randomized on a per-message basis this is not strictly necessary, but makes the encryption algorithm more robust if it ever gets reused in a different context.
 
 == Signatures
 
@@ -142,13 +150,22 @@ mac_key_, enc_key = noisekdf_anon(temp_pub)
 mac_key_, enc_key = noisekdf_auth(temp_pub) 
 
 struct {
-    opaque temp_pub[66];    /* padded X coord for temp public key */
+    opaque temp_pub[66];    /* X coord for temp pubkey (first 7 bits are random padding) */
     opaque ciphertext[];    /* noiseenc(authtext="noise_v1_msg_pubkey" || temp_pub, 
                                         plaintext, mac_key, enc_key) */
 } NoisePubKeyMessage;
 }}}
 
 Signed messages use the above format with noisekdf_auth.  Additionally, the last 132 bytes of the plaintext is an ECDSA signature over the previous plaintext.
+
+Notes:
+ * **Indistinguishability**: Noise public key messages are computationally indistinguishable from random, since:
+   * The iv is chosen at random
+   * The cbc_output and authtag are PRF outputs from AES256 and HMAC-SHA256, using unknown keys.
+   * The temp public key's padding is chosen at random
+   * The temp public key's X coordinate is a 521-bit value chosen at random from the P-521 curve.  The probability that a randomly chosen 521-bit value is not a possible P-521 X coordinate is negligibly small (< 2^-250).    
+ * **Message length**: The ciphertext length is not encoded, so must be determined by other means (e.g. file length).
+
 
 **Password message format**:
 {{{
@@ -161,13 +178,6 @@ struct {
                                         plaintext, mac_key, enc_key) */
 } NoisePasswordMessage;
 }}}
-
-Notes:
- * The first 7 bits of temp_pubkey are random padding - the remaining 521 bits are the P-521 public key.  This ensures the message is indistinguishable from random.
- * Ciphertext length is not encoded, so must be determined by other means (e.g. file length).
- * Authenticated encryption is accomplished with AES-CTR and HMAC-SHA512.  There are more efficient options, such as OCB or GCM.  However, OCB has a complicated licensing situation, and neither OCB nor GCM are as widely available as (AES, HMAC, SHA256).  Additionally, GCM can be tricky to implement at high-speed without side-channels.
- * For authenticated messages two ECDH ops are performed, and the results are combined.  It would be more efficient to do a single combined ECDH (adding the send and temp private keys and public keys).  However, doing it as separate ops seems more likely to work with existing ECDH HW/SW.
- * The mixing of the auth and anon key derivations uses XORs to ensure that the output is secure provided either input is secure.  It also uses hashing to ensure that if a single input is fixed but unknown while the other input  is known to an attacker (perhaps due to a bad RNG), then the output differences are unknown, preventing related-key attacks.
 
 == Private Key Format
 
