@@ -204,6 +204,8 @@ Decryption failed
 # signed (4 args)
 $ noise encrypt alice.priv bob.pub msg.txt -s
 $ noise decrypt bob.priv alice.pub msg.txt.noise -s
+$ noise decrypt bob.priv alice.pub badsig_msg.txt.noise -s
+Decryption failed
 $ noise getsig bob.priv alice.pub msg.txt.noise
 msg.txt.sig
 
