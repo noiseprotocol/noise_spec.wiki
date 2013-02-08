@@ -72,7 +72,7 @@ noisekdf_anon(temp_priv, recv_pub):
 
 noisemix(key_1, key_2):
   # key_1 and key_2 are byte sequences of length 32
-  return SHA512(key_1 || key_2)[0:32] XOR val_1 XOR val key_2  # 32 bytes
+  return SHA512(key_1 || key_2)[0:32] XOR key_1 XOR key_2  # 32 bytes
 
 noisekdf_auth(send_priv, recv_pub):
   # send_priv is a private key for NIST P-521
@@ -133,7 +133,7 @@ noiseenc(authtext, plaintext, mac_key, enc_key):
 }}}
 
 Notes:
- * **Choice of AEAD algorithm**:  Authenticated encryption is accomplished with AES-CTR and HMAC-SHA512. There are more efficient options, such as OCB or GCM. However, OCB has a complicated licensing situation, and neither OCB nor GCM are as widely available as (AES, HMAC, SHA256). Additionally, GCM can be tricky to implement at high-speed without side-channels.
+ * **Choice of AEAD algorithm**:  Authenticated encryption is accomplished with AES-CBC and HMAC-SHA512. There are more efficient options, such as OCB or GCM. However, OCB has a complicated licensing situation, and neither OCB nor GCM are as widely available as (AES, HMAC, SHA256). Additionally, GCM can be tricky to implement at high-speed without side-channels.
  * **Choice of cipher mode**:  CBC is preferred to CTR, as more widely implemented and more resilient to RNG failure.
  * **Choosing the IV**:  The IV is chosen independently, instead of being produced as part of key derivation, or being set to 0.  Since the existing Noise key derivations are randomized on a per-message basis this is not strictly necessary, but makes the encryption algorithm more robust if it ever gets reused in a different context.
 
