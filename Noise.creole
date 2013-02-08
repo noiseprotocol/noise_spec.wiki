@@ -173,7 +173,7 @@ Notes:
 
 A Noise private key file is a password message prepared with the "noise_v1_msg_pass_privkey" label, and containing either of two plaintext formats:
  * "noise_v1_privatekey_p256" || EC P-256 private key (32 bytes bigendian integer)
- * "noise_v1_privatekey_p521" || EC P-521 private key (64 bytes bigendian integer)
+ * "noise_v1_privatekey_p521" || EC P-521 private key (66 bytes bigendian integer)
 
 == Command Line Tool
 
