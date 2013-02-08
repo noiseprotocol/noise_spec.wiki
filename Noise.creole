@@ -67,9 +67,8 @@ noisekdf_anon(temp, recv):
   master_key_anon = ECDH-xcoord(temp, recv)  # 66 bytes
   return noisekdf(master_key_anon)
 
-noisemix(key_1, key_2):
-  # key_1 and key_2 are byte sequences of length 32
-  return SHA512(key_1 || key_2)[0:32] XOR key_1 XOR key_2  # 32 bytes
+noisemix(key_1, key_2): # 32 byte keys
+  return SHA512(key_1 || key_2)[0:32] XOR key_1 XOR key_2  # 32 bytes result
 
 noisekdf_auth(send, temp, recv):
   master_key_anon = ECDH-xcoord(temp, recv)  # 66 bytes
