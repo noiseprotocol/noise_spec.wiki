@@ -59,7 +59,8 @@ noisekdf(master_key):
   # master_key is a byte sequence
   mac_key = HMAC-SHA512(master_key, "noise_v1_mac")[0:32]  # 32 byes
   enc_key = HMAC-SHA512(master_key, "noise_v1_enc")[0:32]  # 32 bytes
-  return (mac_key, enc_key)
+  iv      = HMAC-SHA512(master_key, "noise_v1_iv")[0:16]   # 16 bytes
+  return (mac_key, enc_key, iv)
 }}}
 
 Key derivation using Noise public keys can be performed in either "anonymous" or "authenticated" modes:
@@ -70,9 +71,9 @@ noisekdf_anon(temp_priv, recv_pub):
   master_key_anon = ECDH-xcoord(temp_priv, recv_pub)  # 66 bytes
   return noisekdf(master_key_anon)
 
-noisemix(key_1, key_2):
-  # key_1 and key_2 are byte sequences of length 32
-  return SHA512(key_1 || key_2)[0:32] XOR val_1 XOR val key_2  # 32 bytes
+noisemix(val_1, val_2, len):
+  # val_1 and val_2 are byte sequences of length "len"
+  return SHA512(val_1 || val_2)[0:len] XOR val_1 XOR val key_2  # 32 bytes
 
 noisekdf_auth(send_priv, recv_pub):
   # send_priv is a private key for NIST P-521
@@ -80,12 +81,13 @@ noisekdf_auth(send_priv, recv_pub):
   master_key_anon = ECDH-xcoord(temp_priv, recv_pub)  # 66 bytes
   master_key_auth = ECDH-xcoord(send_priv, recv_pub)  # 66 bytes
 
-  mac_key_anon, enc_key_anon = noisekdf(master_key_anon)
-  mac_key_auth, enc_key_auth = noisekdf(master_key_auth)
+  mac_key_anon, enc_key_anon, iv_anon = noisekdf(master_key_anon)
+  mac_key_auth, enc_key_auth, iv_auth = noisekdf(master_key_auth)
 
-  mac_key = noisemix(mac_key_anon, mac_key_auth)
-  enc_key = noisemix(enc_key_anon, enc_key_auth)
-  return (mac_key, enc_key)
+  mac_key = noisemix(mac_key_anon, mac_key_auth, 32)
+  enc_key = noisemix(enc_key_anon, enc_key_auth, 32)
+  iv      = noisemix(iv_auth, iv_anon, 16)
+  return (mac_key, enc_key, iv)
 }}}
 
 When the input to key derivation is a password, Noise first uses the "noisecrypt" password hashing function:
@@ -117,11 +119,10 @@ noisekdf_password(password, N, salt):
 Noise authenticated encryption is a composition of AES256-CBC and HMAC-SHA512.  It is equivalent to AEAD_AES_256_CBC_HMAC_SHA_512 as defined in draft-mcgrew-aead-aes-cbc-hmac-sha2-01.
 
 {{{
-noiseenc(authtext, plaintext, mac_key, enc_key):
+noiseenc(authtext, plaintext, mac_key, enc_key, iv):
   # authtext and plaintext are byte sequences
-  # mac_key and enc_key are outputs from Key Derivation
+  # mac_key, enc_key, and iv are outputs from Key Derivation
 
-  iv = secure_random(16)
   cbc_output = AES256-CBC(enc_key, plaintext, iv)
   authtag = HMAC-SHA512(authtext || ciphertext || uint64_bigendian(len(authtext)*8))[0:32]
   ciphertext = iv || cbc_output || authtag
