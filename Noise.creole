@@ -50,7 +50,7 @@ For authenticated or signed messages, an additional key is used:
 
 == Key Derivation
 
-The Noise format depends on several functions for key derivation.  The inputs to key derivation are ECDH values or passwords, and the outputs are the keys and IVs necessary for authenticated encryption (see next section).
+The Noise format depends on several functions for key derivation.  The inputs to key derivation are ECDH values or passwords, and the outputs are the keys necessary for encryption (see next section).
 
 All key derivation depends on the "noisekdf" function:
 {{{
@@ -112,9 +112,9 @@ noisekdf_password(password, N, salt):
   return noisekdf(master_key_password) 
 }}}
 
-== Authenticated Encryption
+== Encryption
 
-Noise authenticated encryption is a composition of AES256-CBC and HMAC-SHA512.  It is equivalent to AEAD_AES_256_CBC_HMAC_SHA_512 as defined in draft-mcgrew-aead-aes-cbc-hmac-sha2-01.
+Noise encryption is a composition of AES256-CBC and HMAC-SHA512.  It is equivalent to AEAD_AES_256_CBC_HMAC_SHA_512 as defined in draft-mcgrew-aead-aes-cbc-hmac-sha2-01.
 
 {{{
 noiseenc(authtext, plaintext, mac_key, enc_key):
