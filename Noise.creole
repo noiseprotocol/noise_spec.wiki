@@ -67,7 +67,7 @@ noisekdf_anon(temp, recv):
   return noisekdf(ECDH-xcoord(temp, recv))
 
 noisekdf_auth(send, temp, recv)
-  return noisekdf(ECDH-xcoord(temp, recv) || ECDH-xcoord(send, recv))}}}
+  return noisekdf(ECDH-xcoord(temp, recv) || ECDH-xcoord(send, recv))
 }}}
 
 Notes:
