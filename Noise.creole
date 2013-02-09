@@ -72,7 +72,7 @@ noisekdf_auth(send, temp, recv)
 
 Notes:
  * **Combining the ECDH ops**:For authenticated messages two ECDH ops are performed, and the results are combined. It would be more efficient to do a single combined ECDH (adding the send and temp private keys and public keys). However, doing it as separate ops seems more likely to work with existing ECDH implementations.
-* **Mixing the ECDH results**: noisemix()... TBD, is HMAC-SHA512 on concatenated ECDH vals the best way to do this?
+* **Mixing the ECDH results**: TBD, is HMAC-SHA512 on concatenated ECDH values the best way to do this?
 
 When the input to key derivation is a password, Noise first uses the "noisecrypt" password hashing function:
 {{{
