@@ -55,9 +55,9 @@ The Noise format depends on several functions for key derivation.  The inputs to
 All key derivation depends on the "noisekdf" function:
 {{{
 
-noisekdf(master_key):
-  mac_key = HMAC-SHA512(master_key, "noise_v1_mac")[0:32]  # 32 byes
-  enc_key = HMAC-SHA512(master_key, "noise_v1_enc")[0:32]  # 32 bytes
+noisekdf(ecdh_output):
+  mac_key = HMAC-SHA512(ecdh_output, "noise_v1_mac")[0:32]  # 32 byes
+  enc_key = HMAC-SHA512(ecdh_output, "noise_v1_enc")[0:32]  # 32 bytes
   return (mac_key, enc_key)
 }}}
 
