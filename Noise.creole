@@ -68,6 +68,7 @@ noisekdf_anon(temp, recv):
 
 noisekdf_auth(send, temp, recv)
   return noisekdf(ECDH-xcoord(temp, recv) || ECDH-xcoord(send, recv))}}}
+}}}
 
 Notes:
  * **Combining the ECDH ops**:For authenticated messages two ECDH ops are performed, and the results are combined. It would be more efficient to do a single combined ECDH (adding the send and temp private keys and public keys). However, doing it as separate ops seems more likely to work with existing ECDH implementations.
