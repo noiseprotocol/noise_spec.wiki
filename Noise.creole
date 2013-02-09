@@ -68,7 +68,7 @@ noisekdf_anon(temp, recv):
   return noisekdf(master_key_anon)
 
 noisemix(key_1, key_2): # 32 byte keys
-  return SHA512(key_1 || key_2)[0:32] XOR key_1 XOR key_2  # 32 bytes result
+  return SHA512(key_1 || key_2)[0:32]  # 32 bytes result
 
 noisekdf_auth(send, temp, recv):
   master_key_anon = ECDH-xcoord(temp, recv)  # 66 bytes
@@ -84,7 +84,7 @@ noisekdf_auth(send, temp, recv):
 
 Notes:
  * **Combining the ECDH ops**:For authenticated messages two ECDH ops are performed, and the results are combined. It would be more efficient to do a single combined ECDH (adding the send and temp private keys and public keys). However, doing it as separate ops seems more likely to work with existing ECDH implementations.
-* **Mixing the ECDH results**: noisemix() uses XORs to ensure that the output is secure provided either input is secure, without making assumptions about SHA512. It uses SHA512 to ensure that if a single input is fixed but unknown while the other input is known to an attacker (perhaps due to a bad RNG), then the output differences are unknown, preventing related-key attacks.
+* **Mixing the ECDH results**: noisemix() uses SHA512 to ensure that if a single input is fixed but unknown while the other input is known to an attacker (perhaps due to a bad RNG), then the output differences are unknown, preventing related-key attacks.
 
 When the input to key derivation is a password, Noise first uses the "noisecrypt" password hashing function:
 {{{
