@@ -64,27 +64,14 @@ noisekdf(master_key):
 Key derivation using Noise public keys can be performed in either "anonymous" or "authenticated" modes:
 {{{
 noisekdf_anon(temp, recv):
-  master_key_anon = ECDH-xcoord(temp, recv)  # 66 bytes
-  return noisekdf(master_key_anon)
+  return noisekdf(ECDH-xcoord(temp, recv))
 
-noisemix(key_auth, key_anon): # 32 byte keys
-  return HMAC-SHA512(key_auth, key_anon)[0:32]  # 32 bytes result
-
-noisekdf_auth(send, temp, recv):
-  master_key_anon = ECDH-xcoord(temp, recv)  # 66 bytes
-  master_key_auth = ECDH-xcoord(send, recv)  # 66 bytes
-
-  mac_key_anon, enc_key_anon = noisekdf(master_key_anon)
-  mac_key_auth, enc_key_auth = noisekdf(master_key_auth)
-
-  mac_key = noisemix(mac_key_auth, mac_key_anon)
-  enc_key = noisemix(enc_key_auth, enc_key_anon)
-  return (mac_key, enc_key)
-}}}
+noisekdf_auth(send, temp, recv)
+  return noisekdf(ECDH-xcoord(temp, recv) || ECDH-xcoord(send, recv))}}}
 
 Notes:
  * **Combining the ECDH ops**:For authenticated messages two ECDH ops are performed, and the results are combined. It would be more efficient to do a single combined ECDH (adding the send and temp private keys and public keys). However, doing it as separate ops seems more likely to work with existing ECDH implementations.
-* **Mixing the ECDH results**: noisemix()... TBD, is this the best way to combine results?
+* **Mixing the ECDH results**: noisemix()... TBD, is HMAC-SHA512 on concatenated ECDH vals the best way to do this?
 
 When the input to key derivation is a password, Noise first uses the "noisecrypt" password hashing function:
 {{{
