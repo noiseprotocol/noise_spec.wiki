@@ -67,8 +67,8 @@ noisekdf_anon(temp, recv):
   master_key_anon = ECDH-xcoord(temp, recv)  # 66 bytes
   return noisekdf(master_key_anon)
 
-noisemix(key_1, key_2): # 32 byte keys
-  return SHA512(key_1 || key_2)[0:32]  # 32 bytes result
+noisemix(key_auth, key_anon): # 32 byte keys
+  return HMAC-SHA512(key_auth, key_anon)[0:32]  # 32 bytes result
 
 noisekdf_auth(send, temp, recv):
   master_key_anon = ECDH-xcoord(temp, recv)  # 66 bytes
@@ -77,14 +77,14 @@ noisekdf_auth(send, temp, recv):
   mac_key_anon, enc_key_anon = noisekdf(master_key_anon)
   mac_key_auth, enc_key_auth = noisekdf(master_key_auth)
 
-  mac_key = noisemix(mac_key_anon, mac_key_auth)
-  enc_key = noisemix(enc_key_anon, enc_key_auth)
+  mac_key = noisemix(mac_key_auth, mac_key_anon)
+  enc_key = noisemix(enc_key_auth, enc_key_anon)
   return (mac_key, enc_key)
 }}}
 
 Notes:
  * **Combining the ECDH ops**:For authenticated messages two ECDH ops are performed, and the results are combined. It would be more efficient to do a single combined ECDH (adding the send and temp private keys and public keys). However, doing it as separate ops seems more likely to work with existing ECDH implementations.
-* **Mixing the ECDH results**: noisemix() uses SHA512 to ensure that if a single input is fixed but unknown while the other input is known to an attacker (perhaps due to a bad RNG), then the output differences are unknown, preventing related-key attacks.
+* **Mixing the ECDH results**: noisemix()... TBD, is this the best way to combine results?
 
 When the input to key derivation is a password, Noise first uses the "noisecrypt" password hashing function:
 {{{
