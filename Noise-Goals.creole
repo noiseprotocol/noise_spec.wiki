@@ -1,8 +1,4 @@
-Existing public-key encryption tools like PGP and S/MIME are complicated and dated, and along with Keyczar have some issues due to the combination of separate signature and encryption layers, and a lack of EC support.
-
-NaCl was designed for high-speed packet encryption, not file encryption, nonetheless it could be considered for this use case.  NaCl uses modern cryptography and has a simple API.  However, for this use case speed is less critical, so NaCl's non-standard crypto is a liability.  Also, the use of static-static ECDH as the main asymmetric primitive means that the format lacks both signing and forward-security.
-
-So, let's design a new encryption tool and format which is:
+Encryption tools and data formats such as PGP and S/MIME are complicated and dated.  Let's design a new tool and format which is:
 
  * **Simple**: We want to avoid the compatibility and security issues which arise from complex parsing and large feature sets.
 
