@@ -21,3 +21,5 @@ Encryption tools and data formats such as PGP and S/MIME are complicated and dat
 * ** Capable of signing and password encryption**:  These are expected functions of a general-purpose crypto utility.
 
 * ** Capable of signing and encrypting with the same keypair**: This is secure with ECDSA and ECDH, and simplifies key management compared to existing tools.
+
+[[Up|Noise]] [[Next|Noise Overview]]
