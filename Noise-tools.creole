@@ -22,7 +22,6 @@ Decryption failed
 # signed (4 args)
 $ noise e alice.priv bob.pub msg.txt -s
 $ noise d bob.priv alice.pub msg.txt.noise -s
-$ noise getsig bob.priv alice.pub msg.txt.noise
 $ noise verify msg.txt msg.txt.sig
 OK
 }}}
