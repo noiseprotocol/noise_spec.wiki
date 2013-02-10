@@ -1,4 +1,3 @@
-
 == Overview
 
 === Encryption modes
@@ -58,6 +57,7 @@ struct {
 
 == Functions
 
+=== Crypto Functions
 {{{
 noise_encrypt(authtext, plaintext, master_key, iv):
   mac_key = HMAC-SHA512(master_key, "noise_v1_mac")[0:32]
@@ -80,8 +80,10 @@ noise_kdf_password(n, salt, password):
     ciphertext, auth_tag = noise_encrypt("noise_v1_kdf_password", buffer, key, 0)  
     result = result XOR auth_tag
   return result
+}}}
 
-
+=== Message Encryption Functions
+{{{
 noise_msg(label, header, plaintext, master_key)
   iv = secure_random(16 bytes)
   ciphertext, auth_tag = noise_encrypt(label || header, plaintext, master_key, iv)
@@ -112,3 +114,12 @@ noise_msg_password(n, password, plaintext):
   master_key = noisekdf_password(n, salt, password)
   return noise_msg("noise_v1_msg_password", salt, plaintext, master_key)
 }}}
+
+**Notes**:
+ * **Indistinguishability**: Noise public key messages are computationally indistinguishable from random, since:
+   ** The temp public key's padding is chosen at random.
+   ** The temp public key's X coordinate is a 521-bit value representing one of the points on the P-521 curve.  Not all 521-bit values are possible X coordinates, but almost all of them are.  The probability that a randomly chosen 521-bit value is not a possible P-521 X coordinate is negligible  (< 2^-260). 
+   ** The iv is chosen at random.
+   ** The cbc_output and auth_tag are "PRF" outputs from AES256 and HMAC-SHA256, using unknown keys.    
+ * **Message length**: The message length is not encoded, so must be determined by other means (e.g. file length).
+ * **Labels**: The labels serve to distinguish between general-purpose file encryption and private key encryption, so users don't mistakenly decrypt their private keys.  The user can append an additional label onto the Noise authtag labels, to apply similar checking to their own data formats.
