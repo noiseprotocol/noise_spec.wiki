@@ -16,7 +16,7 @@ struct {
 struct {
     opaque r[66];
     opaque s[66];
-} NoiseSignature;
+} NoiseSignature;  # Used as a detached signature file, or...
 
 struct {
     opaque plaintext[];
@@ -25,7 +25,7 @@ struct {
 
 struct {
     opaque d[66];
-} NoisePrivateKeyPlaintext;  # Used inside password messages
+} NoisePrivateKeyPlaintext;  # Used inside password-protected messages
 
 struct {
     opaque x[66];
