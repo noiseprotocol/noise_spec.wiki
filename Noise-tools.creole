@@ -1,7 +1,7 @@
 (noise prompts for password, not shown below)
 {{{
 $ noise genkey alice.priv
-$ noise pubkey alice.priv -o alice.pub
+$ noise pubkey alice.priv
 $ noise fingerprint alice.pub
 4bj3n.xvjcd.neczp.yhcgo.7dbbl
 
