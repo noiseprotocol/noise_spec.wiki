@@ -1,0 +1,114 @@
+
+== Overview
+
+=== Encryption modes
+
+Noise can encrypt messages in 4 different modes:
+ * **Password**: The message is encrypted with a password.  This mode is used to protect Noise private key files.
+ * **Anonymous**: The message is encrypted using the receiver's public key, with no sender authentication.
+ * **Authenticated**: The message is encrypted using the receiver's public key and the sender's private key.  This provides deniable sender authentication as long as the receiver's private key is kept secure. 
+ * **Signed**: The message is encrypted as per an "authenticated" message, but a signature on the plaintext is included inside the encryption.  This provides non-deniable sender authentication regardless of the security of the receiver's private key. 
+
+Noise can also produce and verify detached signatures, or can extract a detached signature from a signed message.
+
+=== Keys
+
+For anonymous messages, only two EC keys are involved:
+ * **temp**: Ephemeral (per-message) elliptic curve keypair on NIST P-521
+ * **recv**: Receiver's EC keypair on NIST P-521
+
+For authenticated or signed messages, an additional key is used:
+ * **send**: Sender's EC keypair on NIST P-521 curve
+
+== Data Format
+
+{{{
+struct {
+    select (enc_mode) {
+    case anon, auth, signed:
+        opaque temp_pubkey[66];
+    case password:
+        opaque salt[32];
+    }
+    opaque iv[16];
+    opaque ciphertext[];
+    opaque auth_tag[32];   
+} NoiseMessage;
+
+struct {
+    opaque r[66];
+    opaque s[66];
+} NoiseSignature;
+
+struct {
+    opaque plaintext[];
+    NoiseSignature signature;
+} NoiseSignedPlaintext;
+
+struct {
+    opaque x[66];
+    opaque y[66];
+} NoisePrivateKeyPlaintext;
+}}}
+
+=== Notes
+ * **Choice of AEAD algorithm**:  Authenticated encryption is accomplished with a composition of AES-CBC and HMAC-SHA512, equivalent to AEAD_AES_256_CBC_HMAC_SHA_512 from [[draft-mcgrew-aead-aes-cbc-hmac-sha2|http://datatracker.ietf.org/doc/draft-mcgrew-aead-aes-cbc-hmac-sha2/?include_text=1]]. There are more efficient options, such as OCB or GCM. However, OCB has a complicated licensing situation, and neither OCB nor GCM are as widely available as (AES, HMAC, SHA256). Additionally, GCM can be tricky to implement at high-speed without side-channels.
+ * **Choice of cipher mode**:  CBC is preferred to CTR, as more widely implemented and more resilient to RNG failure.
+
+
+== Functions
+
+{{{
+noise_encrypt(authtext, plaintext, master_key, iv):
+  mac_key = HMAC-SHA512(master_key, "noise_v1_mac")[0:32]
+  enc_key = HMAC-SHA512(master_key, "noise_v1_enc")[0:32]
+  ciphertext = AES256-CBC(enc_key, iv, plaintext)
+  auth_tag = HMAC-SHA512(mac_key, authtext || iv || ciphertext || uint64_bigendian(len(authtext)*8))[0:32]
+  return (ciphertext, auth_tag)
+  
+noise_kdf_anon(temp, recv):
+  return SHA512(ECDH-xcoord(temp, recv))[0:32]
+
+noise_kdf_auth(send, temp, recv):
+  return SHA512(ECDH-xcoord(temp, recv))[0:32] XOR SHA512(ECDH-xcoord(send, recv))[0:32]
+
+noise_kdf_password(n, salt, password):
+  result = array[32 bytes of zeros]
+  for i in 1...2^(5+n):
+    buffer = array[1 MB of zeros]
+    key = HMAC-SHA512(password, uint32(i) || salt)[0:32]
+    ciphertext, auth_tag = noise_encrypt("noise_v1_kdf_password", buffer, key, 0)  
+    result = result XOR auth_tag
+  return result
+
+
+noise_msg(label, header, plaintext, master_key)
+  iv = secure_random(16 bytes)
+  ciphertext, auth_tag = noise_encrypt(label || header, plaintext, master_key, iv)
+  return header || iv || ciphertext || auth_tag
+
+noise_msg_anon(recv_pubkey, plaintext):
+  temp_privkey = secure_random(521 bits)
+  temp_pubkey = temp_privkey * P-521 generator
+  master_key = noisekdf_anon(temp_privkey, recv_pubkey)
+  return noise_msg("noise_v1_msg_anon", temp_pubkey, plaintext, master_key)
+
+noise_msg_auth(send_privkey, send_pubkey, recv_pubkey, plaintext):
+  temp_privkey = secure_random(521 bits)
+  temp_pubkey = temp_privkey * P-521 generator
+  master_key = noisekdf_auth(send_privkey, temp_privkey, recv_pubkey)
+  return noise_msg("noise_v1_msg_auth", temp_pubkey, plaintext, master_key)
+  
+noise_msg_signed(send_privkey, send_pubkey, recv_pubkey, plaintext):
+  sig = ECDSAsig(send_privkey, plaintext)
+  plaintext = plaintext + sig
+  temp_privkey = secure_random(521 bits)
+  temp_pubkey = temp_privkey * P-521 generator
+  master_key = noisekdf_auth(send_privkey, temp_privkey, recv_pubkey)
+  return noise_msg("noise_v1_msg_signed", temp_pubkey, plaintext, master_key)
+
+noise_msg_password(n, password, plaintext):
+  salt = secure_random(32 bytes)
+  master_key = noisekdf_password(n, salt, password)
+  return noise_msg("noise_v1_msg_password", salt, plaintext, master_key)
+}}}
