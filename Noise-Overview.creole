@@ -19,6 +19,6 @@ For anonymous messages, only two keypairs are involved:
 For authenticated or signed messages, an additional keypair is used:
  * **send**: Sender's keypair
 
-[[Up|Noise]]
+[[Up|Home]]
 
 [[Next|Noise Spec]]
