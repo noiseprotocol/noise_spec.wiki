@@ -22,6 +22,6 @@ PGP and S/MIME are complex and dated.  Let's design a new tool and format for fi
 
 * ** Capable of signing and encrypting with the same keypair**: This is secure with ECDSA and ECDH, and simplifies key management compared to existing tools.
 
-[[Up|Noise]] 
+[[Up|Home]] 
 
 [[Next|Noise Overview]]
