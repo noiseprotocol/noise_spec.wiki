@@ -16,3 +16,7 @@ For anonymous messages, only two EC keys are involved:
 
 For authenticated or signed messages, an additional key is used:
  * **send**: Sender's EC keypair on NIST P-521 curve
+
+[[Up|Noise]]
+
+[[Next|Noise Spec]]
