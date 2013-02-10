@@ -5,23 +5,27 @@ $ noise pubkey alice.priv
 $ noise fingerprint alice.pub
 4bj3n.xvjcd.neczp.yhcgo.7dbbl
 
-# password (1 arg)
+# PASSWORD (1 arg)
 $ noise encrypt msg.txt
 $ noise decrypt msg.txt.noise
 
-# anonymous (2 args)
+# ANONYMOUS (2 args)
 $ noise enc bob.pub msg.txt
 $ noise dec bob.priv msg.txt.noise
 
-# authenticated (3 args)
+# AUTHENTICATED (3 args)
 $ noise enc alice.priv bob.pub msg.txt
 $ noise dec bob.priv alice.pub msg.txt.noise
 $ noise dec bob.priv alice.pub tampered_msg.noise
 Decryption failed
 
-# signed (4 args)
+# SIGNED (4 args)
 $ noise e alice.priv bob.pub msg.txt -s
 $ noise d bob.priv alice.pub msg.txt.noise -s
 $ noise verify msg.txt msg.txt.sig
 OK
+
+# SIGN / VERIFY
+$ noise sign alice.priv msg.txt
+$ noise verify alice.pub msg.txt msg.txt.sig
 }}}
