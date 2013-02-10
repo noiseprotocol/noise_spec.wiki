@@ -97,7 +97,7 @@ noise_msg_password(n, password, plaintext):
 **Notes**:
  * **Indistinguishability**: Noise messages are indistinguishable from random, since:
    ** The temp public key's padding is chosen at random.
-   ** The temp public key's X coordinate is a 521-bit value representing one of the points on the P-521 curve.  Not all 521-bit values are possible X coordinates, but almost all of them are.  The probability that a randomly chosen 521-bit value is not a possible P-521 X coordinate is negligible  (< 2^-260). 
+   ** The temp public key's X coordinate is a 521-bit value representing one of the points on the P-521 curve.  The probability that a randomly chosen 521-bit value is not a possible P-521 X coordinate is negligible  (< 2^-260). 
    ** The salt is chosen at random.
    ** The iv is chosen at random.
    ** The ciphertext and auth_tag are based on "PRF" outputs from AES256 and HMAC-SHA256, using unknown keys.    
