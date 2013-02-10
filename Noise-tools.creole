@@ -1,0 +1,28 @@
+(noise prompts for passwords as needed, not shown below)
+{{{
+$ noise genkey alice.priv
+$ noise pubkey alice.priv -o alice.pub
+$ noise fingerprint alice.pub
+4bj3n.xvjcd.neczp.yhcgo.7dbbl
+
+# password (1 arg)
+$ noise encrypt msg.txt
+$ noise decrypt msg.txt.noise
+
+# anonymous (2 args)
+$ noise enc bob.pub msg.txt
+$ noise dec bob.priv msg.txt.noise
+
+# authenticated (3 args)
+$ noise enc alice.priv bob.pub msg.txt
+$ noise dec bob.priv alice.pub msg.txt.noise
+$ noise dec bob.priv alice.pub tampered_msg.noise
+Decryption failed
+
+# signed (4 args)
+$ noise e alice.priv bob.pub msg.txt -s
+$ noise d bob.priv alice.pub msg.txt.noise -s
+$ noise getsig bob.priv alice.pub msg.txt.noise
+$ noise verify msg.txt msg.txt.sig
+OK
+}}}
