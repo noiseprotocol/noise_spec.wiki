@@ -55,24 +55,25 @@ The Noise format depends on several functions for key derivation.  The inputs to
 All key derivation depends on the "noisekdf" function:
 {{{
 
-noisekdf(ecdh_output):
-  mac_key = HMAC-SHA512(ecdh_output, "noise_v1_mac")[0:32]  # 32 byes
-  enc_key = HMAC-SHA512(ecdh_output, "noise_v1_enc")[0:32]  # 32 bytes
+noisekdf(master_key):
+  mac_key = HMAC-SHA512(master_key, "noise_v1_mac")[0:32]  # 32 byes
+  enc_key = HMAC-SHA512(master_key, "noise_v1_enc")[0:32]  # 32 bytes
   return (mac_key, enc_key)
 }}}
 
 Key derivation using Noise public keys can be performed in either "anonymous" or "authenticated" modes:
 {{{
 noisekdf_anon(temp, recv):
-  return noisekdf(ECDH-xcoord(temp, recv))
+  ecdh_result = SHA512(ECDH-xcoord(temp, recv))
+  return noisekdf(ecdh_result)
 
 noisekdf_auth(send, temp, recv)
-  return noisekdf(ECDH-xcoord(temp, recv) || ECDH-xcoord(send, recv))
+  ecdh_result = SHA512(ECDH-xcoord(temp, recv))[0:32] XOR SHA512(ECDH-xcoord(send, recv))[0:32]
+  return noisekdf(ecdh_result)
 }}}
 
 Notes:
  * **Combining the ECDH ops**:For authenticated messages two ECDH ops are performed, and the results are combined. It would be more efficient to do a single combined ECDH (adding the send and temp private keys and public keys). However, doing it as separate ops seems more likely to work with existing ECDH implementations.
-* **Mixing the ECDH results**: TBD, is HMAC-SHA512 on concatenated ECDH values the best way to do this?
 
 When the input to key derivation is a password, Noise first uses the "noisecrypt" password hashing function:
 {{{
