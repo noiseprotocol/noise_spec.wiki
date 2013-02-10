@@ -1,4 +1,4 @@
-Encryption tools and data formats based on PGP and S/MIME are complex and dated.  Let's design a new tool and format which is:
+PGP and S/MIME are complex and dated.  Let's design a new tool and format which is:
 
  * **Simple**: Compatibility and security issues arise from complex parsing and large feature sets.
 
