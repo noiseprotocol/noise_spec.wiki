@@ -21,12 +21,16 @@ struct {
 struct {
     opaque plaintext[];
     NoiseSignature signature;
-} NoiseSignedPlaintext;
+} NoiseSignedPlaintext;  # Used inside signed messages
+
+struct {
+    opaque d[66];
+} NoisePrivateKeyPlaintext;  # Used inside password messages
 
 struct {
     opaque x[66];
     opaque y[66];
-} NoisePrivateKeyPlaintext;
+} NoisePublicKey;  # Used as a public key file
 }}}
 
 === Notes
