@@ -102,7 +102,7 @@ noise_msg_password(n, password, plaintext):
    ** The iv is chosen at random.
    ** The ciphertext and auth_tag are based on "PRF" outputs from AES256 and HMAC-SHA256, using unknown keys.    
  * **Message length**: The message length is not encoded, so must be determined by other means (e.g. file length).
- * **Labels**: The labels serve to distinguish between general-purpose file encryption and private key encryption, so users don't mistakenly decrypt their private keys.  The user can append an additional label onto the Noise authtag labels, to apply similar checking to their own data formats.
+ * **Labels**: The labels serve to distinguish between signed and non-signed messages, and between general-purpose password encryption and private-key encryption (so users don't mistakenly decrypt their private key file).  Protocols built on top of Noise could append additional data to these labels, so they could apply similar checking to their own data.
 
 [[Up|Noise]]
 
