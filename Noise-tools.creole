@@ -1,4 +1,4 @@
-(noise prompts for passwords as needed, not shown below)
+(noise prompts for password, not shown below)
 {{{
 $ noise genkey alice.priv
 $ noise pubkey alice.priv -o alice.pub
