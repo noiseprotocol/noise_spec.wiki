@@ -16,7 +16,7 @@ For anonymous messages, only two keypairs are involved:
  * **temp**: Ephemeral (per-message) keypair
  * **recv**: Receiver's keypair
 
-For authenticated or signed messages, an additional key is used:
+For authenticated or signed messages, an additional keypair is used:
  * **send**: Sender's keypair
 
 [[Up|Noise]]
