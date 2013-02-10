@@ -116,10 +116,11 @@ noise_msg_password(n, password, plaintext):
 }}}
 
 **Notes**:
- * **Indistinguishability**: Noise public key messages are computationally indistinguishable from random, since:
+ * **Indistinguishability**: Noise messages are indistinguishable from random, since:
    ** The temp public key's padding is chosen at random.
    ** The temp public key's X coordinate is a 521-bit value representing one of the points on the P-521 curve.  Not all 521-bit values are possible X coordinates, but almost all of them are.  The probability that a randomly chosen 521-bit value is not a possible P-521 X coordinate is negligible  (< 2^-260). 
+   ** The salt is chosen at random.
    ** The iv is chosen at random.
-   ** The cbc_output and auth_tag are "PRF" outputs from AES256 and HMAC-SHA256, using unknown keys.    
+   ** The ciphertext and auth_tag are based on "PRF" outputs from AES256 and HMAC-SHA256, using unknown keys.    
  * **Message length**: The message length is not encoded, so must be determined by other means (e.g. file length).
  * **Labels**: The labels serve to distinguish between general-purpose file encryption and private key encryption, so users don't mistakenly decrypt their private keys.  The user can append an additional label onto the Noise authtag labels, to apply similar checking to their own data formats.
