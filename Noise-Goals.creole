@@ -1,6 +1,6 @@
-Encryption tools and data formats such as PGP and S/MIME are complicated and dated.  Let's design a new tool and format which is:
+Encryption tools and data formats based on PGP and S/MIME are complex and dated.  Let's design a new tool and format which is:
 
- * **Simple**: We want to avoid the compatibility and security issues which arise from complex parsing and large feature sets.
+ * **Simple**: Compatibility and security issues arise from complex parsing and large feature sets.
 
  * **Deniable**: Messages can be sent so that the receiver can authenticate them, but cannot produce cryptographic evidence that incriminates the sender.  (This is like OTR and NaCl, but different from PGP, S/MIME, or Keyczar, which rely on signatures for sender authentication.)
 
@@ -14,12 +14,14 @@ Encryption tools and data formats such as PGP and S/MIME are complicated and dat
 
  * **Built on standard crypto**: We want to use standard, widely-accepted crypto primitives such as AES, HMAC, SHA256, and ECDH on NIST curves (unlike NaCl).
 
- * **Built on a better private-key format**: We want a simple private key format which uses authenticated encryption to avoid possible fault attacks on the private key, and has state-of-the-art resistance to password cracking.  (Unlike existing formats like PKCS#8, PKCS#12 etc. which are poorly documented, require complex parsing, lack authenticated encryption, and use older password-hashing methods).
+ * **Built on a better private-key format**: We want a simple private key format which uses authenticated encryption to avoid possible fault attacks on the private key, and has good resistance to password cracking.  (Unlike existing formats like PKCS#8, PKCS#12 etc. which are poorly documented, require complex parsing, lack authenticated encryption, and use older password-hashing methods).
 
 * ** Built with "keybox" support for distributed private-key backup**: We want to ease private-key backup by allowing private keys to be split into shares and encrypted under trusted parties' public keys.  In case of private key loss, the trusted parties can help reconstruct the private key. This is the "keybox" protocol, TBD separately.
 
-* ** Capable of signing and password encryption**:  These are expected functions of a general-purpose crypto utility.
+* ** Capable of signing and password encryption**:  These are expected functions of a general-purpose crypto tool.
 
 * ** Capable of signing and encrypting with the same keypair**: This is secure with ECDSA and ECDH, and simplifies key management compared to existing tools.
 
-[[Up|Noise]] [[Next|Noise Overview]]
+[[Up|Noise]] 
+
+[[Next|Noise Overview]]
