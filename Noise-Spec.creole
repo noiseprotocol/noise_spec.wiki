@@ -82,7 +82,7 @@ noise_kdf_password(n, salt, password):
   return result
 }}}
 
-=== Message Encryption Functions
+=== Message Creation Functions
 {{{
 noise_msg(label, header, plaintext, master_key)
   iv = secure_random(16 bytes)
