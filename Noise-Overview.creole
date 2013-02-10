@@ -1,6 +1,4 @@
-== Overview
-
-=== Encryption modes
+== Encryption modes
 
 Noise can encrypt messages in 4 different modes:
  * **Password**: The message is encrypted with a password.  This mode is used to protect Noise private key files.
@@ -10,7 +8,7 @@ Noise can encrypt messages in 4 different modes:
 
 Noise can also produce and verify detached signatures, or can extract a detached signature from a signed message.
 
-=== Keys
+== Keys
 
 For anonymous messages, only two EC keys are involved:
  * **temp**: Ephemeral (per-message) elliptic curve keypair on NIST P-521
