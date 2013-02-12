@@ -75,13 +75,13 @@ noise_msg(label, header, plaintext, master_key)
 
 noise_msg_anon(recv_pubkey, plaintext):
   temp_privkey = secure_random(521 bits)
-  temp_pubkey = temp_privkey * P-521 generator
+  temp_pubkey = temp_privkey * P-521 base point
   master_key = noisekdf_anon(temp_privkey, recv_pubkey)
   return noise_msg("noise_v1_msg_anon", temp_pubkey, plaintext, master_key)
 
 noise_msg_auth(send_privkey, send_pubkey, recv_pubkey, plaintext):
   temp_privkey = secure_random(521 bits)
-  temp_pubkey = temp_privkey * P-521 generator
+  temp_pubkey = temp_privkey * P-521 base point
   master_key = noisekdf_auth(send_privkey, temp_privkey, recv_pubkey)
   return noise_msg("noise_v1_msg_auth", temp_pubkey, plaintext, master_key)
   
@@ -89,7 +89,7 @@ noise_msg_signed(send_privkey, send_pubkey, recv_pubkey, plaintext):
   sig = ECDSAsig(send_privkey, plaintext)
   plaintext = plaintext + sig
   temp_privkey = secure_random(521 bits)
-  temp_pubkey = temp_privkey * P-521 generator
+  temp_pubkey = temp_privkey * P-521 base point
   master_key = noisekdf_auth(send_privkey, temp_privkey, recv_pubkey)
   return noise_msg("noise_v1_msg_signed", temp_pubkey, plaintext, master_key)
 
