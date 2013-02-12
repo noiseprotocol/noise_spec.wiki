@@ -1,4 +1,4 @@
-PGP and S/MIME are complex and dated.  Let's design a new tool and format for file encryption which is:
+PGP and S/MIME are complex and dated.  Noise is a proposed tool and format for file encryption which is:
 
  * **Simple**: Compatibility and security issues arise from complex parsing and large feature sets.
 
