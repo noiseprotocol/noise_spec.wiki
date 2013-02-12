@@ -36,6 +36,7 @@ struct {
 === Notes
  * **Choice of AEAD algorithm**:  Authenticated encryption is accomplished with a composition of AES-CBC and HMAC-SHA512, equivalent to AEAD_AES_256_CBC_HMAC_SHA_512 from [[draft-mcgrew-aead-aes-cbc-hmac-sha2|http://datatracker.ietf.org/doc/draft-mcgrew-aead-aes-cbc-hmac-sha2/?include_text=1]]. There are more efficient options, such as OCB or GCM. However, OCB has a complicated licensing situation, and neither OCB nor GCM are as widely available as (AES, HMAC, SHA256). Additionally, GCM can be tricky to implement at high-speed without side-channels.
  * **Choice of cipher mode**:  CBC is preferred to CTR, as more widely implemented and more resilient to RNG failure.
+ * **Length Fields**: Noise has no length fields.  Ciphertext length is determined implicitly by file size.
 
 
 == Functions
@@ -56,13 +57,7 @@ noise_kdf_auth(send, temp, recv):
   return SHA512(ECDH-xcoord(temp, recv))[0:32] XOR SHA512(ECDH-xcoord(send, recv))[0:32]
 
 noise_kdf_password(n, salt, password):
-  result = array[32 bytes of zeros]
-  for i in 1...2^(5+n):
-    buffer = array[1 MB of zeros]
-    key = HMAC-SHA512(password, uint32(i) || salt)[0:32]
-    ciphertext, auth_tag = noise_encrypt("noise_v1_kdf_password", buffer, key, 0)  
-    result = result XOR auth_tag
-  return result
+  /* TBD */
 }}}
 
 === Message Creation Functions
