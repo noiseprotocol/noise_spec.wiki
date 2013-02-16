@@ -2,13 +2,9 @@
 
 {{{
 struct {
-    select (enc_mode) {
-    case anon, auth, signed:
+    opaque nonce[32];
+    if (not_pasword_encrypt_mode)
         opaque temp_pubkey[66];
-    case password:
-        opaque salt[32];
-    }
-    opaque iv[16];
     opaque ciphertext[];
     opaque auth_tag[32];   
 } NoiseMessage;
@@ -49,54 +45,58 @@ struct {
 
 === Crypto Functions
 {{{
-noise_encrypt(authtext, plaintext, master_key, iv):
-  mac_key = HMAC-SHA512(master_key, "noise_v1_mac")[0:32]
-  enc_key = HMAC-SHA512(master_key, "noise_v1_enc")[0:32]
+noise_encrypt(label, master_key, authtext, plaintext):
+  mac_key = HMAC-SHA512(master_key, label || 0x00)[0:32]
+  enc_key = HMAC-SHA512(master_key, label || 0x01)[0:32]
+  iv      = HMAC-SHA512(master_key, label || 0x02)[0:16]
   ciphertext = AES256-CBC(enc_key, iv, plaintext)
   auth_tag = HMAC-SHA512(mac_key, authtext || iv || ciphertext || uint64_bigendian(len(authtext)*8))[0:32]
-  return (ciphertext, auth_tag)
+  return authtext || ciphertext || auth_tag
   
-noise_kdf_anon(temp, recv):
-  return SHA512(ECDH-xcoord(temp, recv))[0:32]
+noise_kdf_anon(nonce, temp, recv):
+  return HMAC-SHA512(nonce, ECDH-xcoord(temp, recv))[0:32]
 
-noise_kdf_auth(send, temp, recv):
-  return SHA512(ECDH-xcoord(temp, recv))[0:32] XOR SHA512(ECDH-xcoord(send, recv))[0:32]
+noise_kdf_auth(nonce, send, temp, recv):
+  return HMAC-SHA512(nonce, ECDH-xcoord(temp, recv) || ECDH-xcoord(send, recv))[0:32]
 
-noise_kdf_password(n, salt, password):
+noise_kdf_password(n, nonce, password):
   /* TBD */
 }}}
 
 === Message Creation Functions
 {{{
-noise_msg(label, header, plaintext, master_key)
-  iv = secure_random(16 bytes)
-  ciphertext, auth_tag = noise_encrypt(label || header, plaintext, master_key, iv)
-  return header || iv || ciphertext || auth_tag
-
 noise_msg_anon(recv_pubkey, plaintext):
+  nonce = secure_random(32 bytes)
   temp_privkey = secure_random(521 bits)
   temp_pubkey = temp_privkey * P-521 base point
-  master_key = noisekdf_anon(temp_privkey, recv_pubkey)
-  return noise_msg("noise_v1_msg_anon", temp_pubkey, plaintext, master_key)
+  master_key = noisekdf_anon(nonce, temp_privkey, recv_pubkey)
+  return noise_encrypt("noise_v1_msg_anon", master_key, nonce || temp_pubkey, plaintext)
 
 noise_msg_auth(send_privkey, send_pubkey, recv_pubkey, plaintext):
+  nonce = secure_random(32 bytes)
   temp_privkey = secure_random(521 bits)
   temp_pubkey = temp_privkey * P-521 base point
-  master_key = noisekdf_auth(send_privkey, temp_privkey, recv_pubkey)
-  return noise_msg("noise_v1_msg_auth", temp_pubkey, plaintext, master_key)
+  master_key = noisekdf_auth(nonce, send_privkey, temp_privkey, recv_pubkey)
+  return noise_encrypt("noise_v1_msg_auth", master_key, nonce || temp_pubkey, plaintext)
   
 noise_msg_signed(send_privkey, send_pubkey, recv_pubkey, plaintext):
+  nonce = secure_random(32 bytes)
   sig = ECDSAsig(send_privkey, plaintext)
   plaintext = plaintext + sig
   temp_privkey = secure_random(521 bits)
   temp_pubkey = temp_privkey * P-521 base point
-  master_key = noisekdf_auth(send_privkey, temp_privkey, recv_pubkey)
-  return noise_msg("noise_v1_msg_signed", temp_pubkey, plaintext, master_key)
+  master_key = noisekdf_auth(nonce, send_privkey, temp_privkey, recv_pubkey)
+  return noise_encrypt("noise_v1_msg_signed", master_key, nonce || temp_pubkey, plaintext)
 
 noise_msg_password(n, password, plaintext):
-  salt = secure_random(32 bytes)
-  master_key = noisekdf_password(n, salt, password)
-  return noise_msg("noise_v1_msg_password", salt, plaintext, master_key)
+  nonce = secure_random(32 bytes)
+  master_key = noisekdf_password(n, nonce, password)
+  return noise_encrypt("noise_v1_msg_password", master_key, nonce, plaintext)  
+
+noise_msg_privkey(n, password, privkey):
+  nonce = secure_random(32 bytes)
+  master_key = noisekdf_password(n, nonce, password)
+  return noise_encrypt("noise_v1_msg_privkey", master_key, nonce, plaintext)  
 }}}
 
 **Notes**:
