@@ -91,7 +91,7 @@ noise_msg_signed(send_privkey, send_pubkey, recv_pubkey, plaintext):
 
 noise_msg_password(n, password, plaintext):
   nonce = secure_random(32 bytes)
-  master_key = noisekdf_password(n, nonce, password)
+  master_key = noise_password_hash(n, nonce, password)
   return noise_encrypt("noise_v1_msg_password", master_key, nonce, plaintext)  
 
 noise_msg_privkey(n, password, privkey):
