@@ -2,7 +2,7 @@
 
 {{{
 struct {
-    opaque nonce[32];
+    opaque nonce[16];
     if (not_pasword_encrypt_mode)
         opaque temp_pubkey[66];
     opaque ciphertext[];
@@ -67,21 +67,21 @@ noise_password_hash(n, nonce, password):
 === Message Creation Functions
 {{{
 noise_msg_anon(recv_pubkey, plaintext):
-  nonce = secure_random(32 bytes)
+  nonce = secure_random(16 bytes)
   temp_privkey = secure_random(521 bits)
   temp_pubkey = temp_privkey * P-521 base point
   master_key = noise_extract_key_anon(nonce, temp_privkey, recv_pubkey)
   return noise_encrypt("noise_v1_msg_anon", master_key, nonce || temp_pubkey, plaintext)
 
 noise_msg_auth(send_privkey, send_pubkey, recv_pubkey, plaintext):
-  nonce = secure_random(32 bytes)
+  nonce = secure_random(16 bytes)
   temp_privkey = secure_random(521 bits)
   temp_pubkey = temp_privkey * P-521 base point
   master_key = noise_extract_key_auth(nonce, send_privkey, temp_privkey, recv_pubkey)
   return noise_encrypt("noise_v1_msg_auth", master_key, nonce || temp_pubkey, plaintext)
   
 noise_msg_signed(send_privkey, send_pubkey, recv_pubkey, plaintext):
-  nonce = secure_random(32 bytes)
+  nonce = secure_random(16 bytes)
   sig = ECDSAsig(send_privkey, plaintext)
   plaintext = plaintext + sig
   temp_privkey = secure_random(521 bits)
@@ -90,12 +90,12 @@ noise_msg_signed(send_privkey, send_pubkey, recv_pubkey, plaintext):
   return noise_encrypt("noise_v1_msg_signed", master_key, nonce || temp_pubkey, plaintext)
 
 noise_msg_password(n, password, plaintext):
-  nonce = secure_random(32 bytes)
+  nonce = secure_random(16 bytes)
   master_key = noise_password_hash(n, nonce, password)
   return noise_encrypt("noise_v1_msg_password", master_key, nonce, plaintext)  
 
 noise_msg_privkey(n, password, privkey):
-  nonce = secure_random(32 bytes)
+  nonce = secure_random(16 bytes)
   master_key = noise_password_hash(n, nonce, password)
   return noise_encrypt("noise_v1_msg_privkey", master_key, nonce, plaintext)  
 }}}
