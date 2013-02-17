@@ -47,8 +47,8 @@ struct {
 === Crypto Functions
 {{{
 noise_encrypt(label, message_key, authtext, plaintext):
-  mac_key, enc_key = HMAC-SHA512(message_key, "noise_v1_encrypt_keys")
-  iv               = HMAC-SHA512(message_key, "noise_v1_encrypt_iv")[0:16]
+  mac_key, enc_key = HMAC-SHA512(message_key, uint32(1) || label)
+  iv               = HMAC-SHA512(message_key, uint32(2) || label)[0:16]
   ciphertext = AES256-CBC(enc_key, iv, plaintext)
   auth_tag = HMAC-SHA512(mac_key, authtext || iv || ciphertext || uint64_bigendian(len(authtext)*8))[0:32]
   return authtext || ciphertext || auth_tag
