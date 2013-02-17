@@ -8,7 +8,7 @@ struct {
 } NoiseMessage;
 
 struct {
-    opaque salt[66];
+    opaque salt[32];
     opaque ciphertext[];
     opaque auth_tag[32];   
 } NoisePasswordMessage;
