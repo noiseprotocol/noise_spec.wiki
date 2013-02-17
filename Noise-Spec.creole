@@ -2,13 +2,16 @@
 
 {{{
 struct {
-    if (pasword_encrypt_mode)
-        opaque salt[32];
-    else 
-        opaque temp_pubkey_x[66];
+    opaque temp_pubkey_x[66];
     opaque ciphertext[];
     opaque auth_tag[32];   
 } NoiseMessage;
+
+struct {
+    opaque salt[66];
+    opaque ciphertext[];
+    opaque auth_tag[32];   
+} NoisePasswordMessage;
 
 struct {
     opaque r[66];
@@ -22,7 +25,7 @@ struct {
 
 struct {
     opaque d[66];
-} NoisePrivateKeyPlaintext;  # Used inside password-protected messages
+} NoisePrivateKeyPlaintext;  # Used inside password messages
 
 struct {
     opaque x[66];
