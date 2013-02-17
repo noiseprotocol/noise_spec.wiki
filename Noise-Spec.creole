@@ -5,7 +5,7 @@ struct {
     if (pasword_encrypt_mode)
         opaque salt[32];
     else 
-        opaque temp_pubkey[66];
+        opaque temp_pubkey_x[66];
     opaque ciphertext[];
     opaque auth_tag[32];   
 } NoiseMessage;
