@@ -54,10 +54,10 @@ noise_encrypt(label, message_key, authtext, plaintext):
   return authtext || ciphertext || auth_tag
   
 noise_message_key_anon(temp, recv):
-  return SHA512(ECDH-xcoord(temp, recv))[0:32]
+  return SHA512(ECDH-xcoord(temp, recv))
 
 noise_message_key_auth(send, temp, recv):
-  return SHA512(ECDH-xcoord(temp, recv) || ECDH-xcoord(send, recv))[0:32]
+  return SHA512(ECDH-xcoord(temp, recv) || ECDH-xcoord(send, recv))
 
 noise_password_hash(n, salt, password):
   /* TBD */
