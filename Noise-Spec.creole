@@ -56,7 +56,7 @@ noise_encrypt(label, message_key, authtext, plaintext):
 noise_extract_key_anon(temp, recv):
   return SHA512(ECDH-xcoord(temp, recv))[0:32]
 
-noise_extract_key_auth(nonce, send, temp, recv):
+noise_extract_key_auth(send, temp, recv):
   return SHA512(ECDH-xcoord(temp, recv) || ECDH-xcoord(send, recv))[0:32]
 
 noise_password_hash(n, salt, password):
@@ -66,19 +66,19 @@ noise_password_hash(n, salt, password):
 === Message Creation Functions
 {{{
 noise_msg_anon(recv_pubkey, plaintext):
-  temp_privkey, temp_pubkey = secure_keygen_p521()
+  temp_privkey, temp_pubkey = keygen_p521()
   message_key = noise_extract_key_anon(temp_privkey, recv_pubkey)
   return noise_encrypt("noise_v1_msg_anon", message_key, temp_pubkey, plaintext)
 
 noise_msg_auth(send_privkey, send_pubkey, recv_pubkey, plaintext):
-  temp_privkey, temp_pubkey = secure_keygen_p521()
+  temp_privkey, temp_pubkey = keygen_p521()
   message_key = noise_extract_key_auth(send_privkey, temp_privkey, recv_pubkey)
   return noise_encrypt("noise_v1_msg_auth", message_key, temp_pubkey, plaintext)
   
 noise_msg_signed(send_privkey, send_pubkey, recv_pubkey, plaintext):
   sig = ECDSAsig(send_privkey, plaintext)
   plaintext = plaintext + sig
-  temp_privkey, temp_pubkey = secure_keygen_p521()
+  temp_privkey, temp_pubkey = keygen_p521()
   message_key = noise_extract_key_auth(send_privkey, temp_privkey, recv_pubkey)
   return noise_encrypt("noise_v1_msg_signed", message_key, temp_pubkey, plaintext)
 
