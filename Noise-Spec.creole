@@ -99,7 +99,6 @@ noise_msg_privkey(n, password, privkey):
 **Notes**:
  * **Choice of AEAD algorithm**:  Authenticated encryption is accomplished with a composition of AES-CBC and HMAC-SHA512, equivalent to AEAD_AES_256_CBC_HMAC_SHA_512 from [[draft-mcgrew-aead-aes-cbc-hmac-sha2|http://datatracker.ietf.org/doc/draft-mcgrew-aead-aes-cbc-hmac-sha2/?include_text=1]], except that the IV is left implicit (i.e., it is not encoded in the message since it can be re-derived by the recipient). There are more efficient options, such as OCB or GCM. However, OCB has a complicated licensing situation, and neither OCB nor GCM are as widely available as (AES, HMAC, SHA256). Additionally, GCM can be tricky to implement at high-speed without side-channels.
  * **Choice of cipher mode**:  CBC is preferred to CTR, as more widely implemented and more resilient to RNG failure.
- * **Entropy extraction**: Entropy extraction from ECDH secrets is accomplished using the "Extract" function from RFC 5869 (HKDF), using the nonce as the HKDF "salt".
  * **Labels**: The labels serve to distinguish between signed and non-signed messages, and between general-purpose password encryption and private-key encryption (so users don't mistakenly decrypt their private key file).  Protocols built on top of Noise could append additional data to these labels, so they could apply similar checking to their own data.
 
 [[Up|Home]]
