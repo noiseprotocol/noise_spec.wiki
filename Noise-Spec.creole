@@ -46,16 +46,24 @@ struct {
 
 === Crypto Functions
 {{{
-noise_encrypt(label, message_secret, authtext, plaintext):
+
+noise_HKDF(label, message_secret)
   PRK = HMAC-SHA512(zeros[64], message_secret)
   T0  = HMAC-SHA512(message_key, "")
   T1  = HMAC-SHA512(message_key, T0 || label || 0x01)
   T2  = HMAC-SHA512(message_key, T1 || label || 0x02)
   mac_key, enc_key = T1
   iv = T2[0:16]
+  return mac_key, enc_key, iv
+
+noise_AEAD(mac_key, enc_key, iv, authtext, plaintext):
   ciphertext = AES256-CBC(enc_key, iv, plaintext)
   auth_tag = HMAC-SHA512(mac_key, authtext || iv || ciphertext || uint64_bigendian(len(authtext)*8))[0:32]
   return authtext || ciphertext || auth_tag
+
+noise_encrypt(label, message_secret, authtext, plaintext):
+  mac_key, enc_key, iv = noise_HKDF(label, message_secret)
+  return noise_AEAD(mac_key, enc_key, iv, authtext, plaintext)
 
 noise_password_hash(n, salt, password):
   /* TBD */
