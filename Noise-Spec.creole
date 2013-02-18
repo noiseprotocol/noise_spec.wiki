@@ -46,18 +46,12 @@ struct {
 
 === Crypto Functions
 {{{
-noise_encrypt(label, message_key, authtext, plaintext):
-  mac_key, enc_key = HMAC-SHA512(message_key, uint32(1) || label)
-  iv               = HMAC-SHA512(message_key, uint32(2) || label)[0:16]
+noise_encrypt(label, message_secret, authtext, plaintext):
+  mac_key, enc_key = HMAC-SHA512(message_secret, uint32(1) || label)
+  iv               = HMAC-SHA512(message_secret, uint32(2) || label)[0:16]
   ciphertext = AES256-CBC(enc_key, iv, plaintext)
   auth_tag = HMAC-SHA512(mac_key, authtext || iv || ciphertext || uint64_bigendian(len(authtext)*8))[0:32]
   return authtext || ciphertext || auth_tag
-  
-noise_message_key_anon(temp, recv):
-  return SHA512(ECDH-xcoord(temp, recv))
-
-noise_message_key_auth(send, temp, recv):
-  return SHA512(ECDH-xcoord(temp, recv) || ECDH-xcoord(send, recv))
 
 noise_password_hash(n, salt, password):
   /* TBD */
@@ -67,29 +61,29 @@ noise_password_hash(n, salt, password):
 {{{
 noise_msg_anon(recv_pubkey, plaintext):
   temp_privkey, temp_pubkey = keygen_p521()
-  message_key = noise_message_key_anon(temp_privkey, recv_pubkey)
+  message_secret = ECDH-xcoord(temp_privkey, recv_pubkey)
   return noise_encrypt("noise_v1_msg_anon", message_key, temp_pubkey, plaintext)
 
 noise_msg_auth(send_privkey, send_pubkey, recv_pubkey, plaintext):
   temp_privkey, temp_pubkey = keygen_p521()
-  message_key = noise_message_key_auth(send_privkey, temp_privkey, recv_pubkey)
+  message_secret = ECDH-xcoord(temp_privkey, recv_pubkey) || ECDH-xcoord(send_privkey, recv_pubkey)  
   return noise_encrypt("noise_v1_msg_auth", message_key, temp_pubkey, plaintext)
   
 noise_msg_signed(send_privkey, send_pubkey, recv_pubkey, plaintext):
   sig = ECDSAsig(send_privkey, plaintext)
   plaintext = plaintext + sig
   temp_privkey, temp_pubkey = keygen_p521()
-  message_key = noise_message_key_auth(send_privkey, temp_privkey, recv_pubkey)
+  message_secret = ECDH-xcoord(temp_privkey, recv_pubkey) || ECDH-xcoord(send_privkey, recv_pubkey)  
   return noise_encrypt("noise_v1_msg_signed", message_key, temp_pubkey, plaintext)
 
 noise_msg_password(n, password, plaintext):
   salt = secure_random(32 bytes)
-  message_key = noise_password_hash(n, salt, password)
+  message_secret = noise_password_hash(n, salt, password)
   return noise_encrypt("noise_v1_msg_password", message_key, salt, plaintext)  
 
 noise_msg_privkey(n, password, privkey):
   salt = secure_random(32 bytes)
-  message_key = noise_password_hash(n, salt, password)
+  message_secret = noise_password_hash(n, salt, password)
   return noise_encrypt("noise_v1_msg_privkey", message_key, salt, plaintext)  
 }}}
 
