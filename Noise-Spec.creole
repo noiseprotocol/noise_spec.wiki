@@ -49,9 +49,8 @@ struct {
 
 noise_HKDF(label, message_secret)
   PRK = HMAC-SHA512(zeros[64], message_secret)
-  T0  = HMAC-SHA512(message_key, "")
-  T1  = HMAC-SHA512(message_key, T0 || label || 0x01)
-  T2  = HMAC-SHA512(message_key, T1 || label || 0x02)
+  T1  = HMAC-SHA512(PRK, label || 0x01)
+  T2  = HMAC-SHA512(PRK, T1 || label || 0x02)
   mac_key, enc_key = T1
   iv = T2[0:16]
   return mac_key, enc_key, iv
