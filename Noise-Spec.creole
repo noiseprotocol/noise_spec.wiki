@@ -62,24 +62,24 @@ noise_password_hash(n, salt, password):
 noise_msg_anon(recv_pubkey, plaintext):
   temp_privkey, temp_pubkey = keygen_p521()
   message_secret = ECDH-xcoord(temp_privkey, recv_pubkey)
-  return noise_encrypt("noise_v1_msg_anon", message_key, temp_pubkey, plaintext)
+  return noise_encrypt("noise_v1_msg_anon", message_secret, temp_pubkey, plaintext)
 
 noise_msg_auth(send_privkey, send_pubkey, recv_pubkey, plaintext):
   temp_privkey, temp_pubkey = keygen_p521()
   message_secret = ECDH-xcoord(temp_privkey, recv_pubkey) || ECDH-xcoord(send_privkey, recv_pubkey)  
-  return noise_encrypt("noise_v1_msg_auth", message_key, temp_pubkey, plaintext)
+  return noise_encrypt("noise_v1_msg_auth", message_secret, temp_pubkey, plaintext)
   
 noise_msg_signed(send_privkey, send_pubkey, recv_pubkey, plaintext):
   sig = ECDSAsig(send_privkey, plaintext)
   plaintext = plaintext + sig
   temp_privkey, temp_pubkey = keygen_p521()
   message_secret = ECDH-xcoord(temp_privkey, recv_pubkey) || ECDH-xcoord(send_privkey, recv_pubkey)  
-  return noise_encrypt("noise_v1_msg_signed", message_key, temp_pubkey, plaintext)
+  return noise_encrypt("noise_v1_msg_signed", message_secret, temp_pubkey, plaintext)
 
 noise_msg_password(n, password, plaintext):
   salt = secure_random(32 bytes)
   message_secret = noise_password_hash(n, salt, password)
-  return noise_encrypt("noise_v1_msg_password", message_key, salt, plaintext)  
+  return noise_encrypt("noise_v1_msg_password", message_secret, salt, plaintext)  
 
 noise_msg_privkey(n, password, privkey):
   salt = secure_random(32 bytes)
