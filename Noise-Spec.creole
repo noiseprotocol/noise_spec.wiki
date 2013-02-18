@@ -47,8 +47,12 @@ struct {
 === Crypto Functions
 {{{
 noise_encrypt(label, message_secret, authtext, plaintext):
-  mac_key, enc_key = HMAC-SHA512(message_secret, uint32(1) || label)
-  iv               = HMAC-SHA512(message_secret, uint32(2) || label)[0:16]
+  PRK = HMAC-SHA512(zeros[64], message_secret)
+  T0  = HMAC-SHA512(message_key, "")
+  T1  = HMAC-SHA512(message_key, label || 0x01)
+  T2  = HMAC-SHA512(message_key, label || 0x02)
+  mac_key, enc_key = T1
+  iv = T2[0:16]
   ciphertext = AES256-CBC(enc_key, iv, plaintext)
   auth_tag = HMAC-SHA512(mac_key, authtext || iv || ciphertext || uint64_bigendian(len(authtext)*8))[0:32]
   return authtext || ciphertext || auth_tag
@@ -89,6 +93,7 @@ noise_msg_privkey(n, password, privkey):
 
 **Notes**:
  * **Choice of key agreement**: Key agreement is accomplished via ephemeral-static ECDH (anonymous) or a one-pass "unified model" ECDH (for authenticated messages).
+ * **Choice of KDF**: Key derivation is accomplished via HKDF (RFC 5869).
  * **Choice of AEAD algorithm**:  Authenticated encryption is accomplished with a composition of AES-CBC and HMAC-SHA512, equivalent to AEAD_AES_256_CBC_HMAC_SHA_512 from [[draft-mcgrew-aead-aes-cbc-hmac-sha2|http://datatracker.ietf.org/doc/draft-mcgrew-aead-aes-cbc-hmac-sha2/?include_text=1]], except that the IV is left implicit (i.e., it is not encoded in the message since it can be re-derived by the recipient). There are more efficient options, such as OCB or GCM. However, OCB has a complicated licensing situation, and neither OCB nor GCM are as widely available as (AES, HMAC, SHA256). Additionally, GCM can be tricky to implement at high-speed without side-channels.
  * **Choice of cipher mode**:  CBC is preferred to CTR, as more widely implemented and more resilient to RNG failure.
  * **Labels**: The labels serve to distinguish between signed and non-signed messages, and between general-purpose password encryption and private-key encryption (so users don't mistakenly decrypt their private key file).  Protocols built on top of Noise could append additional data to these labels, so they could apply similar checking to their own data.
