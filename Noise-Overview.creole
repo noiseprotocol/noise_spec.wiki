@@ -13,7 +13,7 @@ Noise can also produce and verify detached signatures, or can extract a detached
 Noise uses the NIST P-521 elliptic curve for public key cryptography.  This is an excellent curve which offers high security and efficient implementation.
 
 For anonymous messages, only two keypairs are involved:
- * **temp**: Ephemeral (per-message) keypair
+ * **ephem**: Ephemeral (per-message) keypair
  * **recv**: Receiver's keypair
 
 For authenticated or signed messages, an additional keypair is used:
