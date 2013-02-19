@@ -1,6 +1,6 @@
 PGP and S/MIME are complex and dated.  Noise is a proposed tool and format for file encryption which is:
 
- * **Simple**: Compatibility and security issues arise from complex parsing and large feature sets.
+ * **Simple**: To avoid compatibility and security issues.
 
  * **Deniable**: Messages can be sent so that the receiver can authenticate the sender, but cannot produce cryptographic evidence that incriminates the sender.  (This is like OTR and NaCl, but different from PGP, S/MIME, or Keyczar, which rely on signatures for sender authentication.)
 
