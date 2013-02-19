@@ -2,7 +2,7 @@
 
 {{{
 struct {
-    opaque temp_pubkey_x[66];
+    opaque ephem_pubkey_x[66];
     opaque ciphertext[];
     opaque auth_tag[32];   
 } NoiseMessage;
@@ -35,8 +35,8 @@ struct {
 
 === Notes
  * **Indistinguishability**: Noise messages are indistinguishable from random, since:
-   ** The temp public key's padding is chosen at random.
-   ** The temp public key's X coordinate is a 521-bit value representing one of the points on the P-521 curve.  The probability that a randomly chosen 521-bit value is not a possible P-521 X coordinate is negligible  (< 2^-260). 
+   ** The ephem public key's padding is chosen at random.
+   ** The ephem public key's X coordinate is a 521-bit value representing one of the points on the P-521 curve.  The probability that a randomly chosen 521-bit value is not a possible P-521 X coordinate is negligible  (< 2^-260). 
    ** The salt is chosen at random.
    ** The ciphertext and auth_tag are based on "PRF" outputs from AES256 and HMAC-SHA256, using unknown keys.    
  * **Message length**: The message length is not encoded, so must be determined by other means (e.g. file length).
@@ -71,21 +71,21 @@ noise_password_hash(n, salt, password):
 === Message Creation Functions
 {{{
 noise_msg_anon(recv_pubkey, plaintext):
-  temp_privkey, temp_pubkey = keygen_p521()
-  message_secret = ECDH-xcoord(temp_privkey, recv_pubkey)
-  return noise_encrypt("noise_v1_msg_anon", message_secret, temp_pubkey, plaintext)
+  ephem_privkey, ephem_pubkey = keygen_p521()
+  message_secret = ECDH-xcoord(ephem_privkey, recv_pubkey)
+  return noise_encrypt("noise_v1_msg_anon", message_secret, ephem_pubkey, plaintext)
 
 noise_msg_auth(send_privkey, send_pubkey, recv_pubkey, plaintext):
-  temp_privkey, temp_pubkey = keygen_p521()
-  message_secret = ECDH-xcoord(temp_privkey, recv_pubkey) || ECDH-xcoord(send_privkey, recv_pubkey)  
-  return noise_encrypt("noise_v1_msg_auth", message_secret, temp_pubkey, plaintext)
+  ephem_privkey, ephem_pubkey = keygen_p521()
+  message_secret = ECDH-xcoord(ephem_privkey, recv_pubkey) || ECDH-xcoord(send_privkey, recv_pubkey)  
+  return noise_encrypt("noise_v1_msg_auth", message_secret, ephem_pubkey, plaintext)
   
 noise_msg_signed(send_privkey, send_pubkey, recv_pubkey, plaintext):
   sig = ECDSAsig(send_privkey, plaintext)
   plaintext = plaintext + sig
-  temp_privkey, temp_pubkey = keygen_p521()
-  message_secret = ECDH-xcoord(temp_privkey, recv_pubkey) || ECDH-xcoord(send_privkey, recv_pubkey)  
-  return noise_encrypt("noise_v1_msg_signed", message_secret, temp_pubkey, plaintext)
+  ephem_privkey, ephem_pubkey = keygen_p521()
+  message_secret = ECDH-xcoord(ephem_privkey, recv_pubkey) || ECDH-xcoord(send_privkey, recv_pubkey)  
+  return noise_encrypt("noise_v1_msg_signed", message_secret, ephem_pubkey, plaintext)
 
 noise_msg_password(n, password, plaintext):
   salt = secure_random(32 bytes)
