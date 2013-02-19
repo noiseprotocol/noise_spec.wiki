@@ -36,7 +36,7 @@ struct {
 === Notes
  * **Indistinguishability**: Noise messages are indistinguishable from random, since:
    ** The ephemeral public key's padding is chosen at random.
-   ** The ephemeral public key's X-coordinate is a 521-bit value representing one of the points on the P-521 curve.  The probability that a randomly chosen 521-bit value is not a valid P-521 X-coordinate is negligible  (< 2^-260). 
+   ** The ephemeral public key's X-coordinate is a 521-bit value representing a point on the P-521 curve.  The probability that a randomly chosen 521-bit value is not a valid P-521 X-coordinate is negligible  (< 2^-260). 
    ** The salt is chosen at random.
    ** The ciphertext and auth_tag are based on "PRF" outputs from AES256 and HMAC-SHA256, using unknown keys.    
  * **Message length**: The message length is not encoded, so must be determined by other means (e.g. file length).
