@@ -95,7 +95,7 @@ noise_msg_password(n, password, plaintext):
 noise_msg_privkey(n, password, privkey):
   salt = secure_random(32 bytes)
   message_secret = noise_password_hash(n, salt, password)
-  return noise_encrypt("noise_v1_msg_privkey", message_key, salt, plaintext)  
+  return noise_encrypt("noise_v1_msg_privkey", message_secret, salt, privkey)  
 }}}
 
 **Notes**:
