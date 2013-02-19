@@ -4,13 +4,13 @@ PGP and S/MIME are complex and dated.  Noise is a proposed tool and format for f
 
  * **Deniable**: Messages can be sent so that the receiver can authenticate the sender, but cannot produce cryptographic evidence that incriminates the sender.  (This is like OTR and NaCl, but different from PGP, S/MIME, or Keyczar, which rely on signatures for sender authentication.)
 
- * **Forward secure**: After encryption, only the recipient's private key can decrypt.  (Unlike NaCl, which uses static-static ECDH).
+ * **Forward-secure for senders**: After encryption, only the recipient's private key can decrypt.  (Unlike NaCl, which uses static-static ECDH).
 
  * **Indistinguishable from random**: Encrypted files appear as random byte sequences.  (Unlike PGP, S/MIME, or Keyczar, no metadata about sender, recipient, file formats, etc. is stored in the file.  An attacker cannot distinguish a Noise message from random data.)
 
  * **256-bit secure**: Encrypted files may need to remain secure for decades, so we want high security margins. (Nacl's elliptic curve provides 128-bit security; PGP, S/MIME, and Keyczar would require large and slow DSA or RSA keys to achieve a 256-bit security level).
 
- * **Authenticated**: Any tampering with an encrypted file should cause the recipient to reject it prior to decryption.  (This rules out oracle attacks, malleability attacks, or other issues relevant to PGP or S/MIME.)
+ * **Built on authenticated encryption**: Any tampering with an encrypted file should cause the recipient to reject it prior to decryption.  (This rules out oracle attacks, malleability attacks, or other issues relevant to PGP or S/MIME.)
 
  * **Built on standard crypto**: We want to use standard, widely-accepted crypto primitives such as AES, HMAC, SHA256, and ECDH on NIST curves (unlike NaCl).
 
