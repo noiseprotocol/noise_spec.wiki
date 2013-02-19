@@ -51,8 +51,9 @@ noise_HKDF(label, message_secret)
   PRK = HMAC-SHA512(zeros[64], message_secret)
   T1  = HMAC-SHA512(PRK, label || 0x01)
   T2  = HMAC-SHA512(PRK, T1 || label || 0x02)
-  mac_key, enc_key = T1
-  iv = T2[0:16]
+  mac_key = T1[0:32]
+  enc_key = T2[0:32]
+  iv      = T2[32:48]
   return mac_key, enc_key, iv
 
 noise_AEAD(mac_key, enc_key, iv, authtext, plaintext):
