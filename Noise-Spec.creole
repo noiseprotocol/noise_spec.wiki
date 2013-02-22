@@ -47,11 +47,11 @@ struct {
 === Crypto Functions
 {{{
 
-noise_HKDF(label, message_secret)
+noise_HKDF(label, message_secret, message_info)
   PRK = HMAC-SHA512(zeros[64], message_secret)
-  T1  = HMAC-SHA512(PRK, label || 0x01)
-  T2  = HMAC-SHA512(PRK, T1 || label || 0x02)
-  T3  = HMAC-SHA512(PRK, T2 || label || 0x03)
+  T1  = HMAC-SHA512(PRK, label || message_info || 0x01)
+  T2  = HMAC-SHA512(PRK, T1 || label || message_info || 0x02)
+  T3  = HMAC-SHA512(PRK, T2 || label || message_info || 0x03)
   iv      = T1[0:16]
   enc_key = T2[0:32]
   mac_key = T3[0:32]
@@ -62,8 +62,8 @@ noise_AEAD(iv, enc_key, mac_key, authtext, plaintext):
   auth_tag = HMAC-SHA512(mac_key, authtext || iv || ciphertext || uint64_bigendian(len(authtext)*8))[0:32]
   return authtext || ciphertext || auth_tag
 
-noise_encrypt(label, message_secret, authtext, plaintext):
-  iv, enc_key, mac_key = noise_HKDF(label, message_secret)
+noise_encrypt(label, message_secret, message_info, authtext, plaintext):
+  iv, enc_key, mac_key = noise_HKDF(label, message_secret, message_info)
   return noise_AEAD(iv, enc_key, mac_key, authtext, plaintext)
 
 noise_password_hash(n, salt, password):
@@ -73,35 +73,38 @@ noise_password_hash(n, salt, password):
 === Message Creation Functions
 {{{
 noise_msg_anon(recv_pubkey, plaintext):
-  ephem_privkey, ephem_pubkey = keygen_p521()
+  ephem_privkey, ephem_pubkey = keygen_P521()
   message_secret = ECDH-xcoord(ephem_privkey, recv_pubkey)
-  return noise_encrypt("noise_v1_msg_anon", message_secret, ephem_pubkey, plaintext)
+  message_info = recv_pubkey
+  return noise_encrypt("noise_v1_msg_anon", message_secret, message_info, ephem_pubkey, plaintext)
 
 noise_msg_auth(send_privkey, send_pubkey, recv_pubkey, plaintext):
-  ephem_privkey, ephem_pubkey = keygen_p521()
-  message_secret = ECDH-xcoord(ephem_privkey, recv_pubkey) || ECDH-xcoord(send_privkey, recv_pubkey)  
-  return noise_encrypt("noise_v1_msg_auth", message_secret, ephem_pubkey, plaintext)
+  ephem_privkey, ephem_pubkey = keygen_P521()
+  message_secret = ECDH-xcoord(ephem_privkey, recv_pubkey) || ECDH-xcoord(send_privkey, recv_pubkey)
+  message_info = send_pubkey || recv_pubkey
+  return noise_encrypt("noise_v1_msg_auth", message_secret, message_info, ephem_pubkey, plaintext)
   
 noise_msg_signed(send_privkey, send_pubkey, recv_pubkey, plaintext):
   sig = ECDSAsig(send_privkey, plaintext)
   plaintext = plaintext || sig
-  ephem_privkey, ephem_pubkey = keygen_p521()
+  ephem_privkey, ephem_pubkey = keygen_P521()
+  message_info = send_pubkey || recv_pubkey
   message_secret = ECDH-xcoord(ephem_privkey, recv_pubkey) || ECDH-xcoord(send_privkey, recv_pubkey)  
-  return noise_encrypt("noise_v1_msg_signed", message_secret, ephem_pubkey, plaintext)
+  return noise_encrypt("noise_v1_msg_signed", message_secret, message_info, ephem_pubkey, plaintext)
 
 noise_msg_password(n, password, plaintext):
   salt = secure_random(32 bytes)
   message_secret = noise_password_hash(n, salt, password)
-  return noise_encrypt("noise_v1_msg_password", message_secret, salt, plaintext)  
+  return noise_encrypt("noise_v1_msg_password", message_secret, "", salt, plaintext)  
 
 noise_msg_privkey(n, password, privkey):
   salt = secure_random(32 bytes)
   message_secret = noise_password_hash(n, salt, password)
-  return noise_encrypt("noise_v1_msg_privkey", message_secret, salt, privkey)  
+  return noise_encrypt("noise_v1_msg_privkey", message_secret, "", salt, privkey)  
 }}}
 
 **Notes**:
- * **Choice of key agreement**: Key agreement is accomplished via ephemeral-static ECDH (anonymous) or a [["one-pass unified model"|http://csrc.nist.gov/publications/nistpubs/800-56A/SP800-56A_Revision1_Mar08-2007.pdf]] ECDH (authenticated messages).
+ * **Choice of key agreement**: Key agreement is accomplished via ephemeral-static ECDH (anonymous) or a [["one-pass unified model"|http://csrc.nist.gov/publications/nistpubs/800-56A/SP800-56A_Revision1_Mar08-2007.pdf]] ECDH (authenticated messages).  The parties' public keys are incorporated as "identifiers" into the messages per SP800-56A, Appendix B.
  * **Choice of KDF**: Key derivation is accomplished via HKDF (RFC 5869).
  * **Choice of AEAD algorithm**:  Authenticated encryption is accomplished with a composition of AES-CBC and HMAC-SHA512, equivalent to AEAD_AES_256_CBC_HMAC_SHA_512 from [[draft-mcgrew-aead-aes-cbc-hmac-sha2|http://datatracker.ietf.org/doc/draft-mcgrew-aead-aes-cbc-hmac-sha2/?include_text=1]], except that the IV is left implicit (i.e., it is not encoded in the message since it can be re-derived by the recipient). There are more efficient options, such as OCB or GCM. However, OCB has a complicated licensing situation, and neither OCB nor GCM are as widely available as (AES, HMAC, SHA256). Additionally, GCM can be tricky to implement at high-speed without side-channels.
  * **Choice of cipher mode**:  CBC is preferred to CTR, as more widely implemented and more resilient to RNG failure.
