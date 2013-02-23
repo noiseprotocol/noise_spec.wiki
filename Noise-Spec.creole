@@ -69,11 +69,11 @@ noise_encrypt(message_secret, label, authtext, plaintext):
 noise_password_hash(n, salt, password):
   /* TBD */
 
-noise_sign(message)
+noise_sign(privkey, message)
   k = secure_random(521 bits)
   r = k * P-521 base point
   m = SHA512(r || message)
-  s = (k - x*m) (mod P-521 group order)
+  s = (k - privkey * m) (mod P-521 group order)
   return m || s  
 }}}
 
