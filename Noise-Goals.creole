@@ -22,7 +22,7 @@ Noise is a proposal for file encryption which is:
 
 * ** Capable of signing and password encryption**:  These are expected functions of a general-purpose crypto tool.
 
-* ** Capable of signing and encrypting with the same keypair**: This is secure with ECDSA and ECDH [[ [1] |http://eprint.iacr.org/2011/615]], and simplifies key management compared to existing tools.
+* ** Capable of signing and encrypting with the same keypair**: This is believed to be secure with elliptic curve cryptography [[ [1] |http://eprint.iacr.org/2011/615]], and simplifies key management compared to existing tools.
 
 [[Up|Home]] 
 
