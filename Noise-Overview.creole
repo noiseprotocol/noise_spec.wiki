@@ -27,10 +27,10 @@ Key agreement is accomplished via ephemeral-static ECDH (anonymous) or a [["one-
 === KDF
 Key derivation is accomplished via HKDF (RFC 5869).  The salt is fixed at zero, as no public value is available.
 
-== Hash algorithm
+=== Hash algorithm
 SHA512 offers the highest-security of the proven SHA2 algorithms, and is the fastest SHA2 on 64-bit systems.
 
-== Cipher
+=== Cipher
 AES256 is the highest-security version of the widely-used AES cipher.
 
 === Cipher mode  
