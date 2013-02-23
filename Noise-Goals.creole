@@ -8,7 +8,7 @@ Noise is a proposal for file encryption which is:
 
  * **Indistinguishable from random**: Encrypted files appear as random byte sequences.  (Unlike PGP, S/MIME, or Keyczar, no metadata about sender, recipient, file formats, etc. is stored in the file.  An attacker cannot distinguish a Noise message from random data.)
 
- * **256-bit secure**: Encrypted files may need to remain secure for decades, so we want high security margins. (Nacl's elliptic curve provides 128-bit security; PGP, S/MIME, and Keyczar would require large and slow DSA or RSA keys to achieve a 256-bit security level).
+ * **256-bit secure**: Encrypted files may need to remain secure for decades, so we want high security margins. (Nacl's elliptic curve provides 128-bit security; PGP, S/MIME, and Keyczar would require huge DSA or RSA keys to achieve a 256-bit security level).
 
  * **Provides a high-level API**: Similar to NaCl, to ease integration into other protocols.
 
