@@ -22,7 +22,7 @@ For authenticated or signed messages, an additional keypair is used:
 == Crypto Algorithms
 
 === Key establishment
-Key establishment is accomplished via ephemeral-static ECDH (anonymous) or a [["one-pass unified model"|http://csrc.nist.gov/publications/nistpubs/800-56A/SP800-56A_Revision1_Mar08-2007.pdf]] ECDH (authenticated messages).  The "one-pass unified model" essentially consists of performing both an ephemeral-static ECDH and a static-static ECDH, then using both ECDH secrets as input to a KDF.  The parties' public keys are incorporated as "identifiers" to the KDF per SP800-56A, Appendix B, to resist reflection attacks and unknown key share attacks.  For the authenticated case, MQV/HQMV would be more efficient than "unified model", but it remains patent-encumbered.
+Key establishment is accomplished via ephemeral-static ECDH (anonymous) or a [["one-pass unified model"|http://csrc.nist.gov/publications/nistpubs/800-56A/SP800-56A_Revision1_Mar08-2007.pdf]] ECDH (authenticated messages).  The "one-pass unified model" consists of performing an ephemeral-static ECDH and a static-static ECDH, then using both ECDH secrets as input to a KDF.  The parties' public keys are incorporated as "identifiers" to the KDF per SP800-56A, Appendix B, to resist reflection attacks and unknown key share attacks.  For the authenticated case, MQV/HQMV would be more efficient than "unified model", but it remains patent-encumbered.
 
 === KDF
 Key derivation is accomplished via HKDF (RFC 5869).  The salt is fixed at zero, as no public value is available.
