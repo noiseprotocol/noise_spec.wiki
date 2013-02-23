@@ -40,7 +40,7 @@ CBC is preferred to CTR, as more widely implemented and more resilient to RNG fa
 Authenticated encryption is accomplished with a composition of AES-CBC and HMAC-SHA512, equivalent to AEAD_AES_256_CBC_HMAC_SHA_512 from [[draft-mcgrew-aead-aes-cbc-hmac-sha2|http://datatracker.ietf.org/doc/draft-mcgrew-aead-aes-cbc-hmac-sha2/?include_text=1]], except that the IV is left implicit (i.e., it is not encoded in the message since it can be re-derived by the recipient). There are more efficient options, such as OCB or GCM. However, OCB has a complicated licensing situation, and neither OCB nor GCM are as widely available as (AES, HMAC, SHA256). Additionally, GCM can be tricky to implement at high-speed without side-channels.
 
 === Signatures
-EC-Schnorr signatures are used instead of ECDSA because Schnorr has better security proofs and is resilient to hash collisions.  Using Schnorr signatures and elliptic curve encryption has been shown to reduce to the security of the ECDL problem in the random oracle model.
+EC-Schnorr signatures are used instead of ECDSA because Schnorr has better security proofs and is resilient to hash collisions.  Using Schnorr signatures and elliptic curve encryption has been shown to reduce to the security of the ECDL problem in the random oracle model [[ [1] |http://eprint.iacr.org/2011/615]].
 
 [[Up|Home]]
 
