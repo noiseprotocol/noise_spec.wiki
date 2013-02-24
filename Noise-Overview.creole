@@ -22,7 +22,7 @@ For authenticated or signed messages, an additional keypair is used:
 == Crypto Algorithms
 
 === Key establishment
-Key establishment is accomplished via ephemeral-static ECDH (anonymous) or a [["one-pass unified model"|http://csrc.nist.gov/publications/nistpubs/800-56A/SP800-56A_Revision1_Mar08-2007.pdf]] ECDH (authenticated messages).  The "one-pass unified model" consists of performing an ephemeral-static ECDH and a static-static ECDH, then using both ECDH secrets as input to a KDF.  The parties' public keys are incorporated as "identifiers" to the KDF per SP800-56A, Appendix B, to ensure security against reflection attacks and unknown key share attacks (e.g., two recipient keys sharing the same X coordinate). MQV/HQMV would be more efficient than "unified model", but it remains patent-encumbered.
+Key establishment is accomplished via ephemeral-static ECDH (anonymous) or a [["one-pass unified model"|http://csrc.nist.gov/publications/nistpubs/800-56A/SP800-56A_Revision1_Mar08-2007.pdf]] ECDH (authenticated messages).  The "one-pass unified model" consists of performing an ephemeral-static ECDH and a static-static ECDH, then using both ECDH secrets as input to a KDF.  The parties' public keys are incorporated as "identifiers" to the KDF per SP800-56A, Appendix B, to ensure security against reflection attacks and unknown key share attacks (e.g., two recipient keys sharing the same X coordinate). MQV/HQMV would be more efficient than "unified model", but remains patent-encumbered.
 
 === KDF
 Key derivation is accomplished via HKDF (RFC 5869).  The salt is fixed at zero, as no public value is available.
@@ -37,7 +37,7 @@ AES256 is the highest-security version of the widely-used AES cipher.
 CBC is preferred to CTR, as more widely implemented and more resilient to RNG failure.
 
 === AEAD
-Authenticated encryption is accomplished with a composition of AES-CBC and HMAC-SHA512, equivalent to AEAD_AES_256_CBC_HMAC_SHA_512 from [[draft-mcgrew-aead-aes-cbc-hmac-sha2|http://datatracker.ietf.org/doc/draft-mcgrew-aead-aes-cbc-hmac-sha2/?include_text=1]], except that the IV is left implicit (i.e., it is not encoded in the message since it can be re-derived by the recipient). There are more efficient options, such as OCB or GCM. However, OCB has a complicated licensing situation, and neither OCB nor GCM are as widely available as (AES, HMAC, SHA256). Additionally, GCM can be tricky to implement at high-speed without side-channels.
+Authenticated encryption is accomplished with a composition of AES-CBC and HMAC-SHA512, equivalent to AEAD_AES_256_CBC_HMAC_SHA_512 from [[draft-mcgrew-aead-aes-cbc-hmac-sha2|http://datatracker.ietf.org/doc/draft-mcgrew-aead-aes-cbc-hmac-sha2/?include_text=1]], except that the IV is left implicit as it can be derived by the recipient. There are more efficient options, such as OCB or GCM. However, OCB has a complicated licensing situation, and neither OCB nor GCM are as widely available as (AES, HMAC, SHA256). Additionally, GCM can be tricky to implement at high-speed without side-channels.
 
 === Signatures
 EC-Schnorr signatures are used instead of ECDSA because Schnorr has better security proofs and is resilient to hash collisions.  Using Schnorr signatures and elliptic curve encryption with the same keypair has been argued to be secure in the random oracle model [[ [1] |http://eprint.iacr.org/2011/615]].
