@@ -4,7 +4,7 @@ Noise is a proposal for file encryption which is:
 
  * **Deniable**: The receiver can authenticate the sender, but cannot produce cryptographic evidence that incriminates the sender.  (This is like OTR and NaCl, but different from PGP, S/MIME, or Keyczar, which rely on signatures for sender authentication.)
 
- * **Forward-secrecy for senders**: After encryption, only the recipient's private key can decrypt.  (Unlike NaCl, which uses static-static ECDH).
+ * **Forward-secret for senders**: After encryption, only the recipient's private key can decrypt.  (Unlike NaCl, which uses static-static ECDH).
 
  * **Indistinguishable from random**: Encrypted files appear as random byte sequences.  (Unlike PGP, S/MIME, or Keyczar, no metadata about sender, recipient, file formats, etc. is stored in the file.  An attacker cannot distinguish a Noise message from random data.)
 
