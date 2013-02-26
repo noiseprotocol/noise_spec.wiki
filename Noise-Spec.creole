@@ -92,7 +92,7 @@ noise_msg_auth(send_privkey, send_pubkey, recv_pubkey, plaintext):
   return noise_encrypt(message_secret, label, ephem_pubkey_x, plaintext)
   
 noise_msg_signed(send_privkey, send_pubkey, recv_pubkey, plaintext):
-  sig = noise_sign(send_privkey, plaintext)
+  sig = noise_sign(send_privkey, "noise_v1_sig" || plaintext)
   plaintext = plaintext || sig
   ephem_privkey, ephem_pubkey = keygen_P521()
   message_secret = ECDH-xcoord(ephem_privkey, recv_pubkey) || ECDH-xcoord(send_privkey, recv_pubkey)  
