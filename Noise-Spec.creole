@@ -69,10 +69,10 @@ noise_encrypt(message_secret, label, authtext, plaintext):
 noise_password_hash(n, salt, password):
   /* TBD */
 
-noise_sign(privkey, message)
+noise_sign(privkey, pubkey, message)
   k = secure_random(521 bits)
   r = k * P-521 base point
-  m = SHA512(r || message)
+  m = SHA512(r || pubkey || message)
   s = (k - privkey * m) (mod P-521 group order)
   return m || s  
 }}}
@@ -92,7 +92,7 @@ noise_msg_auth(send_privkey, send_pubkey, recv_pubkey, plaintext):
   return noise_encrypt(message_secret, label, ephem_pubkey_x, plaintext)
   
 noise_msg_signed(send_privkey, send_pubkey, recv_pubkey, plaintext):
-  sig = noise_sign(send_privkey, "noise_v1_sig" || plaintext)
+  sig = noise_sign(send_privkey, send_pubkey, "noise_v1_sig" || plaintext)
   plaintext = plaintext || sig
   ephem_privkey, ephem_pubkey = keygen_P521()
   message_secret = ECDH-xcoord(ephem_privkey, recv_pubkey) || ECDH-xcoord(send_privkey, recv_pubkey)  
