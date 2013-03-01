@@ -1,6 +1,6 @@
 ==Introduction
 
-Noise is a proposed encryption format and command-line tool.  Noise is intended for several purposes:
+The Noise project aspires to provide a suite of tools for encrypting and authenticating files and messages.  Noise is intended for several purposes:
 
 * To assist in handling TACK private keys, Noise will define a password-protected private key format.  Unlike existing formats, the Noise format will have modern password-hashing, authenticated encryption, and simple parsing.
 
