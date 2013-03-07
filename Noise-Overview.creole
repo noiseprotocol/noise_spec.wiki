@@ -1,7 +1,7 @@
 == Encryption modes
 
 Noise can encrypt messages in 4 different modes:
- * **Password**: The message is encrypted with a password.  This mode is used to protect Noise private key files.
+ * **Password**: The message is encrypted with a password.
  * **Anonymous**: The message is encrypted using the receiver's public key, with no sender authentication.
  * **Authenticated**: The message is encrypted using the receiver's public key and the sender's private key.  This provides deniable sender authentication as long as the receiver's private key is kept secure. 
  * **Signed**: The message is encrypted as per an "authenticated" message, but a signature on the plaintext is included inside the encryption.  This provides non-deniable sender authentication regardless of the security of the receiver's private key. 
