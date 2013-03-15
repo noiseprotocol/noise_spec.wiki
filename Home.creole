@@ -22,4 +22,4 @@ The Noise specification (this wiki) is hereby placed in the public domain.
 
 == Acknowledgements
 
-Thanks to Tom Ristenpart for helpful feedback.
+Thanks to Thomas Ristenpart for helpful feedback.
