@@ -10,7 +10,12 @@ Noise aims to provide tools for encrypting files and messages.  Noise is intende
 
 * The "noise" and "keybox" command-line tools can be used directly for simple tasks such as file backup or encrypted file transfers.
 
+== IPR
 The Noise specification (this wiki) is hereby placed in the public domain.
+
+== Acknowledgements
+
+Thanks to Tom Ristenpart for helpful feedback.
 
 ==Table of Contents
 * [[Noise Goals]]
