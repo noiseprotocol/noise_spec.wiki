@@ -1,6 +1,6 @@
 ==Introduction
 
-Noise aims to provide tools for encrypting files and messages.  Noise is intended for several purposes:
+Noise is a new protocol and tool for encrypting files and messages.  Noise is intended for several purposes:
 
 * To assist in handling [[TACK|http://tack.io]] private keys, Noise will define a password-protected private key format.  Unlike existing formats, the Noise format will have modern password-hashing, authenticated encryption, and simple parsing.
 
