@@ -57,7 +57,7 @@ noise_HKDF(message_secret, label)
   return iv, enc_key, mac_key
 
 noise_AEAD(iv, enc_key, mac_key, authtext, plaintext):
-  ciphertext = AES256-CBC(enc_key, iv, plaintext)
+  ciphertext = AES256-CBC(enc_key, iv, plaintext)  # NOTE: ciphertext does NOT include IV
   auth_tag = HMAC-SHA512(mac_key, authtext || iv || ciphertext || uint64_bigendian(len(authtext)*8))[0:32]
   return authtext || ciphertext || auth_tag
 
