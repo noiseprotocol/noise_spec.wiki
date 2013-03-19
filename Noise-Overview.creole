@@ -22,7 +22,7 @@ Noise public keys and private keys are both 521 bits (or 66 bytes) in length.
 == Crypto Algorithms
 
 === Key generation
-Noise keypairs are generated following [[draft-jivsov-ecc-compact-00|http://tools.ietf.org/html/draft-jivsov-ecc-compact-00]], so that the y-coordinate is the smaller of the 2 possible values for the given x-coordinate.  This means the public key can be uniquely identified by its x-coordinate.
+Noise keypairs are generated following [[draft-jivsov-ecc-compact|http://tools.ietf.org/html/draft-jivsov-ecc-compact]], so that the y-coordinate is the smaller of the 2 possible values for the given x-coordinate.  This means the public key can be uniquely identified by its x-coordinate.
 
 === Key establishment
 Key establishment is accomplished via ephemeral-static ECDH (anonymous) or a [["one-pass unified model"|http://csrc.nist.gov/publications/nistpubs/800-56A/SP800-56A_Revision1_Mar08-2007.pdf]] ECDH (authenticated messages).  The "one-pass unified model" consists of performing an ephemeral-static ECDH and a static-static ECDH, then using both ECDH secrets as input to a KDF.  The parties' public keys are incorporated as "identifiers" to the KDF per SP800-56A, Appendix B, to ensure security against reflection attacks and unknown key share attacks (e.g., two recipient keys sharing the same X coordinate). MQV/HQMV would be more efficient than "unified model", but remains patent-encumbered.
