@@ -34,7 +34,7 @@ Key derivation is accomplished via HKDF (RFC 5869).  The salt is fixed at zero, 
 SHA512 offers the highest-security of the proven SHA2 algorithms, and is the fastest SHA2 on 64-bit systems.
 
 === Cipher
-AES256 is the highest-security version of the widely-used AES cipher.
+AES256 is the highest-security version of the AES cipher.
 
 === Cipher mode  
 CBC is preferred to CTR, as more widely implemented and more resilient to RNG failure.
