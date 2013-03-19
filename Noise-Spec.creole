@@ -29,7 +29,6 @@ struct {
 
 struct {
     opaque x[66];
-    opaque y[66];
 } NoisePublicKey;  # Used as a public key file
 }}}
 
