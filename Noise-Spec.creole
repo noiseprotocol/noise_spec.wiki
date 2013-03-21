@@ -2,7 +2,7 @@
 
 {{{
 struct {
-    opaque ephem_pubkey_x[66];
+    opaque ephem_pubkey[66];
     opaque ciphertext[];
     opaque auth_tag[32];   
 } NoiseMessage;
@@ -77,26 +77,26 @@ noise_sign(privkey, context, message)
 
 === Message Creation Functions
 {{{
-noise_msg_anon(recv_pubkey_x, user_context, plaintext):
+noise_msg_anon(recv_pubkey, user_context, plaintext):
   ephem_privkey, ephem_pubkey = keygen_P521()
-  message_secret = ECDH-xcoord(recv_pubkey_x, ephem_privkey)
-  context = "noise_v1_msg_anon" || recv_pubkey_x || user_context
-  return noise_encrypt(message_secret, context, ephem_pubkey_x, plaintext)
+  message_secret = ECDH-xcoord(recv_pubkey, ephem_privkey)
+  context = "noise_v1_msg_anon" || recv_pubkey || user_context
+  return noise_encrypt(message_secret, context, ephem_pubkey, plaintext)
 
-noise_msg_auth(send_privkey, send_pubkey_x, recv_pubkey_x, user_context, plaintext):
+noise_msg_auth(send_privkey, send_pubkey, recv_pubkey, user_context, plaintext):
   ephem_privkey, ephem_pubkey = keygen_P521()
-  message_secret = ECDH-xcoord(recv_pubkey_x, ephem_privkey) || ECDH-xcoord(recv_pubkey_x, send_privkey)
-  context = "noise_v1_msg_auth" || send_pubkey_x || recv_pubkey_x || user_context
-  return noise_encrypt(message_secret, context, ephem_pubkey_x, plaintext)
+  message_secret = ECDH-xcoord(recv_pubkey, ephem_privkey) || ECDH-xcoord(recv_pubkey, send_privkey)
+  context = "noise_v1_msg_auth" || send_pubkey || recv_pubkey || user_context
+  return noise_encrypt(message_secret, context, ephem_pubkey, plaintext)
   
-noise_msg_signed(send_privkey, send_pubkey_x, recv_pubkey_x, user_context, plaintext):
-  sig_context = "noise_v1_sig" || send_pubkey_x || user_context
+noise_msg_signed(send_privkey, send_pubkey, recv_pubkey, user_context, plaintext):
+  sig_context = "noise_v1_sig" || send_pubkey || user_context
   sig = noise_sign(send_privkey, sig_context, plaintext)
   plaintext = plaintext || sig
   ephem_privkey, ephem_pubkey = keygen_P521()
-  message_secret = ECDH-xcoord(recv_pubkey_x, ephem_privkey) || ECDH-xcoord(recv_pubkey_x, send_privkey)
-  context = "noise_v1_msg_signed" || send_pubkey_x || recv_pubkey_x || user_context
-  return noise_encrypt(message_secret, context, ephem_pubkey_x, plaintext)
+  message_secret = ECDH-xcoord(recv_pubkey, ephem_privkey) || ECDH-xcoord(recv_pubkey, send_privkey)
+  context = "noise_v1_msg_signed" || send_pubkey || recv_pubkey || user_context
+  return noise_encrypt(message_secret, context, ephem_pubkey, plaintext)
 
 noise_msg_password(n, password, user_context, plaintext):
   salt = secure_random(32 bytes)
@@ -111,6 +111,7 @@ noise_msg_privkey(n, password, privkey):
 }}}
 
 **Notes**:
+ * ** Public keys**: Recall that all Noise public keys are 66 bytes, as only the X-coordinate is used.
  * **KDF output**: The enc_key and mac_key are taken from the second block of HKDF output (T2), as the chaining of the unknown input T1 may increase T2's resistance to cryptanalysis.
  * **Context and user_context**: The context field is mixed into key derivation so that using the same Noise keypairs for different purposes will result in authentication failures instead of accidental misuse of data (e.g.  it protects against confusion with Noise vs non-Noise messages, signed vs non-signed messages, and general password encryption vs private-key encryption).  The user_context field lets users differentiate between additional purposes, or mix in other data such as sequence numbers or user identities.  See section 3.2 in RFC 5869 for more details.
 
