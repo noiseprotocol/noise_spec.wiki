@@ -83,13 +83,13 @@ noise_msg_anon(recv_pubkey_x, user_context, plaintext):
   context = "noise_v1_msg_anon" || recv_pubkey_x || user_context
   return noise_encrypt(message_secret, context, ephem_pubkey_x, plaintext)
 
-noise_msg_auth(send_privkey, send_pubkey_x, recv_pubkey, user_context, plaintext):
+noise_msg_auth(send_privkey, send_pubkey_x, recv_pubkey_x, user_context, plaintext):
   ephem_privkey, ephem_pubkey = keygen_P521()
   message_secret = ECDH-xcoord(recv_pubkey_x, ephem_privkey) || ECDH-xcoord(recv_pubkey_x, send_privkey)
   context = "noise_v1_msg_auth" || send_pubkey_x || recv_pubkey_x || user_context
   return noise_encrypt(message_secret, context, ephem_pubkey_x, plaintext)
   
-noise_msg_signed(send_privkey, send_pubkey, recv_pubkey, user_context, plaintext):
+noise_msg_signed(send_privkey, send_pubkey_x, recv_pubkey_x, user_context, plaintext):
   sig_context = "noise_v1_sig" || send_pubkey_x || user_context
   sig = noise_sign(send_privkey, sig_context, plaintext)
   plaintext = plaintext || sig
