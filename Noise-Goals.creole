@@ -16,11 +16,9 @@ Noise is a proposal for file encryption which is:
 
  * **Built on standard crypto**: We want to use standard, widely-accepted crypto primitives such as AES, HMAC, SHA512, and ECDH on NIST curves (unlike NaCl).
 
- * **Built on a better private-key format**: We want a simple private key format which uses authenticated encryption and modern password hashing.
-
 * ** Built with "keybox" support for distributed private-key backup**: We want to ease private-key backup by allowing private keys to be split into shares and encrypted under trusted parties' public keys.  This is the "keybox" protocol, TBD separately.
 
-* ** Capable of signing and password encryption**:  These are expected functions of a general-purpose crypto tool.
+* ** Capable of signing**:  Signatures can provide stronger sender authentication, if the loss of deniability is OK.
 
 * ** Capable of signing and encrypting with the same keypair**: This is believed to be secure with elliptic curve cryptography [[ [1] |http://eprint.iacr.org/2011/615]], and simplifies key management compared to existing tools.
 
