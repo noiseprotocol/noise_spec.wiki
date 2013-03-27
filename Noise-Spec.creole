@@ -8,12 +8,6 @@ struct {
 } NoiseMessage;
 
 struct {
-    opaque salt[32];
-    opaque ciphertext[];
-    opaque auth_tag[32];   
-} NoisePasswordMessage;
-
-struct {
     opaque m[64];
     opaque s[66];
 } NoiseSignature;  # Used as a detached signature file or in a NoiseSignedPlaintext
@@ -64,9 +58,6 @@ noise_encrypt(message_secret, context, authtext, plaintext):
   iv, enc_key, mac_key = noise_HKDF(message_secret, context)
   return noise_AEAD(iv, enc_key, mac_key, authtext, plaintext)
 
-noise_password_hash(n, salt, password):
-  /* TBD */
-
 noise_sign(privkey, context, message)
   k = secure_random(521 bits)
   r = k * P-521 base point
@@ -98,12 +89,6 @@ noise_msg_signed(send_privkey, send_pubkey, recv_pubkey, user_context, plaintext
   context = "noise_v1_msg_signed" || send_pubkey || recv_pubkey || user_context
   return noise_encrypt(message_secret, context, ephem_pubkey, plaintext)
 
-noise_msg_password(n, password, user_context, plaintext):
-  salt = secure_random(32 bytes)
-  message_secret = noise_password_hash(n, salt, password)
-  context = "noise_v1_msg_password" || user_context
-  return noise_encrypt(message_secret, context, salt, plaintext)  
-
 noise_msg_privkey(n, password, privkey):
   salt = secure_random(32 bytes)
   message_secret = noise_password_hash(n, salt, password)
@@ -113,7 +98,7 @@ noise_msg_privkey(n, password, privkey):
 **Notes**:
  * ** Public keys**: Recall that all Noise public keys are 66 bytes, as only the X-coordinate is used.
  * **KDF output**: The enc_key and mac_key are taken from the second block of HKDF output (T2), as the chaining of the T1 input may increase T2's resistance to cryptanalysis.
- * **Context and user_context**: The context field is mixed into key derivation so that using the same Noise keypairs for different purposes will result in authentication failures instead of accidental misuse of data (e.g.  it protects against confusion with Noise vs non-Noise messages, signed vs non-signed messages, and general password encryption vs private-key encryption).  The user_context field lets users differentiate between additional purposes, or mix in other data such as sequence numbers or user identities.  See section 3.2 in RFC 5869 for more details.
+ * **Context and user_context**: The context field is mixed into key derivation so that using the same Noise keypairs for different purposes will result in authentication failures instead of accidental misuse of data (e.g.  it protects against confusion with Noise vs non-Noise messages, or signed vs non-signed messages).  The user_context field lets users differentiate between additional purposes, or mix in other data such as sequence numbers or user identities.  See section 3.2 in RFC 5869 for more details.
 
 [[Up|Home]]
 
