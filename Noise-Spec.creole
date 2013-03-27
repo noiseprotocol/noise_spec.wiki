@@ -19,7 +19,7 @@ struct {
 
 struct {
     opaque d[66];
-} NoisePrivateKeyPlaintext;  # Used inside password messages
+} NoisePrivateKey;
 
 struct {
     opaque x[66];
