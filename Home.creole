@@ -2,7 +2,7 @@
 
 Noise is a new protocol and tool for encrypting files and messages.  Noise is intended for several purposes:
 
-* To assist in distributed backup of TACK private keys, Noise will define an encrypted message format.  A "keybox" protocol will use this format to allow a private key to be split into shares which are encrypted to Noise public keys held by trusted parties.  If the original private key is lost, a quorum of trusted parties can reconstruct it.
+* To assist in distributed backup of TACK private keys, Noise will define an encrypted message format.  A "keybox" protocol will use this format to allow a private key to be split into shares which are encrypted to public keys held by trusted parties.  If the original private key is lost, a quorum of trusted parties can reconstruct it.
 
 * The Noise encrypted message format will be general-purpose, so could be used in place of formats like NaCl, KeyCzar, OpenPGP, and CMS as a building block for other protocols (e.g. email encryption, encrypted backups, cloud storage, etc.).  Noise will offer several advantages, including simplicity, modern crypto, high security margins, and "keybox" backups.
 
