@@ -6,21 +6,17 @@ $ noise pubkey alice.priv > alice.pub
 $ noise view alice.pub
 4bj3n.xvjcd.neczp.yhcgo.7dbbl
 
-# PASSWORD (1 arg)
-$ noise encrypt msg.txt
-$ noise decrypt msg.txt.noise
-
-# ANONYMOUS (2 args)
+# ANONYMOUS
 $ noise encrypt bob.pub msg.txt
 $ noise decrypt bob.priv msg.txt.noise
 
-# AUTHENTICATED (3 args)
+# AUTHENTICATED
 $ noise encrypt alice.priv bob.pub msg.txt
 $ noise decrypt bob.priv alice.pub msg.txt.noise
 $ noise decrypt bob.priv alice.pub tampered_msg.noise
 Decryption failed
 
-# SIGNED (4 args)
+# SIGNED
 $ noise encrypt alice.priv bob.pub msg.txt -s
 $ noise decrypt bob.priv alice.pub msg.txt.noise -s
 $ noise verify msg.txt msg.txt.sig
