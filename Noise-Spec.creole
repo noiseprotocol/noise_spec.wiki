@@ -88,11 +88,6 @@ noise_msg_signed(send_privkey, send_pubkey, recv_pubkey, user_context, plaintext
   message_secret = ECDH-xcoord(recv_pubkey, ephem_privkey) || ECDH-xcoord(recv_pubkey, send_privkey)
   context = "noise_v1_msg_signed" || send_pubkey || recv_pubkey || user_context
   return noise_encrypt(message_secret, context, ephem_pubkey, plaintext)
-
-noise_msg_privkey(n, password, privkey):
-  salt = secure_random(32 bytes)
-  message_secret = noise_password_hash(n, salt, password)
-  return noise_encrypt(message_secret, "noise_v1_msg_privkey", salt, privkey)  
 }}}
 
 **Notes**:
