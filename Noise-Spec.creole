@@ -23,7 +23,7 @@ struct {
 
 struct {
     opaque x[66];
-} NoisePublicKey;  # Used as a public key file
+} NoisePublicKey;
 }}}
 
 === Notes
