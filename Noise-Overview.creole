@@ -1,9 +1,8 @@
-== Encryption modes
+== Noiseboxes
 
-Noise can encrypt messages in 3 different modes:
- * **Anonymous**: The message is encrypted using the receiver's public key, with no sender authentication.
- * **Authenticated**: The message is encrypted using the receiver's public key and the sender's private key.  This provides deniable sender authentication as long as the receiver's private key is kept secure. 
- * **Signed**: The message is encrypted as per an "authenticated" message, but a signature on the plaintext is included inside the encryption.  This provides non-deniable sender authentication regardless of the security of the receiver's private key. 
+The central datastructure is a "noisebox".  A noisebox has an inner payload which is encrypted and authenticated using the sender's public key.  In addition, an ephemeral public key is used to mask the sender's identity and provide forward secrecy.
+
+Noiseboxes may additionally be signed, where a signature on the plaintext is included inside the encryption.  This provides non-deniable sender authentication regardless of the security of the receiver's private key. 
 
 == Keys
 
