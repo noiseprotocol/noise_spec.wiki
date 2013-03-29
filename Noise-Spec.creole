@@ -36,7 +36,7 @@ struct { opaque x[66]; } NoisePublicKey;
 {{{
 
 noise_header(ephem_key, sender_key, recvr_pubkey, shared_secret):
-  secret_1 = shared_secrect || ECDH-xcoord(recvr_pubkey, ephem_privkey)
+  secret_1 = shared_secret || ECDH-xcoord(recvr_pubkey, ephem_privkey)
   secret_2 = secret_1 || ECDH-xcoord(recvr_pubkey, sender_privkey)
   mask = HMAC-SHA512(secret_1, "noise_v1_kdf_1") || 
          HMAC-SHA512(secret_1, "noise_v1_kdf_2")[0:2] 
@@ -66,8 +66,8 @@ noise_sign(privkey, pubkey, message)
 }}}
 
 === Notes
- * **shared_secret**: The shared_secret allows Noise boxes to be chained together to form a connection protocol handshake.
-* **enc_key, auth_key, iv**: These parameters allow multiple allow Nose payloads to be chained together to provide bulk transfer in a connection protocol.   
+ * **shared_secret**: This allows Noise boxes to be chained together into a connection handshake.
+* **enc_key, auth_key, iv**: These allow Noise payloads to be chained together following a Noise box.   
 
 [[Up|Home]]
 
