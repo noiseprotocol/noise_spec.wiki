@@ -44,8 +44,6 @@ struct {
 
 
 == Functions
-
-=== Crypto Functions
 {{{
 
 noise_header(sender_key, recvr_pubkey):
