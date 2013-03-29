@@ -2,6 +2,7 @@
 
 {{{
 struct {
+    opaque random[16];
     opaque shell_pubkey[66];
     opaque sender_pubkey_encrypted[66];
 } NoiseHeader;
@@ -21,7 +22,8 @@ struct { opaque x[66]; } NoisePublicKey;
 }}}
 
 === Notes
- * **Indistinguishability**: Noiseboxes are indistinguishable from random, since:
+ * **Indistinguishability**: Noise messages are indistinguishable from random, since:
+   ** The 'random' field is a random number.
    ** The shell public key's X-coordinate has 7 bits of random padding, and its X-coordinate is a 521-bit value representing a point on the P-521 curve.  The probability that a randomly chosen 521-bit value is not a valid P-521 X-coordinate is negligible  (< 2^-260). 
    ** The sender's public key, ciphertext and auth_tag are based on "PRF" outputs.    
  * **Message length**: The message length is not encoded, so must be determined by other means (e.g. file length).
@@ -31,11 +33,12 @@ struct { opaque x[66]; } NoisePublicKey;
 {{{
 
 noise_header(shell_key, sender_key, recvr_pubkey, shared_secret):
-  secret_1 = shared_secret || ECDH-xcoord(recvr_pubkey, shell_privkey)
+  random = get_random_bytes(16)
+  secret_1 = random || shared_secret || ECDH-xcoord(recvr_pubkey, shell_privkey)
   secret_2 = secret_1 || ECDH-xcoord(recvr_pubkey, sender_privkey)
   mask = HMAC-SHA512(secret_1, "noise_kdf_1") || 
          HMAC-SHA512(secret_1, "noise_kdf_2")[0:2] 
-  header = shell_pubkey || (sender_pubkey XOR mask)
+  header = random || shell_pubkey || (sender_pubkey XOR mask)
   enc_key, auth_key = HMAC-SHA512(secret_2, "noise_kdf_3")
   return header, enc_key, auth_key
 
@@ -46,14 +49,14 @@ noise_payload(enc_key, auth_key, iv, header, plaintext):
   new_enc_key, new_auth_key = HMAC-SHA512(auth_key, hmac_result)
   return ciphertext || auth_tag, new_enc_key, new_auth_key
 
-noise_box(shell_key, sender_key, recvr_pubkey, plaintext, shared_secret=""):
+noise_message(shell_key, sender_key, recvr_pubkey, plaintext, shared_secret=""):
   header, enc_key, auth_key = noise_header(shell_key, sender_key, recvr_pubkey, shared_secret)
   body, enc_key, auth_key = noise_payload(enc_key, auth_key, header, plaintext)
   return header || body, enc_key, auth_key 
 }}}
 
 === Notes
- * **shared_secret**: This allows Noise boxes to be chained together into a connection handshake.
+ * **shared_secret**: This allows Noise messages to be chained together into a connection handshake.
  * **enc_key, auth_key**: These allow Noise payloads to be chained together following a Noise box.   
  * **IVs**: The CBC IV is always set to all-zero bytes.
 
