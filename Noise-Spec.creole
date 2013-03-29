@@ -48,7 +48,7 @@ noise_payload(enc_key, auth_key, iv, header, plaintext):
 
 noise_box(ephem_key, sender_key, recvr_pubkey, plaintext, shared_secret=""):
   header, enc_key, auth_key = noise_header(ephem_key, sender_key, recvr_pubkey, shared_secret)
-  body, new_iv = noise_payload(enc_key, auth_key, header, plaintext)
+  body, enc_key, auth_key = noise_payload(enc_key, auth_key, header, plaintext)
   return header || body, enc_key, auth_key 
 }}}
 
