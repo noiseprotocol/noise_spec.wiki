@@ -19,20 +19,10 @@ struct {
 struct {
     opaque m[64];
     opaque s[66];
-} NoiseSignature;  # Used as a detached signature file or in a NoiseSignedPlaintext
+} NoiseSignature;  # Used as a detached signature file or at the end of a NoisePayload
 
-struct {
-    opaque plaintext[];
-    NoiseSignature signature;
-} NoiseSignedPlaintext;  # Used inside signed messages
-
-struct {
-    opaque d[66];
-} NoisePrivateKey;
-
-struct {
-    opaque x[66];
-} NoisePublicKey;
+struct { opaque d[66]; } NoisePrivateKey;
+struct { opaque x[66]; } NoisePublicKey;
 }}}
 
 === Notes
