@@ -3,9 +3,18 @@
 {{{
 struct {
     opaque ephem_pubkey[66];
+    opaque masked_pubkey[66];
+} NoiseHeader;
+
+struct {
     opaque ciphertext[];
     opaque auth_tag[32];   
-} NoiseMessage;
+} NoisePayload;
+
+struct {
+    NoiseHeader header;
+    NoisePayload payload;   
+} NoiseBox;
 
 struct {
     opaque m[64];
@@ -27,10 +36,10 @@ struct {
 }}}
 
 === Notes
- * **Indistinguishability**: Noise messages are indistinguishable from random, since:
+ * **Indistinguishability**: Noiseboxes are indistinguishable from random, since:
    ** The ephemeral public key's X-coordinate has 7 bits of random padding.
    ** The ephemeral public key's X-coordinate is a 521-bit value representing a point on the P-521 curve.  The probability that a randomly chosen 521-bit value is not a valid P-521 X-coordinate is negligible  (< 2^-260). 
-   ** The ciphertext and auth_tag are based on "PRF" outputs from AES256 and HMAC-SHA256, using unknown keys.    
+   ** The masked public key, ciphertex,t and auth_tag are based on "PRF" outputs from AES256 and HMAC-SHA512, using unknown keys.    
  * **Message length**: The message length is not encoded, so must be determined by other means (e.g. file length).
 
 
@@ -39,23 +48,27 @@ struct {
 === Crypto Functions
 {{{
 
-noise_HKDF(message_secret, context)
-  PRK = HMAC-SHA512(zeros[64], message_secret)
-  T1  = HMAC-SHA512(PRK, context || 0x01)
-  T2  = HMAC-SHA512(PRK, T1 || context || 0x02)
-  iv      = T1[0:16]
-  enc_key = T2[0:32]
-  mac_key = T2[32:64]
-  return iv, enc_key, mac_key
+noise_header(sender_key, recvr_pubkey):
+  ephem_privkey, ephem_pubkey = keygen_P521()
+  secret_1 = ECDH-xcoord(recvr_pubkey, ephem_privkey)
+  secret_2 = ECDH-xcoord(recvr_pubkey, sender_privkey)
+  mask = HMAC-SHA512(secret_1, "noise_v1_kdf_1") || 
+         HMAC-SHA512(secret_1, "noise_v1_kdf_2")[0:2] 
+  header = ephem_pubkey || (sender_pubkey XOR mask)
+  enc_key, auth_key = HMAC-SHA512(secret_1 || secret_2, "noise_v1_kdf_3")
+  return header, enc_key, auth_key
 
-noise_AEAD(iv, enc_key, mac_key, authtext, plaintext):
-  ciphertext = AES256-CBC(enc_key, iv, plaintext)  # NOTE: ciphertext does NOT include IV
-  auth_tag = HMAC-SHA512(mac_key, authtext || iv || ciphertext || uint64_bigendian_bitlength(authtext))[0:32]
-  return authtext || ciphertext || auth_tag
+noise_payload(enc_key, auth_key, iv, header, plaintext):
+  ciphertext = AES256-CBC(enc_key, iv, plaintext)
+  hmac_result = HMAC-SHA512(mac_key, header || iv || ciphertext)
+  auth_tag = hmac_result[0:32]
+  next_iv = hmac_result[32:48]  
+  return ciphertext || auth_tag, next_iv
 
-noise_encrypt(message_secret, context, authtext, plaintext):
-  iv, enc_key, mac_key = noise_HKDF(message_secret, context)
-  return noise_AEAD(iv, enc_key, mac_key, authtext, plaintext)
+noise_box(sender_key, recvr_pubkey, plaintext, iv=0):
+  header, enc_key, auth_key = noise_header(sender_key, recvr_pubkey)
+  body, next_iv = noise_payload(enc_key, auth_key, iv, header, plaintext)
+  return header || body, next_iv
 
 noise_sign(privkey, context, message)
   k = secure_random(521 bits)
@@ -64,35 +77,6 @@ noise_sign(privkey, context, message)
   s = (k - privkey * m) (mod P-521 group order)
   return m || s  
 }}}
-
-=== Message Creation Functions
-{{{
-noise_msg_anon(recv_pubkey, user_context, plaintext):
-  ephem_privkey, ephem_pubkey = keygen_P521()
-  message_secret = ECDH-xcoord(recv_pubkey, ephem_privkey)
-  context = "noise_v1_msg_anon" || recv_pubkey || user_context
-  return noise_encrypt(message_secret, context, ephem_pubkey, plaintext)
-
-noise_msg_auth(send_privkey, send_pubkey, recv_pubkey, user_context, plaintext):
-  ephem_privkey, ephem_pubkey = keygen_P521()
-  message_secret = ECDH-xcoord(recv_pubkey, ephem_privkey) || ECDH-xcoord(recv_pubkey, send_privkey)
-  context = "noise_v1_msg_auth" || send_pubkey || recv_pubkey || user_context
-  return noise_encrypt(message_secret, context, ephem_pubkey, plaintext)
-  
-noise_msg_signed(send_privkey, send_pubkey, recv_pubkey, user_context, plaintext):
-  sig_context = "noise_v1_sig" || send_pubkey || user_context
-  sig = noise_sign(send_privkey, sig_context, plaintext)
-  plaintext = plaintext || sig
-  ephem_privkey, ephem_pubkey = keygen_P521()
-  message_secret = ECDH-xcoord(recv_pubkey, ephem_privkey) || ECDH-xcoord(recv_pubkey, send_privkey)
-  context = "noise_v1_msg_signed" || send_pubkey || recv_pubkey || user_context
-  return noise_encrypt(message_secret, context, ephem_pubkey, plaintext)
-}}}
-
-**Notes**:
- * ** Public keys**: Recall that all Noise public keys are 66 bytes, as only the X-coordinate is used.
- * **KDF output**: The enc_key and mac_key are taken from the second block of HKDF output (T2), as the chaining of the T1 input may increase T2's resistance to cryptanalysis.
- * **Context and user_context**: The context field is mixed into key derivation so that using the same Noise keypairs for different purposes will result in authentication failures instead of accidental misuse of data (e.g.  it protects against confusion with Noise vs non-Noise messages, or signed vs non-signed messages).  The user_context field lets users differentiate between additional purposes, or mix in other data such as sequence numbers or user identities.  See section 3.2 in RFC 5869 for more details.
 
 [[Up|Home]]
 
