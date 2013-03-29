@@ -43,7 +43,7 @@ noise_payload(enc_key, auth_key, iv, header, plaintext):
   ciphertext = AES256-CBC(enc_key, plaintext)
   hmac_result = HMAC-SHA512(auth_key, header || ciphertext)
   auth_tag = hmac_result[0:32]
-  new_enc_key, new_auth_key = HMAC-SHA512(auth_key, hmac_result[32:64])  
+  new_enc_key, new_auth_key = HMAC-SHA512(auth_key, hmac_result)
   return ciphertext || auth_tag, new_enc_key, new_auth_key
 
 noise_box(ephem_key, sender_key, recvr_pubkey, plaintext, shared_secret=""):
