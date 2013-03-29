@@ -4,7 +4,7 @@
 struct {
     opaque random[16];
     opaque shell_pubkey[66];
-    opaque sender_pubkey_encrypted[66];
+    opaque sender_pubkey_ciphertext[66];
 } NoiseHeader;
 
 struct {
