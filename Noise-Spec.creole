@@ -57,10 +57,10 @@ noise_box(sender_key, recvr_pubkey, plaintext):
   body, next_iv = noise_payload(enc_key, auth_key, iv=0, header, plaintext)
   return header || body, next_iv
 
-noise_sign(privkey, context, message)
+noise_sign(privkey, pubkey, message)
   k = secure_random(521 bits)
   r = k * P-521 base point
-  m = SHA512(r || context || message)
+  m = SHA512(r || pubkey || message)
   s = (k - privkey * m) (mod P-521 group order)
   return m || s  
 }}}
