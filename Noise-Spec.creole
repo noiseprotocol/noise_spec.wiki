@@ -35,8 +35,7 @@ struct { opaque x[66]; } NoisePublicKey;
 == Functions
 {{{
 
-noise_header(sender_key, recvr_pubkey):
-  ephem_privkey, ephem_pubkey = keygen_P521()
+noise_header(ephem_key, sender_key, recvr_pubkey):
   secret_1 = ECDH-xcoord(recvr_pubkey, ephem_privkey)
   secret_2 = ECDH-xcoord(recvr_pubkey, sender_privkey)
   mask = HMAC-SHA512(secret_1, "noise_v1_kdf_1") || 
@@ -52,8 +51,8 @@ noise_payload(enc_key, auth_key, iv, header, plaintext):
   next_iv = hmac_result[32:48]  
   return ciphertext || auth_tag, next_iv
 
-noise_box(sender_key, recvr_pubkey, plaintext):
-  header, enc_key, auth_key = noise_header(sender_key, recvr_pubkey)
+noise_box(ephem_key, sender_key, recvr_pubkey, plaintext):
+  header, enc_key, auth_key = noise_header(sender_key, ephem_key, recvr_pubkey)
   body, next_iv = noise_payload(enc_key, auth_key, iv=0, header, plaintext)
   return header || body, next_iv
 
