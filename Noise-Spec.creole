@@ -35,14 +35,14 @@ struct { opaque x[66]; } NoisePublicKey;
 == Functions
 {{{
 
-noise_header(ephem_key, sender_key, recvr_pubkey):
-  secret_1 = ECDH-xcoord(recvr_pubkey, ephem_privkey)
-  secret_2 = ECDH-xcoord(recvr_pubkey, sender_privkey)
+noise_header(ephem_key, sender_key, recvr_pubkey, shared_secret):
+  secret_1 = shared_secrect || ECDH-xcoord(recvr_pubkey, ephem_privkey)
+  secret_2 = secret_1 || ECDH-xcoord(recvr_pubkey, sender_privkey)
   mask = HMAC-SHA512(secret_1, "noise_v1_kdf_1") || 
          HMAC-SHA512(secret_1, "noise_v1_kdf_2")[0:2] 
   header = ephem_pubkey || (sender_pubkey XOR mask)
-  enc_key, auth_key = HMAC-SHA512(secret_1 || secret_2, "noise_v1_kdf_3")
-  iv = HMAC-SHA512(secret_1 || secret_2, "noise_v1_kdf_4")[0:16]
+  enc_key, auth_key = HMAC-SHA512(secret_2, "noise_v1_kdf_3")
+  iv = HMAC-SHA512(secret_2, "noise_v1_kdf_4")[0:16]
   return header, enc_key, auth_key, iv
 
 noise_payload(enc_key, auth_key, iv, header, plaintext):
@@ -52,8 +52,8 @@ noise_payload(enc_key, auth_key, iv, header, plaintext):
   new_iv = hmac_result[32:48]  
   return ciphertext || auth_tag, new_iv
 
-noise_box(ephem_key, sender_key, recvr_pubkey, plaintext):
-  header, enc_key, auth_key, iv = noise_header(ephem_key, sender_key, recvr_pubkey)
+noise_box(ephem_key, sender_key, recvr_pubkey, plaintext, shared_secret=""):
+  header, enc_key, auth_key, iv = noise_header(ephem_key, sender_key, recvr_pubkey, shared_secret)
   body, new_iv = noise_payload(enc_key, auth_key, iv, header, plaintext)
   return header || body, enc_key, auth_key, new_iv
 
@@ -64,6 +64,10 @@ noise_sign(privkey, pubkey, message)
   s = (k - privkey * m) (mod P-521 group order)
   return m || s  
 }}}
+
+=== Notes
+ * **shared_secret**: The shared_secret allows Noise boxes to be chained together to form a connection protocol handshake.
+* **enc_key, auth_key, iv**: These parameters allow multiple allow Nose payloads to be chained together to provide bulk transfer in a connection protocol.   
 
 [[Up|Home]]
 
