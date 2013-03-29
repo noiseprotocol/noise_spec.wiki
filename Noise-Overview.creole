@@ -1,6 +1,6 @@
 == Noise Messages
 
-The central datastructure is a "Noise message".  A noise message has an inner payload which is encrypted and authenticated using the sender's public key.  In addition, an ephemeral public key is used to encrypt the sender's identity and provide forward secrecy.
+The central datastructure is a "Noise message".  A Noise message has an inner payload which is encrypted and authenticated using the sender's public key.  In addition, an "outer" public key is used to encrypt the sender's identity and provide forward secrecy.
 
 Noise messages may additionally be signed, where a signature on the plaintext is included inside the encryption.  This provides non-deniable sender authentication regardless of the security of the receiver's private key. 
 
@@ -8,8 +8,8 @@ Noise messages may additionally be signed, where a signature on the plaintext is
 
 Noise uses the NIST P-521 elliptic curve for public key cryptography.  This is an excellent curve which offers high security and efficient implementation.
 
-Three keypairs are involved in any "noisebox":
- * **ephem**: Ephemeral (per-noisebox) keypair
+Three keypairs are involved in a Noise message:
+ * **Outer**: Outer keypair (typically - but not always - an ephemeral, per-message value)
  * **sender**: Sender's keypair
  * **recvr**: Receiver's keypair
 
