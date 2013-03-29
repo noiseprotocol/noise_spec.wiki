@@ -33,10 +33,10 @@ struct { opaque x[66]; } NoisePublicKey;
 noise_header(ephem_key, sender_key, recvr_pubkey, shared_secret):
   secret_1 = shared_secret || ECDH-xcoord(recvr_pubkey, ephem_privkey)
   secret_2 = secret_1 || ECDH-xcoord(recvr_pubkey, sender_privkey)
-  mask = HMAC-SHA512(secret_1, "noise_v1_kdf_1") || 
-         HMAC-SHA512(secret_1, "noise_v1_kdf_2")[0:2] 
+  mask = HMAC-SHA512(secret_1, "noise_kdf_1") || 
+         HMAC-SHA512(secret_1, "noise_kdf_2")[0:2] 
   header = ephem_pubkey || (sender_pubkey XOR mask)
-  enc_key, auth_key = HMAC-SHA512(secret_2, "noise_v1_kdf_3")
+  enc_key, auth_key = HMAC-SHA512(secret_2, "noise_kdf_3")
   return header, enc_key, auth_key
 
 noise_payload(enc_key, auth_key, iv, header, plaintext):
