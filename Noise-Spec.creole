@@ -55,7 +55,7 @@ noise_payload(enc_key, auth_key, iv, header, plaintext):
 noise_box(ephem_key, sender_key, recvr_pubkey, plaintext):
   header, enc_key, auth_key, iv = noise_header(ephem_key, sender_key, recvr_pubkey)
   body, new_iv = noise_payload(enc_key, auth_key, iv, header, plaintext)
-  return header || body, (enc_key, auth_key, new_iv)
+  return header || body, enc_key, auth_key, new_iv
 
 noise_sign(privkey, pubkey, message)
   k = secure_random(521 bits)
