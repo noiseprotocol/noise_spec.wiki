@@ -2,8 +2,8 @@
 
 {{{
 struct {
-    opaque ephem_pubkey[66];
-    opaque masked_pubkey[66];
+    opaque shell_pubkey[66];
+    opaque sender_pubkey_encrypted[66];
 } NoiseHeader;
 
 struct {
@@ -22,20 +22,20 @@ struct { opaque x[66]; } NoisePublicKey;
 
 === Notes
  * **Indistinguishability**: Noiseboxes are indistinguishable from random, since:
-   ** The ephemeral public key's X-coordinate has 7 bits of random padding, and its X-coordinate is a 521-bit value representing a point on the P-521 curve.  The probability that a randomly chosen 521-bit value is not a valid P-521 X-coordinate is negligible  (< 2^-260). 
-   ** The masked public key, ciphertext and auth_tag are based on "PRF" outputs.    
+   ** The shell public key's X-coordinate has 7 bits of random padding, and its X-coordinate is a 521-bit value representing a point on the P-521 curve.  The probability that a randomly chosen 521-bit value is not a valid P-521 X-coordinate is negligible  (< 2^-260). 
+   ** The sender's public key, ciphertext and auth_tag are based on "PRF" outputs.    
  * **Message length**: The message length is not encoded, so must be determined by other means (e.g. file length).
 
 
 == Functions
 {{{
 
-noise_header(ephem_key, sender_key, recvr_pubkey, shared_secret):
-  secret_1 = shared_secret || ECDH-xcoord(recvr_pubkey, ephem_privkey)
+noise_header(shell_key, sender_key, recvr_pubkey, shared_secret):
+  secret_1 = shared_secret || ECDH-xcoord(recvr_pubkey, shell_privkey)
   secret_2 = secret_1 || ECDH-xcoord(recvr_pubkey, sender_privkey)
   mask = HMAC-SHA512(secret_1, "noise_kdf_1") || 
          HMAC-SHA512(secret_1, "noise_kdf_2")[0:2] 
-  header = ephem_pubkey || (sender_pubkey XOR mask)
+  header = shell_pubkey || (sender_pubkey XOR mask)
   enc_key, auth_key = HMAC-SHA512(secret_2, "noise_kdf_3")
   return header, enc_key, auth_key
 
@@ -46,8 +46,8 @@ noise_payload(enc_key, auth_key, iv, header, plaintext):
   new_enc_key, new_auth_key = HMAC-SHA512(auth_key, hmac_result)
   return ciphertext || auth_tag, new_enc_key, new_auth_key
 
-noise_box(ephem_key, sender_key, recvr_pubkey, plaintext, shared_secret=""):
-  header, enc_key, auth_key = noise_header(ephem_key, sender_key, recvr_pubkey, shared_secret)
+noise_box(shell_key, sender_key, recvr_pubkey, plaintext, shared_secret=""):
+  header, enc_key, auth_key = noise_header(shell_key, sender_key, recvr_pubkey, shared_secret)
   body, enc_key, auth_key = noise_payload(enc_key, auth_key, header, plaintext)
   return header || body, enc_key, auth_key 
 }}}
