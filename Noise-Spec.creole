@@ -16,11 +16,6 @@ struct {
     NoisePayload payload;   
 } NoiseBox;
 
-struct {
-    opaque m[64];
-    opaque s[66];
-} NoiseSignature;  # Used as a detached signature file or at the end of a NoisePayload
-
 struct { opaque d[66]; } NoisePrivateKey;
 struct { opaque x[66]; } NoisePublicKey;
 }}}
@@ -55,14 +50,7 @@ noise_payload(enc_key, auth_key, iv, header, plaintext):
 noise_box(ephem_key, sender_key, recvr_pubkey, plaintext, shared_secret=""):
   header, enc_key, auth_key, iv = noise_header(ephem_key, sender_key, recvr_pubkey, shared_secret)
   body, new_iv = noise_payload(enc_key, auth_key, iv, header, plaintext)
-  return header || body, enc_key, auth_key, new_iv
-
-noise_sign(privkey, pubkey, message)
-  k = secure_random(521 bits)
-  r = k * P-521 base point
-  m = SHA512(r || pubkey || message)
-  s = (k - privkey * m) (mod P-521 group order)
-  return m || s  
+  return header || body, enc_key, auth_key, new_iv 
 }}}
 
 === Notes
