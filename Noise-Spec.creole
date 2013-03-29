@@ -42,7 +42,7 @@ noise_header(ephem_key, sender_key, recvr_pubkey):
          HMAC-SHA512(secret_1, "noise_v1_kdf_2")[0:2] 
   header = ephem_pubkey || (sender_pubkey XOR mask)
   enc_key, auth_key = HMAC-SHA512(secret_1 || secret_2, "noise_v1_kdf_3")
-  iv = HMAC-SHA512(secret_1 || secret_2, "noise_v1_kdf_4")
+  iv = HMAC-SHA512(secret_1 || secret_2, "noise_v1_kdf_4")[0:16]
   return header, enc_key, auth_key, iv
 
 noise_payload(enc_key, auth_key, iv, header, plaintext):
