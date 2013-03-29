@@ -52,7 +52,7 @@ noise_payload(enc_key, auth_key, iv, header, plaintext):
   return ciphertext || auth_tag, next_iv
 
 noise_box(ephem_key, sender_key, recvr_pubkey, plaintext):
-  header, enc_key, auth_key = noise_header(sender_key, ephem_key, recvr_pubkey)
+  header, enc_key, auth_key = noise_header(ephem_key, sender_key, recvr_pubkey)
   body, next_iv = noise_payload(enc_key, auth_key, iv=0, header, plaintext)
   return header || body, next_iv
 
