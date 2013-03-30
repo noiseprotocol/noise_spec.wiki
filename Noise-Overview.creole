@@ -6,7 +6,7 @@ Noise messages may additionally be signed, where a signature on the plaintext is
 
 == Keys
 
-Noise uses the NIST P-521 elliptic curve for public key cryptography.  This curve offers high security and efficient implementation.
+Noise uses the NIST P-521 elliptic curve.  This curve has high security and relatively efficient implementation.
 
 Three keypairs are involved in a Noise message:
  * **shell**: Typically an ephemeral or short-lived keypair providing forward secrecy and sender identity-hiding.
