@@ -1,4 +1,4 @@
-== Data Format
+== Message Format
 
 {{{
 struct {
