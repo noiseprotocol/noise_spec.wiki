@@ -1,4 +1,4 @@
-Noise is a proposal for file encryption which is:
+Noise messages are:
 
  * **Simple**: To avoid compatibility and security issues.
 
@@ -6,7 +6,7 @@ Noise is a proposal for file encryption which is:
 
  * **Forward-secret for senders**: After encryption, only the recipient's private key can decrypt.  (Unlike NaCl, which uses static-static ECDH).
 
- * **Indistinguishable from random**: Encrypted files appear as random byte sequences.  (Unlike PGP, S/MIME, or Keyczar, no metadata about sender, recipient, file formats, etc. is stored in the file.  An attacker cannot distinguish a Noise message from random data.)
+ * **Indistinguishable from random**: Messages appear as random byte sequences.  (Unlike PGP, S/MIME, or Keyczar, no metadata about sender, recipient, file formats, etc. is stored in the file.  An attacker cannot distinguish a Noise message from random data.)
 
  * **256-bit secure**: Encrypted files may need to remain secure for decades, so we want high security margins. (NaCl's elliptic curve provides 128-bit security; PGP, S/MIME, and Keyczar would require huge DSA or RSA keys to achieve a 256-bit security level).
 
@@ -21,6 +21,9 @@ Noise is a proposal for file encryption which is:
 * ** Capable of signing**:  Signatures can provide stronger sender authentication, if the loss of deniability is OK.
 
 * ** Capable of signing and encrypting with the same keypair**: This is believed to be secure with elliptic curve cryptography [[ [1] |http://eprint.iacr.org/2011/615]], and simplifies key management compared to existing tools.
+
+Noise connections build on the Noise message format to provide secure connections.  The Noise connection protocol is intended to be much simpler than protocols like TLS, SSH, etc.
+
 
 [[Up|Home]] 
 
