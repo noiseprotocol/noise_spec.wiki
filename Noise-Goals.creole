@@ -1,4 +1,4 @@
-Noise has the following properties:
+Noise should have the following properties:
 
  * **Simple**: To avoid compatibility and security issues.
 
@@ -24,7 +24,7 @@ Noise has the following properties:
 
 * ** Capable of signing and encrypting with the same keypair**: This is believed to be secure with elliptic curve cryptography [[ [1] |http://eprint.iacr.org/2011/615]], and simplifies key management compared to existing tools.
 
-Noise connections use Noise messages to provide secure connections.  The Noise connection protocol is intended to be simpler than protocols like TLS, SSH, etc.
+* ** Reuse of message format for connections**:  Noise messages can be chained together to provide secure connections.  The Noise connection protocol is intended to be simpler than protocols like TLS, SSH, etc.
 
 
 [[Up|Home]] 
