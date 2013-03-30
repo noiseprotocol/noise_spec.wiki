@@ -7,7 +7,7 @@ Noise messages may be signed, where a signature on the plaintext is included ins
 == Keys
 
 Three elliptic curve keypairs are involved in a Noise message:
- * **shell**: Typically an ephemeral or short-lived keypair providing forward secrecy and sender identity-hiding.
+ * **shell**: Typically a single-use or short-lived keypair providing forward secrecy and sender identity-hiding.
  * **sender**: Sender's keypair
  * **recvr**: Receiver's keypair
 
