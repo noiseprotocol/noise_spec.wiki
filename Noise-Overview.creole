@@ -1,14 +1,12 @@
 == Noise Messages
 
-The central datastructure is a "Noise message".  A Noise message has an inner payload which is encrypted and authenticated using the sender's private key and the intended recipient's public key.  In addition, a "shell" public key is used to encrypt the sender's identity (i.e. public key) and provide forward secrecy.
+A Noise message has an inner payload which is encrypted and authenticated using the sender's private key and the intended recipient's public key.  In addition, a "shell" public key is used to encrypt the sender's identity (i.e. public key) and provide forward secrecy.
 
-Noise messages may additionally be signed, where a signature on the plaintext is included inside the encryption.  This provides non-deniable sender authentication regardless of the security of the receiver's private key. 
+Noise messages may be signed, where a signature on the plaintext is included inside the encryption.  This provides non-deniable sender authentication regardless of the security of the receiver's private key. 
 
 == Keys
 
-Noise uses the NIST P-521 elliptic curve.  This curve has high security and relatively efficient implementation.
-
-Three keypairs are involved in a Noise message:
+Three elliptic curve keypairs are involved in a Noise message:
  * **shell**: Typically an ephemeral or short-lived keypair providing forward secrecy and sender identity-hiding.
  * **sender**: Sender's keypair
  * **recvr**: Receiver's keypair
@@ -16,6 +14,9 @@ Three keypairs are involved in a Noise message:
 Noise public keys and private keys are both 521 bits (or 66 bytes) in length.  
 
 == Crypto Algorithms
+
+== NIST P-521
+The NIST P-521 elliptic curve is used as it offers high security and the efficiency advantage of a Mersenne prime (2^521 - 1) for its underlying field. 
 
 === Key generation
 Noise keypairs are normalized following [[draft-jivsov-ecc-compact|http://tools.ietf.org/html/draft-jivsov-ecc-compact]], so that the y-coordinate is the smaller of the 2 possible values for the given x-coordinate (this requires a simple point inversion, half of the time).  This means the public key can be uniquely identified by its x-coordinate.
