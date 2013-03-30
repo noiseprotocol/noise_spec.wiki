@@ -16,7 +16,7 @@ Noise public keys and private keys are both 521 bits (or 66 bytes) in length.
 == Crypto Algorithms
 
 == NIST P-521
-The NIST P-521 elliptic curve is used as it offers high security and the efficiency advantage of a Mersenne prime (2^521 - 1) for its underlying field. 
+The NIST P-521 elliptic curve is used.  This curve offers high security and has a simple and efficient reduction algorithm for field elements due to its use of the Mersenne prime 2^521 -1.
 
 === Key generation
 Noise keypairs are normalized following [[draft-jivsov-ecc-compact|http://tools.ietf.org/html/draft-jivsov-ecc-compact]], so that the y-coordinate is the smaller of the 2 possible values for the given x-coordinate (this requires a simple point inversion, half of the time).  This means the public key can be uniquely identified by its x-coordinate.
@@ -25,7 +25,7 @@ Noise keypairs are normalized following [[draft-jivsov-ecc-compact|http://tools.
 Key agreement in Noise messages is performed with a combination of ephemeral-static and [["one-pass unified model"|http://csrc.nist.gov/publications/nistpubs/800-56A/SP800-56A_Revision1_Mar08-2007.pdf]] ECDH.
 
 === Two-pass key agreement for connections
-Key agreement in Noise connections is performed by combining two Noise messages.  The result is similar to a SIGMA-I protocol.
+Key agreement in Noise connections is performed via an exchange of Noise messages.  The resulting protocol is similar to the variant of "Protocol 1" from [[Kudla and Paterson|http://www.isg.rhul.ac.uk/~kp/ModularProofs.pdf]] where forward-secrecy is added by incorporating a Diffie-Hellman calculation between the two ephemeral values.  This can also be seen as a forward-secrecy variant of "Protocol 4" from [[Blake-Wilson, Johnson, Menezes|http://citeseerx.ist.psu.edu/viewdoc/summary?doi=10.1.1.25.387]] or a forward-secrecy variant of [[MTI/AO|]]).  Kudla and Paterson show their Protocol 1 to be secure in the random oracle model assuming Gap-DH is hard.  Additionally, the parties' identities are exchanged with identity-hiding in the style of [[SIGMA-I|http://www.iacr.org/cryptodb/archive/2003/CRYPTO/1495/1495.pdf]].
 
 === KDF
 Key derivation is accomplished via HMAC-SHA512.
