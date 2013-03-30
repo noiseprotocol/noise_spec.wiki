@@ -59,7 +59,7 @@ noise_message(shell_key, sender_key, recvr_pubkey, plaintext, shared_secret=""):
  * **shared_secret**: This allows Noise messages to be chained together into a connection handshake.
  * **enc_key, auth_key**: These allow Noise payloads to be chained together following a Noise message.   
  * **IVs**: The CBC IV is always set to all-zero bytes.
- * **Shell key**: The shell key helps encrypt the sender's public key, and also provides forward secrecy.  Shell keys can be reused for efficiency, but this reduces the anonymity offered by the protocol (since messages can be identified and linked), and if the shell private key is compromised, all messages using it can be decrypted.
+ * **Shell key**: The shell key helps encrypt the sender's public key, and also provides forward secrecy.  Shell keys can be reused for efficiency, but this reduces the identity-hiding and forward secrecy properties of the protocol.
 
 [[Up|Home]]
 
