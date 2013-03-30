@@ -6,6 +6,9 @@ C', S' : Client or Server's shell public key
 Ca, Sa : Authentication data for Client or Server's long-term public key (certs, tacks, etc.)
 
 Client -> Server : C'
-Client <- Server : noise_message(S', S, C', Sa, "")
+Client <- Server : noise_message(S', S, C', Sa)
 Client -> Server : noise_message(C', C, S', Ca, enc_key || auth_key)
+
+Client -> Server : noise_payload(enc_key, auth_key, plaintext) ...
+Client <- Server : noise_payload(enc_key, auth_key, plaintext) ...
 }}}
