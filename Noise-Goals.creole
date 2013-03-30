@@ -12,7 +12,7 @@ Noise has the following properties:
 
  * **256-bit secure**: Encrypted files may need to remain secure for decades, so we want high security margins. (NaCl's elliptic curve provides 128-bit security; PGP, S/MIME, and Keyczar would require huge DSA or RSA keys to achieve a 256-bit security level).
 
- * **Provides a high-level API**: Similar to NaCl, to ease integration into other protocols.
+ * **High-level API**: Similar to NaCl, to ease integration into other protocols.
 
  * **Built on authenticated encryption**: Any tampering with an encrypted file should cause the recipient to reject it prior to decryption.  (This rules out oracle attacks, malleability attacks, or other issues relevant to PGP or S/MIME.)
 
