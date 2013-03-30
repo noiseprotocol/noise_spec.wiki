@@ -38,7 +38,8 @@ noise_header(shell_key, sender_key, recvr_pubkey, shared_secret):
   secret_2 = secret_1 || ECDH-xcoord(recvr_pubkey, sender_privkey)
   mask = HMAC-SHA512(secret_1, "noise_kdf_1") || 
          HMAC-SHA512(secret_1, "noise_kdf_2")[0:2] 
-  header = random || shell_pubkey || (sender_pubkey XOR mask)
+  sender_pubkey_ciphertext = sender_pubkey XOR mask
+  header = random || shell_pubkey || sender_pubkey_ciphertext
   enc_key, auth_key = HMAC-SHA512(secret_2, "noise_kdf_3")
   return header, enc_key, auth_key
 
