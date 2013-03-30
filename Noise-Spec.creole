@@ -52,8 +52,8 @@ noise_payload(enc_key, auth_key, iv, header, plaintext):
 
 noise_message(shell_key, sender_key, recvr_pubkey, plaintext, shared_secret=""):
   header, enc_key, auth_key = noise_header(shell_key, sender_key, recvr_pubkey, shared_secret)
-  body, enc_key, auth_key = noise_payload(enc_key, auth_key, header, plaintext)
-  return header || body, enc_key, auth_key 
+  body, new_enc_key, new_auth_key = noise_payload(enc_key, auth_key, header, plaintext)
+  return header || body, new_enc_key, new_auth_key 
 }}}
 
 === Notes
