@@ -1,10 +1,10 @@
-Noise messages should have the following properties:
+Noise has the following properties:
 
  * **Simple**: To avoid compatibility and security issues.
 
- * **Deniable**: The receiver can authenticate the sender, but cannot produce cryptographic evidence that incriminates the sender.  (This is like OTR and NaCl, but different from PGP, S/MIME, or Keyczar, which rely on signatures for sender authentication.)
+ * **Deniable messages**: The receiver can authenticate the sender, but cannot produce cryptographic evidence that incriminates the sender.  (This is like OTR and NaCl, but different from PGP, S/MIME, or Keyczar, which rely on signatures for sender authentication.)
 
- * **Forward-secret for senders**: After encryption, only the recipient's private key can decrypt.  (Unlike NaCl, which uses static-static ECDH).
+ * **Forward-secrecy for senders**: After encryption of a Noise message, only the recipient's private key can decrypt.  (Unlike NaCl, which uses static-static ECDH).
 
  * **Indistinguishable from random**: Messages appear as random byte sequences.  (Unlike PGP, S/MIME, or Keyczar, no metadata about sender, recipient, file formats, etc. is stored in the file.  An attacker cannot distinguish a Noise message from random data.)
 
@@ -22,7 +22,7 @@ Noise messages should have the following properties:
 
 * ** Capable of signing and encrypting with the same keypair**: This is believed to be secure with elliptic curve cryptography [[ [1] |http://eprint.iacr.org/2011/615]], and simplifies key management compared to existing tools.
 
-Noise connections build on the Noise message format to provide secure connections.  The Noise connection protocol is intended to be much simpler than protocols like TLS, SSH, etc.
+Noise connections use Noise messages to provide secure connections.  The Noise connection protocol is intended to be simpler than protocols like TLS, SSH, etc.
 
 
 [[Up|Home]] 
