@@ -1,6 +1,6 @@
 ==Introduction
 
-Noise is a new protocol for secure messages and connections.  Noise is intended for several purposes:
+Noise is a new protocol for secure messages and connections.
 
 * The immediate use-case is distributed backup of TACK private keys.  Noise will define an encrypted message format, and a "keybox" protocol will use this format to allow a private key to be split into shares encrypted to trusted parties.
 
