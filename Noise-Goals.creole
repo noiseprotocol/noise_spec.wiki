@@ -1,4 +1,4 @@
-Noise messages are:
+Noise messages should have the following properties:
 
  * **Simple**: To avoid compatibility and security issues.
 
