@@ -6,7 +6,7 @@ Noise is a new protocol for securing messages and connections.
 
 * Noise messages will be general-purpose, so could be used in place of NaCl, KeyCzar, OpenPGP, S/MIME, etc.
 
-* Noise connections can be built on top of Noise messages, and could be used in place of TLS, SSH, CurveCP, ZRTP, etc.
+* Noise connections can be built on top of Noise messages, and could be used in place of TLS, SSH, OTR, ZRTP, etc.
 
 ==Table of Contents
 * [[Noise Goals]]
