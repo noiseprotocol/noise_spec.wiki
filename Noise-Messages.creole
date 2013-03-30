@@ -63,4 +63,4 @@ noise_message(shell_key, sender_key, recvr_pubkey, plaintext, shared_secret=""):
 
 [[Up|Home]]
 
-[[Next|Noise Tools]]
+[[Next|Noise Connections]]
