@@ -32,7 +32,7 @@ struct { opaque x[66]; } NoisePublicKey;
 == Functions
 {{{
 
-noise_header(shell_key, sender_key, recvr_pubkey, shared_secret):
+noise_header(shell_key, sender_key, recvr_pubkey, shared_secret=""):
   random = get_random_bytes(16)
   PRK_1 = HMAC-SHA512(random || shared_secret, ECDH-xcoord(recvr_pubkey, shell_privkey))
   T1 = HMAC-SHA512(PRK_1, "noise_v1_hkdf_1" || 0x01)
