@@ -12,6 +12,7 @@ Noise is a new protocol for securing messages and connections.
 * [[Noise Goals]]
 * [[Noise Overview]]
 * [[Noise Messages]]
+* [[Noise Connections]]
 * [[Noise Tools]]
 
 
