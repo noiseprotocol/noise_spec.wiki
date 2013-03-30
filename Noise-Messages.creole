@@ -34,13 +34,12 @@ struct { opaque x[66]; } NoisePublicKey;
 
 noise_header(shell_key, sender_key, recvr_pubkey, shared_secret):
   random = get_random_bytes(16)
-  secret_1 = random || shared_secret || ECDH-xcoord(recvr_pubkey, shell_privkey)
-  secret_2 = secret_1 || ECDH-xcoord(recvr_pubkey, sender_privkey)
-  mask = HMAC-SHA512(secret_1, "noise_kdf_1") || 
-         HMAC-SHA512(secret_1, "noise_kdf_2")[0:2] 
-  sender_pubkey_ciphertext = sender_pubkey XOR mask
-  header = random || shell_pubkey || sender_pubkey_ciphertext
-  enc_key, auth_key = HMAC-SHA512(secret_2, "noise_kdf_3")
+  PRK_1 = HMAC-SHA512(random || shared_secret, ECDH-xcoord(recvr_pubkey, shell_privkey))
+  T1 = HMAC-SHA512(PRK_1, "noise_v1_hkdf_1" || 0x01)
+  T2 = HMAC-SHA512(PRK_1, T1 || "noise_v1_hkdf_1" || 0x02)
+  PRK_2 = HMAC-SHA512(random || shared_secret || T2, ECDH-xcoord(recvr_pubkey, sender_privkey)
+  enc_key, auth_key = HMAC-SHA512(PRK_2, "noise_v1_hkdf_2" || 0x01)
+  header = random || shell_pubkey || sender_pubkey XOR (T1 || T2[0:2])
   return header, enc_key, auth_key
 
 noise_payload(enc_key, auth_key, plaintext, header=""):
