@@ -47,4 +47,4 @@ EC-Schnorr signatures are used instead of ECDSA because Schnorr has better secur
 
 [[Up|Home]]
 
-[[Next|Noise Spec]]
+[[Next|Noise Messages]]
