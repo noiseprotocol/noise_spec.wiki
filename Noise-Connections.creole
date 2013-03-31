@@ -1,7 +1,7 @@
 == Handshake Protocol
 Each connection has a 3-step handshake:  the client sends a shell public key, the server encrypts a message to the client's shell key, and then the client encrypts a message to the server's shell key.  The client's message is chained from the server's message.
 
-After the exchange of handshake messages the final chain secret is diversified into two chain secrets, one for each direction, via HMAC-SHA512.  After this, either side can send Noise payloads.  The payloads sent in each direction are chained sequentially.
+After the exchange of handshake messages the final chain secret is diversified into two chain secrets, one for each direction.  After this, either side can send Noise payloads.  The payloads sent in each direction are chained sequentially.
 
 The connection is "confirmed" for the server after it verifies the final handshake message.  The connection is "confirmed" for the client after it verifies the first server-sent payload.  Only once the connection is confirmed for a party does that party know that its partner has executed the handshake succesfully.
 
