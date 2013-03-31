@@ -1,4 +1,14 @@
 == Handshake Protocol
+=== Description
+A Noise connection begins with a 3-step handshake:  the client sends a shell public key, the server encrypts a message to the client's shell key, and then the client encrypts a message to the server's shell key.  The two Noise messages are chained together: the chain_secret_out from the server's message becomes the chain_secret_in for the client.  
+
+After sending the final handshake message the client prepares a new chain secret for the client-send channel by processing a dummy payload with the ciphertext "noise_v1_client" (discarding the output except for the new chain secret).  After this, the client is free to send Noise payloads, chaining each from the previous.
+
+After receiving the final handshake message the server prepares a new chain secret for the server-send channel by processing a dummy payload with the ciphertext "noise_v1_server" (discarding the output except for the new chain secret).  After this, the server is free to send Noise payloads, chaining each from the previous.
+
+The connection is "confirmed" for the server after it verifies the final handshake message.
+
+The connection is "confirmed" for the client after it verifies the first server-sent payload.
 
 {{{
 C, S   : Client or Server's long-term public key
@@ -9,8 +19,8 @@ Client -> Server : C'
 Client <- Server : noise_message(S', S, C', Sa)
 Client -> Server : noise_message(C', C, S', Ca, enc_key || auth_key)
 
-Client -> Server : noise_payload(enc_key, auth_key, plaintext) ...
-Client <- Server : noise_payload(enc_key, auth_key, plaintext) ...
+Client -> Server : noise_payload(enc_key_client, auth_key_client, plaintext) ...
+Client <- Server : noise_payload(enc_key_server, auth_key_server, plaintext) ...
 }}}
 === Notes
  * **Performance**: Each party performs 4 EC multiplies (assuming the ECDH between shell keys is reused across the two messages; and counting the multiply which generates the shell public key).  This is the same number of public-key operations performed by CurveCP, or SIGMA (2 ops for DH, and a sign and verify for each party).  Simpler protocols (such as MTI/AO or a 2-pass Unified Model) require 3 multiplies, but lack all the properties of Noise (forward secrecy, resistance to key-compromise impersonation, and identity-hiding).  MQV is particularly efficient at 2.5 multiplications, but lacks identity-hiding and is patented.
