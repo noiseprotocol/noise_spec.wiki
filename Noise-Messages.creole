@@ -44,10 +44,9 @@ noise_header(shell_key, sender_key, recvr_pubkey, chain_secret_in=""):
 noise_payload(chain_secret_in, plaintext, header=""):
   enc_key, auth_key = chain_secret_in
   ciphertext = AES256-CBC(enc_key, plaintext)
-  hmac_result = HMAC-SHA512(auth_key, header || ciphertext)
-  auth_tag = hmac_result[0:32]
-  chain_secret_out = HMAC-SHA512(auth_key, hmac_result)
-  return ciphertext || auth_tag, chain_secret_out
+  auth_result = HMAC-SHA512(auth_key, header || ciphertext)
+  chain_secret_out = HMAC-SHA512(auth_key, auth_result)
+  return ciphertext || auth_result[0:32], chain_secret_out
 
 noise_message(shell_key, sender_key, recvr_pubkey, plaintext, chain_secret_in=""):
   header, chain_secret_temp = noise_header(shell_key, sender_key, recvr_pubkey, chain_secret_in)
