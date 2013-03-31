@@ -11,7 +11,7 @@ Three elliptic curve keypairs are involved in a Noise message:
 
 Noise public keys and private keys are both 521 bits (or 66 bytes) in length.  
 
-== Crypto Algorithms
+== Crypto Overview
 
 == NIST P-521
 The NIST P-521 elliptic curve is used.  This curve offers high security and simple / efficient reduction due to its use of the Mersenne prime 2^521 -1.
