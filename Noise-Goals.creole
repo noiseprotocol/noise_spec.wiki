@@ -2,7 +2,7 @@ Noise should have the following properties:
 
  * **Simple**: To avoid compatibility and security issues.
 
- * **Deniable messages**: By default, the receiver of a Noise message can authenticate the sender, but cannot produce cryptographic evidence that incriminates the sender.  (This is like OTR and NaCl, but different from PGP, S/MIME, or Keyczar, which rely on signatures for sender authentication.  Noise signatures are optional.)
+ * **Deniable**: By default, each party to a Noise communication can authenticate the other party, but cannot produce cryptographic evidence binding the other party to the communication.  (This is like OTR and NaCl, but different from PGP, S/MIME, or Keyczar, which rely on signatures for sender authentication.  Noise signatures are optional.)
 
  * **Forward-secrecy for senders**: After encryption of a Noise message, only the recipient's private key can decrypt.  (Unlike NaCl, which uses static-static ECDH for "one-pass" messages).
 
