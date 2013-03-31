@@ -32,32 +32,31 @@ struct { opaque x[66]; } NoisePublicKey;
 == Functions
 {{{
 
-noise_header(shell_key, sender_key, recvr_pubkey, shared_secret=""):
+noise_header(shell_key, sender_key, recvr_pubkey, chain_secret=""):
   random = get_random_bytes(16)
-  PRK_1 = HMAC-SHA512(random || shared_secret, ECDH-xcoord(recvr_pubkey, shell_privkey))
+  PRK_1 = HMAC-SHA512(random || chain_secret, ECDH-xcoord(recvr_pubkey, shell_privkey))
   T1 = HMAC-SHA512(PRK_1, "noise_v1_hkdf_1" || 0x01)
   T2 = HMAC-SHA512(PRK_1, T1 || "noise_v1_hkdf_1" || 0x02)
-  PRK_2 = HMAC-SHA512(random || shared_secret || T2[2:64], ECDH-xcoord(recvr_pubkey, sender_privkey)
-  enc_key, auth_key = HMAC-SHA512(PRK_2, "noise_v1_hkdf_2" || 0x01)
+  new_chain_secret = HMAC-SHA512(T2, ECDH-xcoord(recvr_pubkey, sender_privkey))
   header = random || shell_pubkey || sender_pubkey XOR (T1 || T2[0:2])
-  return header, enc_key, auth_key
+  return header, new_chain_secret
 
-noise_payload(enc_key, auth_key, plaintext, header=""):
+noise_payload(chain_secret, plaintext, header=""):
+  enc_key, auth_key = chain_secret
   ciphertext = AES256-CBC(enc_key, plaintext)
   hmac_result = HMAC-SHA512(auth_key, header || ciphertext)
   auth_tag = hmac_result[0:32]
-  new_enc_key, new_auth_key = HMAC-SHA512(auth_key, hmac_result)
-  return ciphertext || auth_tag, new_enc_key, new_auth_key
+  new_chain_secret = HMAC-SHA512(auth_key, hmac_result)
+  return ciphertext || auth_tag, new_chain_secret
 
-noise_message(shell_key, sender_key, recvr_pubkey, plaintext, shared_secret=""):
-  header, enc_key, auth_key = noise_header(shell_key, sender_key, recvr_pubkey, shared_secret)
-  body, new_enc_key, new_auth_key = noise_payload(enc_key, auth_key, plaintext, header)
-  return header || body, new_enc_key, new_auth_key 
+noise_message(shell_key, sender_key, recvr_pubkey, plaintext, chain_secret=""):
+  header, chain_secret = noise_header(shell_key, sender_key, recvr_pubkey, shared_secret)
+  body, new_chain_secret = noise_payload(chaining_value, plaintext, header)
+  return header || body, new_chain_secret 
 }}}
 
 === Notes
- * **shared_secret**: This allows Noise messages to be chained into a connection handshake.
- * **enc_key, auth_key**: These allow Noise payloads to be chained following a Noise message.   
+ * **chain_secret*: This allows Noise messages and payloads to be chained together into Noise connections.   
  * **IVs**: The CBC IV is always set to all-zeros.
  * **Shell key**: The shell key helps encrypt the sender's public key, and also provides forward secrecy.  Shell keys can be reused for efficiency, but this reduces the identity-hiding and forward secrecy properties of the protocol.
 
