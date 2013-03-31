@@ -50,8 +50,8 @@ noise_payload(chain_secret_in, plaintext, header=""):
   return ciphertext || auth_tag, chain_secret_out
 
 noise_message(shell_key, sender_key, recvr_pubkey, plaintext, chain_secret_in=""):
-  header, chain_secret_header = noise_header(shell_key, sender_key, recvr_pubkey, chain_secret)
-  body, chain_secret_out = noise_payload(chain_secret_header, plaintext, header)
+  header, chain_secret_temp = noise_header(shell_key, sender_key, recvr_pubkey, chain_secret_in)
+  body, chain_secret_out = noise_payload(chain_secret_temp, plaintext, header)
   return header || body, chain_secret_out 
 }}}
 
