@@ -14,11 +14,11 @@ Ca, Sa : Authentication data for Client or Server's long-term public key (certs,
     Client <- Server : noise_message(S', S, C', Sa)                    # outputs chain_secret_1
     Client -> Server : noise_message(C', C, S', Ca, chain_secret_1)    # outputs chain_secret_2
 
-chain_secret_client_send = HMAC-SHA512(chain_secret_2, 0x01)
-chain_secret_server_send = HMAC-SHA512(chain_secret_2, 0x02)
+chain_secret_client = HMAC-SHA512(chain_secret_2, 0x01)
+chain_secret_server = HMAC-SHA512(chain_secret_2, 0x02)
 
-    Client -> Server : noise_payload(chain_secret_client_send, plaintext), ...
-    Client <- Server : noise_payload(chain_secret_server_send, plaintext), ...
+    Client -> Server : noise_payload(chain_secret_client, plaintext), ...
+    Client <- Server : noise_payload(chain_secret_server, plaintext), ...
 }}}
 === Notes
  * **Performance**: Each party performs 4 EC multiplies (assuming the ECDH between shell keys is reused across the two messages; and counting the multiply which generates the shell public key).  This is the same number of public-key operations performed by CurveCP, or SIGMA (2 ops for DH, and a sign and verify for each party).  Simpler protocols (such as MTI/AO or a 2-pass Unified Model) require 3 multiplies, but lack some of the properties of Noise (forward secrecy, resistance to key-compromise impersonation, and identity-hiding).  MQV is particularly efficient at 2.5 multiplications, but lacks identity-hiding and is patented.
