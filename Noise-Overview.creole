@@ -1,6 +1,6 @@
 == Noise Messages
 
-A Noise message has an inner payload which is encrypted and authenticated using the sender's private key and the intended recipient's public key.  In addition, a "shell" public key is used to encrypt the sender's identity (i.e. public key) and provide forward secrecy.
+A Noise message has an inner payload which is encrypted and authenticated using the sender's private key and the recipient's public key.  In addition, a "shell" public key is used to encrypt the sender's identity (i.e. public key) and provide forward secrecy.
 
 Noise messages may be signed, where a signature on the plaintext is included inside the encryption.  This provides non-deniable sender authentication regardless of the security of the receiver's private key. 
 
