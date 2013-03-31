@@ -30,7 +30,7 @@ chain_secret_server = HMAC-SHA512(chain_secret_2, 0x02)
 When used with TCP, each Noise message and payload is prefixed with a 32-bit bigendian value specifying the following structure's length in bytes.
 
 === UDP
-When used with UDP, length fields are added as per TCP.  In addition, prior to each length field, a 48-bit payload number is added.  Instead of sequentially chaining the chain_secret_client and chain_secret_server values, the chain_secret for a payload is defined as:
+When used with UDP, length fields are added as per TCP.  In addition, prior to each payload length field, a 48-bit payload number is added.  Instead of sequentially chaining the chain_secret_client and chain_secret_server values, the chain_secret for a payload is defined as:
 {{{
 chain_secret_payload_client = HMAC-SHA512(chain_secret_client, payload_number)
 chain_secret_payload_server = HMAC-SHA512(chain_secret_server, payload_number)
