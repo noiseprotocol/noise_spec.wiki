@@ -4,17 +4,17 @@ Noise should have the following properties:
 
  * **Deniable**: By default, each party to a Noise communication can authenticate the other party, but cannot produce cryptographic evidence binding the other party to the communication.  (This is like OTR and NaCl, but different from PGP, S/MIME, or Keyczar, which rely on signatures for sender authentication.  Noise signatures are optional.)
 
- * **Forward-secrecy for senders**: After encryption of a Noise message, only the recipient's private key can decrypt.  (Unlike NaCl, which uses static-static ECDH for "one-pass" messages).
+ * **Forward-secrecy**: After encryption of a Noise message, only the recipient's private key can decrypt.  (Unlike NaCl, which uses static-static ECDH for "one-pass" messages).  Noise connections offer full forward secrecy: even compromise of both partie's private keys cannot decrypt old connections.
 
- * **Identity hiding**: Noise messages identify the sender, but only to the message recipient.
+ * **Identity hiding**: Noise messages identify the sender, but only to the message recipient.  Noise connections identify the client only to the server, and provide server identity protection against passive attackers (which is the best that can be done).
 
  * **Indistinguishable from random**: Messages are indistinguishable from random byte sequences.  (Unlike PGP, S/MIME, or Keyczar, no metadata about sender, recipient, file formats, etc. is stored in the file.)
 
- * **256-bit secure**: Encrypted files may need to remain secure for decades, so we want high security margins. (NaCl's elliptic curve provides 128-bit security; PGP, S/MIME, and Keyczar would require huge DSA or RSA keys to achieve a 256-bit security level).
+ * **256-bit secure**: Encrypted traffic may need to remain secure for decades, so we want high security margins. (NaCl's elliptic curve provides 128-bit security; PGP, S/MIME, and Keyczar would require huge DSA or RSA keys to achieve a 256-bit security level).
 
  * **High-level API**: Similar to NaCl, to ease integration into other protocols.
 
- * **Built on authenticated encryption**: Any tampering with an encrypted file should cause the recipient to reject it prior to decryption.  (This rules out oracle attacks, malleability attacks, or other issues relevant to PGP or S/MIME.)
+ * **Built on authenticated encryption**: Any tampering with a message or connection contents should cause the recipient to reject the ciphertext prior to decryption.  (This rules out oracle attacks, malleability attacks, or other issues relevant to PGP or S/MIME.)
 
  * **Built on standard crypto**: We want to use standard, widely-accepted crypto primitives such as AES, HMAC, SHA512, and ECDH on NIST curves (unlike NaCl).
 
