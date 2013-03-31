@@ -20,7 +20,7 @@ Noise should have the following properties:
 
 * ** Built with "keybox" support for distributed private-key backup**: We want to ease private-key backup by allowing private keys to be split into shares and encrypted under trusted parties' public keys.  This is the "keybox" protocol, TBD separately.
 
-* ** Capable of signing**:  Signatures can provide stronger sender authentication for single messages by resisting key-compromise impersonations, if the loss of deniability is OK.
+* ** Capable of signing**:  Signatures can provide stronger sender authentication for single messages by adding resistance to key-compromise impersonation (at the expense of deniability).
 
 * ** Capable of signing and encrypting with the same keypair**: This is believed to be secure with elliptic curve cryptography [[ [1] |http://eprint.iacr.org/2011/615]], and simplifies key management compared to existing tools.
 
