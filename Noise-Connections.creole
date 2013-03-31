@@ -12,8 +12,8 @@ C', S' : Client or Server's shell public key
 Ca, Sa : Authentication data for Client or Server's long-term public key (certs, tacks, etc.)
 
     Client -> Server : C'
-    Client <- Server : chain_secret_1 = noise_message(S', S, C', Sa)
-    Client -> Server : chain_secret_2 = noise_message(C', C, S', Ca, chain_secret_1)
+    Client <- Server : noise_message(S', S, C', Sa)                    # outputs chain_secret_1
+    Client -> Server : noise_message(C', C, S', Ca, chain_secret_1)    # outputs chain_secret_2
 
 chain_secret_client_send = HMAC-SHA512(chain_secret_2, "noise_v1_client_send")
 chain_secret_server_send = HMAC-SHA512(chain_secret_2, "noise_v1_server_send")
