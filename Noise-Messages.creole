@@ -35,8 +35,8 @@ struct { opaque x[66]; } NoisePublicKey;
 noise_header(shell_key, sender_key, recvr_pubkey, chain_secret=""):
   random = get_random_bytes(16)
   PRK = HMAC-SHA512(random || chain_secret, ECDH-xcoord(recvr_pubkey, shell_privkey))
-  T1 = HMAC-SHA512(PRK, "noise_v1_hkdf_1" || 0x01)
-  T2 = HMAC-SHA512(PRK, T1 || "noise_v1_hkdf_1" || 0x02)
+  T1 = HMAC-SHA512(PRK, "noise_v1_hkdf" || 0x01)
+  T2 = HMAC-SHA512(PRK, T1 || "noise_v1_hkdf" || 0x02)
   header = random || shell_pubkey || sender_pubkey XOR (T1 || T2[0:2])
   new_chain_secret = HMAC-SHA512(T2[2:64], ECDH-xcoord(recvr_pubkey, sender_privkey))
   return header, new_chain_secret
@@ -56,7 +56,7 @@ noise_message(shell_key, sender_key, recvr_pubkey, plaintext, chain_secret=""):
 }}}
 
 === Notes
- * **chain_secret*: This allows Noise messages and payloads to be chained together into Noise connections.   
+ * **chain_secret**: This allows Noise messages and payloads to be chained together into Noise connections.   
  * **IVs**: The CBC IV is always set to all-zeros.
  * **Shell key**: The shell key helps encrypt the sender's public key, and also provides forward secrecy.  Shell keys can be reused for efficiency, but this reduces the identity-hiding and forward secrecy properties of the protocol.
 
