@@ -38,7 +38,7 @@ noise_header(shell_key, sender_key, recvr_pubkey, chain_secret=""):
   T1 = HMAC-SHA512(PRK, "noise_v1_hkdf_1" || 0x01)
   T2 = HMAC-SHA512(PRK, T1 || "noise_v1_hkdf_1" || 0x02)
   header = random || shell_pubkey || sender_pubkey XOR (T1 || T2[0:2])
-  new_chain_secret = HMAC-SHA512(T2, ECDH-xcoord(recvr_pubkey, sender_privkey))
+  new_chain_secret = HMAC-SHA512(T2[2:64], ECDH-xcoord(recvr_pubkey, sender_privkey))
   return header, new_chain_secret
 
 noise_payload(chain_secret, plaintext, header=""):
