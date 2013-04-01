@@ -51,7 +51,7 @@ noise_message(shell_key, sender_key, recvr_pubkey, plaintext, chain_secret_in=""
  * **Message length**: The message length is not encoded, so must be determined by other means (e.g. file length).
  * **Chain secret**: This 64-byte value allows Noise messages and payloads to be chained together into connections.   
  * **IVs**: The CBC IV is always set to all-zeros, so is not transmitted.
- * **Shell key**: The shell key helps encrypt the sender's public key, and also provides forward secrecy.  Shell keys can be reused for efficiency, but this reduces the identity-hiding and forward secrecy properties of the protocol.
+ * **Shell key**: The shell key helps encrypt the sender's public key, and also provides forward secrecy.  Shell keys can be reused for efficiency, but this reduces the identity-hiding, indistinguishability, and forward secrecy properties of the protocol.
  * **Random**: The random field ensures that encryption and authentication keys are never reused, even when reusing shell keys.
 
 [[Up|Home]]
