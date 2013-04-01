@@ -2,7 +2,7 @@ Noise should have the following properties:
 
  * **Simple**: To avoid compatibility and security issues.
 
- * **Deniable**: By default, each party to a Noise communication can authenticate the other party, but cannot produce cryptographic evidence binding the other party to anything (including contents of the communication, the fact that it took place, the fact that the other party has ever communicated with anyone, etc.).
+ * **Deniable**: By default, each party to a Noise communication can authenticate the other party, but cannot produce digitally-signed evidence binding the other party to anything (including contents of the communication, the fact that it took place, the fact that the other party has ever communicated with anyone, etc.).
 
  * **Forward-secrecy**: After encryption of a Noise message, only the recipient's private key can decrypt ("sender forward secrecy").  Noise connections offer more complete forward secrecy: even compromise of both party's private keys does not compromise old connections.  In addition, compromise of one endpoint to an ongoing Noise connection does not compromise any prior ciphertexts which have been sent or received by that party.
 
