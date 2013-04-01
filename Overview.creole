@@ -38,6 +38,6 @@ Authenticated encryption is accomplished with a composition of AES-CBC and HMAC-
 === Signatures
 EC-Schnorr signatures are used instead of ECDSA because Schnorr has better security proofs and is resilient to hash collisions.  Using Schnorr signatures and elliptic curve encryption with the same keypair has been shown to be secure in the random oracle model assuming Gap-DH and Gap-DLP are hard ([[Degabriele et al|http://eprint.iacr.org/2011/615]]).
 
-[[Up|Home]]
+[[Home]]
 
-[[Next|Noise Messages]]
+[[Next (Messages)|Messages]]
