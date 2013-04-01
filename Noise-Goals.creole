@@ -46,9 +46,9 @@ Noise should have the following properties:
 
 * **TLS**:  TLS is complicated, lacks identity-hiding, lacks in-connection forward secrecy, lacks deniability for the client when authenticating using signatures, and lacks Encrypt-then-MAC encryption.  TLS has a 1-round-trip handshake delay on re-connection.
 
-* **ZRTP**: ZRTP is complicated, lacks identity-hiding, lacks in-connection forward secrecy, lacks deniability when authenticating using signatures, and requires at least 3 round-trips for a handshake.
-
 * **SSH**: SSH is complicated, lacks deniability for the client when authenticating using signatures, lacks in-connection forward secrecy, and lacks efficient re-connection.
+
+* **ZRTP**: ZRTP is complicated, lacks identity-hiding, lacks in-connection forward secrecy, lacks deniability when authenticating using signatures, and requires at least 3 round-trips for a handshake.
 
 * **OTR**:  OTR usually has a sub-128-bit security level, and uses constantly-updating Diffie-Hellman values for in-connection forward secrecy, making data exchange inefficient.  In addition, it has some subtle issues regarding deniability and forward secrecy:
 **  OTR's use of signatures for key agreement makes deniability more complex and weaker than it should be (firstly: transcripts cannot be generated arbitrarily, but must be modified from an existing validly-signed transcript, necessitating malleable ciphertexts and publication of MAC keys; secondly: [[signatures bind signers to received Diffie-Hellman values|http://citeseerx.ist.psu.edu/viewdoc/summary?doi=10.1.1.107.2317]]).
