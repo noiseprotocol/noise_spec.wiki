@@ -46,7 +46,7 @@ noise_message(shell_key, sender_key, recvr_pubkey, plaintext, chain_secret_in=""
   return header || body, chain_secret_out 
 }}}
 
-=== Notes
+== Notes
  * **Indistinguishability**: Noise messages are indistinguishable from random, since:
    ** The 'random' field is a random number.
    ** The shell public key's X-coordinate has 7 bits of random padding, and its X-coordinate is a 521-bit value representing a point on the P-521 curve.  The probability that a randomly chosen 521-bit value is not a valid P-521 X-coordinate is negligible  (< 2^-260). 
