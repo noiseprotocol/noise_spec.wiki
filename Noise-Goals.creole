@@ -4,7 +4,7 @@ Noise should have the following properties:
 
  * **Deniable**: By default, each party to a Noise communication can authenticate the other party, but cannot produce digitally-signed evidence binding the other party to anything (including contents of the communication, the fact that it took place, the fact that the other party has ever communicated with anyone, etc.).
 
- * **Forward-secrecy**: After encryption of a Noise message, only the recipient's private key can decrypt ("sender forward secrecy").  Noise connections offer more complete forward secrecy: even compromise of both party's private keys does not compromise old connections.  In addition, compromise of one endpoint to an ongoing Noise connection does not compromise any prior ciphertexts which have been sent or received by that party.
+ * **Forward-secrecy**: After encryption of a Noise message, only the recipient's private key can decrypt ("sender forward secrecy").  Noise connections offer more complete forward secrecy: even compromise of both party's private keys does not compromise old connections.  In addition, compromise of one endpoint to an ongoing Noise connection does not compromise any prior ciphertexts which have been sent or received by that party ("in-connection forward secrecy").
 
  * **Resistance to key-compromise impersonation**: Even if a client or server's private key is compromised, the compromised party is still capable of authenticating other parties in a Noise connection.
 
@@ -42,17 +42,17 @@ Noise should have the following properties:
 
 === Connection protocols
 
-* **CurveCP**:  CurveCP lacks resistance to key-compromise impersonation for the server.  Also, a compromised ephemeral client key can be used permanently for impersonating the client ([[CodesInChaos|http://codesinchaos.wordpress.com/2012/09/09/curvecp-1/]]).  CurveCP specifies a 2-round-trip handshake delay on an initial connection or re-connection.  Like NaCl, it uses less-standard crypto and has a 128-bit security level.
+* **CurveCP**:  CurveCP lacks in-connection forward secrecy and resistance to key-compromise impersonation for the server.  Also, a compromised ephemeral client key can be used permanently for impersonating the client ([[CodesInChaos|http://codesinchaos.wordpress.com/2012/09/09/curvecp-1/]]).  CurveCP specifies a 2-round-trip handshake delay on an initial connection or re-connection.  Like NaCl, it uses less-standard crypto and has a 128-bit security level.
 
-* **TLS**:  TLS is complicated, lacks identity-hiding, lacks deniability for the client when authenticating using signatures, and lacks Encrypt-then-MAC encryption.  TLS requires a 1-round-trip handshake on re-connection.
+* **TLS**:  TLS is complicated, lacks identity-hiding, lacks in-connection forward secrecy, lacks deniability for the client when authenticating using signatures, and lacks Encrypt-then-MAC encryption.  TLS has a 1-round-trip handshake delay on re-connection.
 
-* **ZRTP**: ZRTP is complicated, lacks identity-hiding, lacks deniability when authenticating using signatures, and requires at least 3 round-trips for a handshake.
+* **ZRTP**: ZRTP is complicated, lacks identity-hiding, lacks in-connection forward secrecy, lacks deniability when authenticating using signatures, and requires at least 3 round-trips for a handshake.
 
-* **SSH**: SSH is complicated and lacks deniability for the client when authenticating using signatures.
+* **SSH**: SSH is complicated, lacks deniability for the client when authenticating using signatures, lacks in-connection forward secrecy, and lacks efficient re-connection.
 
-* **OTR**:  OTR usually has a sub-128-bit security level, and uses constantly-updating Diffie-Hellman values for forward secrecy, making data exchange inefficient.  In addition, it has some subtle issues regarding deniability and forward secrecy:
+* **OTR**:  OTR usually has a sub-128-bit security level, and uses constantly-updating Diffie-Hellman values for in-connection forward secrecy, making data exchange inefficient.  In addition, it has some subtle issues regarding deniability and forward secrecy:
 **  OTR's use of signatures for key agreement makes deniability more complex and weaker than it should be (firstly: transcripts cannot be generated arbitrarily, but must be modified from an existing validly-signed transcript, necessitating malleable ciphertexts and publication of MAC keys; secondly: signatures bind signers to received Diffie-Hellman values; see the analysis in [[Raimondo, Gennaro, Krawczyk|]]).
-** OTR's use of constantly-updating Diffie-Hellman values provides sub-optimal forward secrecy with regard to old messages.  Since older DH keys cannot be discarded until the new key is acknowledged, forward secrecy does not apply to any old messages for which a response has not yet been received.
+** OTR's use of constantly-updating Diffie-Hellman values provides sub-optimal forward secrecy with regard to old ciphertexts.  Since older DH keys cannot be discarded until the new key is acknowledged, forward secrecy does not apply to any old ciphertext created by a party but not yet acknowledged.
 
 [[Up|Home]] 
 
