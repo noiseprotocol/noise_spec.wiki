@@ -1,4 +1,4 @@
-Noise should have the following properties:
+Noise has the following properties:
 
  * **Simple**: To avoid compatibility and security issues.
 
