@@ -53,7 +53,7 @@ noise_message(shell_key, sender_key, recvr_pubkey, plaintext, chain_secret_in=""
    ** The ciphertext and auth_tag fields are based on "PRF" outputs.    
  * **Message length**: The message length is not encoded, so must be determined by other means (e.g. file length).
  * **chain_secret**: This 64-byte value allows Noise messages and payloads to be chained together into connections.   
- * **IVs**: The CBC IV is always set to all-zeros.
+ * **IVs**: The CBC IV is always set to all-zeros, so is not transmitted.
  * **Shell key**: The shell key helps encrypt the sender's public key, and also provides forward secrecy.  Shell keys can be reused for efficiency, but this reduces the identity-hiding and forward secrecy properties of the protocol.
 
 [[Up|Home]]
