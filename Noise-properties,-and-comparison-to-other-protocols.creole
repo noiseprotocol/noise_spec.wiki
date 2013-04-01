@@ -14,13 +14,13 @@ Noise should have the following properties:
 
  * **256-bit security level**: Encrypted traffic may need to remain secure for decades, so we want high security margins.
 
- * **Built on "Encrypt-then-MAC" authenticated encryption**: Any tampering with a message or connection contents should cause the recipient to reject the ciphertext prior to decryption.  (This rules out oracle attacks, malleability attacks, etc.)
+ * **Built on "Encrypt-then-MAC" authenticated encryption**: Any tampering with a message or connection contents will cause the recipient to reject the ciphertext prior to decryption.  (This rules out oracle attacks, malleability attacks, etc.)
 
- * **Built on standard crypto**: We want to use standard, widely-accepted crypto primitives such as AES, HMAC, SHA512, and ECDH on NIST curves.
+ * **Built on standard crypto**: Noise uses standard, widely-accepted crypto primitives such as AES, HMAC, SHA512, and NIST P-521.
 
- * **Efficient connections**: Handshake computation cost should be similar to other protocols with similar properties (e.g. SIGMA-I).  Clients should be able to send data after the first round-trip.
+ * **Efficient connections**: Handshake computation cost is similar to other protocols with similar properties (e.g. SIGMA-I).  Clients are able to send data after the first round-trip.
 
- * **Efficient re-connections**: When both parties have cached data from a previous connection, re-connection should be possible with zero asymmetric operations, and with clients sending data immediately (zero round-trips).
+ * **Efficient re-connections**: When both parties have cached data from a previous connection, re-connection is possible with zero asymmetric operations, and with clients sending data immediately (zero round-trips).
 
 * ** Built with "keybox" support for distributed private-key backup**: We want to ease private-key backup by allowing private keys to be split into shares and encrypted under trusted parties' public keys.  This is the "keybox" protocol, TBD separately.
 
