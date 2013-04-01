@@ -32,7 +32,7 @@ Noise should have the following properties:
 
 * **NaCl**: NaCl crypto_boxes lack sender forward secrecy, don't convey the sender's identity, use less-standard crypto, and have a 128-bit security level.
 
-* **PGP**: PGP signed-then-encrypted messages are complicated, lack "Encrypt-then-MAC" encryption, lack deniability, allow [["surreptitious forwarding"|http://world.std.com/~dtd/sign_encrypt/sign_encrypt7.html]], use less-standard crypto (ElGamal, DSA, CAST5, CFB, etc), can't use the same keypair for signing and encryption, and historically have defaulted to a sub-128-bit security level.
+* **PGP**: PGP signed-then-encrypted messages are complicated, lack "Encrypt-then-MAC" encryption, lack deniability, allow [[surreptitious forwarding|http://world.std.com/~dtd/sign_encrypt/sign_encrypt7.html]], use less-standard crypto (ElGamal, DSA, CAST5, CFB, etc), can't use the same keypair for signing and encryption, and historically have defaulted to a sub-128-bit security level.
 
 * **KeyCzar**:  KeyCzar signed-then-encrypted messages lack elliptic curve encryption and deniability.
 
