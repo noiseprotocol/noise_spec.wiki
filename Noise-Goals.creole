@@ -34,15 +34,15 @@ Noise should have the following properties:
 
 * **PGP**: PGP signed-then-encrypted messages are complicated, lack "Encrypt-then-MAC" encryption, lack deniability, allow [[surreptitious forwarding|http://world.std.com/~dtd/sign_encrypt/sign_encrypt7.html]], use less-standard crypto (ElGamal, DSA, CAST5, CFB, etc), can't use the same keypair for signing and encryption, and usually have a sub-128-bit security level.
 
-* **KeyCzar**:  KeyCzar doesn't have a standard for public-key authenticated and encrypted messages, nor does it offer elliptic-curve encryption.
+* **KeyCzar**:  KeyCzar doesn't have public-key authenticated and encrypted messages, nor does it offer elliptic-curve encryption.
 
 === Connection protocols
 
 * **CurveCP**:  CurveCP lacks resistance to key-compromise impersonation for the server.  Also, a compromised ephemeral client key can be used permanently for impersonating the client ([[CodesInChaos|http://codesinchaos.wordpress.com/2012/09/09/curvecp-1/]]).  Like NaCl, it uses less-standard crypto and has a 128-bit security level.
 
-* **TLS**: 
+* **TLS**:  TLS is complicated, lacks identity-hiding, lacks deniability for the client when authenticating using signatures, and lacks Encrypt-then-MAC encryption.
 
-* **OTR**:
+* **OTR**:  OTR's use of signatures for authentication makes the deniability property overly-complex and weaker than it should be.
 
 [[Up|Home]] 
 
