@@ -41,6 +41,6 @@ TBD: Allow clients to offer Noise support in a TLS Handshake (by sending their s
 
 TBD
 
-[[Up|Home]]
+[[Home]]
 
-[[Next|Noise Tools]]
+[[Next (Command-line tool)|Command-line tool]]
