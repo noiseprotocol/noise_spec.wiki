@@ -30,11 +30,11 @@ Noise should have the following properties:
 
 === Message protocols
 
-* **NaCl**: NaCl cryptoboxes lack sender forward secrecy, don't convey the sender's identity, use less-standard crypto, and have a 128-bit security level.
+* **NaCl**: NaCl crypto_boxes lack sender forward secrecy, don't convey the sender's identity, use less-standard crypto, and have a 128-bit security level.
 
 * **PGP**: PGP signed-then-encrypted messages are complicated, lack "Encrypt-then-MAC" encryption, lack deniability, use less-standard crypto (ElGamal, DSA, CAST5, CFB, etc), and historically have defaulted to a sub-128-bit security level.
 
-* **KeyCzar**:  KeyCzar signed-then-encrypted messages lack elliptic curve support and deniability.
+* **KeyCzar**:  KeyCzar signed-then-encrypted messages lack elliptic curve encryption, and deniability.
 
 [[Up|Home]] 
 
