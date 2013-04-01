@@ -1,0 +1,17 @@
+== Signature Format
+{{{
+struct {
+    opaque m[64];
+    opaque s[66];   
+} NoiseSignature;
+}}}
+
+== Signature Creation Function
+{{{
+noise_sign(signer_key, message):
+  k = get_random_bits(521)
+  r = k * P-521 base point
+  m = SHA512(r || signer_pubkey || message)
+  s = k - (m * signer_priv_key) modulo order(P-521 base point)
+  return m || s
+}}}
