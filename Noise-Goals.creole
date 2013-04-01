@@ -34,7 +34,7 @@ Noise should have the following properties:
 
 * **PGP**: PGP signed-then-encrypted messages are complicated, lack "Encrypt-then-MAC" encryption, lack deniability, use less-standard crypto (ElGamal, DSA, CAST5, CFB, etc), and historically have defaulted to a sub-128-bit security level.
 
-* **KeyCzar**:  KeyCzar signed-then-encrypted messages lack elliptic curve encryption, and deniability.
+* **KeyCzar**:  KeyCzar signed-then-encrypted messages lack elliptic curve encryption and deniability.
 
 [[Up|Home]] 
 
