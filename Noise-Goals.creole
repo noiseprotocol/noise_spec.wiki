@@ -42,7 +42,7 @@ Noise should have the following properties:
 
 * **TLS**:  TLS is complicated, lacks identity-hiding, lacks deniability for the client when authenticating using signatures, and lacks Encrypt-then-MAC encryption.
 
-* **OTR**:
+* **OTR**:  OTR usually has a sub-128-bit security level.  In addition, it has some subtle issues regarding deniability and forward secrecy:
 **  OTR's use of signatures for key agreement makes deniability more complex and weaker than it should be (firstly: transcripts cannot be created arbitrarily, but must be modified from a validly-signed transcript, necessitating malleable ciphertexts and publication of MAC keys; secondly: signatures bind signers to received Diffie-Hellman values; see the analysis in [[Raimondo, Gennaro, Krawczyk|]]).
 ** OTR's use of 
 
