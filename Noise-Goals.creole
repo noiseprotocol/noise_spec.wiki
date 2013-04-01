@@ -2,7 +2,7 @@ Noise should have the following properties:
 
  * **Simple**: To avoid compatibility and security issues.
 
- * **Deniable**: By default, each party to a Noise communication can authenticate the other party, but cannot produce cryptographic evidence binding the other party to the communication.
+ * **Deniable**: By default, each party to a Noise communication can authenticate the other party, but cannot produce cryptographic evidence binding the other party to anything (including contents of the communication, the fact that it took place, the fact that the other party has ever communicated with anyone, etc.).
 
  * **Forward-secrecy**: After encryption of a Noise message, only the recipient's private key can decrypt ("sender forward secrecy").  Noise connections offer more complete forward secrecy: even compromise of both party's private keys does not compromise old connections.  In addition, compromise of one endpoint to an ongoing Noise connection does not compromise any prior ciphertexts which have been sent or received by that party.
 
@@ -42,7 +42,9 @@ Noise should have the following properties:
 
 * **TLS**:  TLS is complicated, lacks identity-hiding, lacks deniability for the client when authenticating using signatures, and lacks Encrypt-then-MAC encryption.
 
-* **OTR**:  OTR's use of signatures for authentication makes deniability overly-complex and weaker than it would be if authentication was done entirely with Diffie-Hellman (firstly: forgery of transcripts requires a correctly-signed value, necessitating malleable ciphertexts and publication of MAC keys, and the assumption of a recording eavesdropper; secondly: the signatures themselves cause a redution in deniability; see the analysis of SIGMA in [[Raimondo, Gennaro, Krawczyk|]]).
+* **OTR**:
+**  OTR's use of a signature-based key agreement (SIGMA) makes deniability more complex and weaker than it should be (firstly: transcripts cannot be created arbitrarily, but must be modified from a validly-signed transcript, necessitating malleable ciphertexts and publication of MAC keys; secondly: signatures bind signers to received Diffie-Hellman values; see the analysis in [[Raimondo, Gennaro, Krawczyk|]]).
+** OTR's use of 
 
 [[Up|Home]] 
 
