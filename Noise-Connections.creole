@@ -33,7 +33,13 @@ chain_secret_server = HMAC-SHA512(chain_secret_2, chain_secret_client || 0x02)
 === TCP
 When used with TCP, each Noise message and payload is prefixed with a 32-bit bigendian value specifying the following structure's length in bytes.
 
-=== OTR
+=== TLS
+
+TBD: Allow clients to offer Noise support in a TLS Handshake (by sending their shell key in a TLS Extension).  The server can respond with a TLS Extension containing its Noise message, and the client completes the handshake by sending what appears as TLS ciphertext.
+
+=== UDP
+
+TBD
 
 [[Up|Home]]
 
