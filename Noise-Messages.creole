@@ -21,7 +21,7 @@ struct { opaque d[66]; } NoisePrivateKey;
 struct { opaque x[66]; } NoisePublicKey;
 }}}
 
-== Functions
+== Message Creation Functions
 {{{
 
 noise_header(shell_key, sender_key, recvr_pubkey, chain_secret_in=""):
