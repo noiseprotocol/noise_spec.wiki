@@ -11,11 +11,11 @@ Noise is a new protocol for securing messages and connections.
 * Finding more use-cases and potential adopters is an open challenge.
 
 ==Table of Contents
-* [[Noise Goals]]
-* [[Noise Overview]]
-* [[Noise Messages]]
-* [[Noise Connections]]
-* [[Noise Tools]]
+* [[Noise properties and protocol comparisons]]
+* [[Overview]]
+* [[Messages]]
+* [[Connections]]
+* [[Command-line tool]]
 
 
 == IPR
