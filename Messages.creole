@@ -55,7 +55,7 @@ noise_message(shell_key, sender_key, recvr_pubkey, plaintext, padding_blocks=0, 
  * **Random**: The random field ensures that encryption and authentication keys are never reused, even when reusing shell keys.  (However, since Noise connections involve two messages and thus two random fields, there is an exceptional case where the server may wish to hold its random field constant; see next page).
  * **IVs**: The CBC IV is always set to all-zeros, so is not transmitted.
  * **Padding blocks**: Noise messages can be padded with up to 64 GB of random data.
- * **First ciphertext block**: The first ciphertext block encodes the number of padding blocks (4 bytes), and 12 bytes of random data.  The random data is not strictly necessary, but by making the first input to the block cipher unpredictable it slightly increases resistance to TMTO attacks.  The random data also guarantees the chain secret output is always partly randomized, which increases security for Noise connections against an attacker who has compromised a connection but cannot observe ciphertexts. 
+ * **First ciphertext block**: The first ciphertext block encodes the number of padding blocks (4 bytes), and 12 bytes of random data.  The random data is not strictly necessary, but making the input to the block cipher unpredictable slightly increases resistance to TMTO attacks.  The random data also guarantees the chain secret output is always partly randomized, which increases security for Noise connections against an attacker who has compromised a connection but cannot observe ciphertexts. 
 
 [[Home]]
 
