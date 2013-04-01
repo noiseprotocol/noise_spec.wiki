@@ -17,7 +17,7 @@ Noise connections use an exchange of Noise messages for a handshake, then exchan
 
 == Crypto Overview
 
-== NIST P-521
+=== NIST P-521
 The NIST P-521 elliptic curve is used.  This curve offers high security and an efficient reduction algorithm.
 
 === Key generation
