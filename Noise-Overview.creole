@@ -9,10 +9,6 @@ In sum, three elliptic curve keypairs are involved in a Noise message:
 
 Noise public keys and private keys are both 521 bits (or 66 bytes) in length.  
 
-== Noise Connections
-
-Noise connections use an exchange of Noise messages for a handshake, then exchange Noise payloads for data transfer.
-
 == Crypto Overview
 
 === NIST P-521
