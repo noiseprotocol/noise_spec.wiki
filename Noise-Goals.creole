@@ -42,7 +42,7 @@ Noise should have the following properties:
 
 === Connection protocols
 
-* **CurveCP**:  CurveCP lacks resistance to key-compromise impersonation for the server.  Also, a compromised ephemeral client key can be used permanently for impersonating the client ([[CodesInChaos|http://codesinchaos.wordpress.com/2012/09/09/curvecp-1/]]).  CurveCP requires a 2-round-trip handshake on an initial connection or re-connection.  Like NaCl, it uses less-standard crypto and has a 128-bit security level.
+* **CurveCP**:  CurveCP lacks resistance to key-compromise impersonation for the server.  Also, a compromised ephemeral client key can be used permanently for impersonating the client ([[CodesInChaos|http://codesinchaos.wordpress.com/2012/09/09/curvecp-1/]]).  CurveCP specifies a 2-round-trip handshake delay on an initial connection or re-connection.  Like NaCl, it uses less-standard crypto and has a 128-bit security level.
 
 * **TLS**:  TLS is complicated, lacks identity-hiding, lacks deniability for the client when authenticating using signatures, and lacks Encrypt-then-MAC encryption.  TLS requires a 1-round-trip handshake on re-connection.
 
