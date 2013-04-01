@@ -51,11 +51,11 @@ noise_message(shell_key, sender_key, recvr_pubkey, plaintext, padding_blocks=0, 
  * **Indistinguishability**: Noise messages are indistinguishable from random if shell keys are not reused, since the shell public key's X-coordinate has 7 bits of random padding, and is a 521-bit value representing a point on the P-521 curve.  The probability that a randomly chosen 521-bit value is not a valid P-521 X-coordinate is negligible  (< 2^-260). 
  * **Message length**: The message length is not encoded, so must be determined by other means (e.g. file length).
  * **Chain secret**: This 64-byte value allows Noise messages and payloads to be chained together into connections.   
+ * **Shell key**: The shell key helps encrypt the sender's public key, and also provides forward secrecy.  Shell keys can be reused for efficiency, but this reduces the identity-hiding, indistinguishability, and forward secrecy properties of the protocol.
+ * **Random**: The random field ensures that encryption and authentication keys are never reused, even when reusing shell keys.  (However, since Noise connections involve two messages and thus two random fields, there is an exceptional case where the server may wish to hold its random field constant; see next page).
  * **IVs**: The CBC IV is always set to all-zeros, so is not transmitted.
  * **Padding blocks**: Noise messages can be padded with up to 64 GB of random data.
  * **First ciphertext block**: The first ciphertext block encodes the number of padding blocks (4 bytes), and 12 bytes of random data.  The random data is not strictly necessary, but by making the first input to the block cipher unpredictable it slightly increases resistance to TMTO attacks; and also guarantees the chain secret output is always partly randomized, which increases security for Noise connections against an attacker who has compromised a connection but cannot observe ciphertexts. 
- * **Shell key**: The shell key helps encrypt the sender's public key, and also provides forward secrecy.  Shell keys can be reused for efficiency, but this reduces the identity-hiding, indistinguishability, and forward secrecy properties of the protocol.
- * **Random**: The random field ensures that encryption and authentication keys are never reused, even when reusing shell keys.  (However, since Noise connections involve two messages and thus two random fields, there is an exceptional case where the server may wish to hold its random field constant; see next page).
 
 [[Home]]
 
