@@ -2,11 +2,13 @@
 
 Noise is a new protocol for securing messages and connections.
 
-* The immediate use-case is distributed backup of TACK private keys.  Noise will define an encrypted message format, and a "keybox" protocol will use this to split a private key into shares encrypted to trusted parties.
+* Noise messages could be used in place of NaCl, KeyCzar, OpenPGP, S/MIME, etc.
 
-* Noise messages will be general-purpose, so could be used in place of NaCl, KeyCzar, OpenPGP, S/MIME, etc.
+* Noise connections could be used in place of TLS, SSH, OTR, ZRTP, etc.
 
-* Noise connections can be built on top of Noise messages, and could be used in place of TLS, SSH, OTR, ZRTP, etc.
+* An immediate use-case is distributed backup of TACK private keys.  Noise messages will be used by a "keybox" protocol that splits a private key into shares encrypted to trusted parties.
+
+* Finding more use-cases and potential adopters is an open challenge.
 
 ==Table of Contents
 * [[Noise Goals]]
