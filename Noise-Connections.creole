@@ -15,7 +15,7 @@ Ca, Sa : Authentication data for Client or Server's long-term public key (certs,
     Client -> Server : noise_message(C', C, S', Ca, chain_secret_1)    # outputs chain_secret_2
 
 chain_secret_client = HMAC-SHA512(chain_secret_2, 0x01)
-chain_secret_server = HMAC-SHA512(chain_secret_2, 0x02)
+chain_secret_server = HMAC-SHA512(chain_secret_2, chain_secret_client || 0x02)
 
     Client -> Server : noise_payload(chain_secret_client, plaintext), ...  # outputs new chain_secret_client
     Client <- Server : noise_payload(chain_secret_server, plaintext), ...  # outputs new chain_secret_server 
