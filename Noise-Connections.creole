@@ -31,7 +31,7 @@ chain_secret_server = HMAC-SHA512(chain_secret_2, chain_secret_client || 0x02)
 == Profiles
 
 === TCP
-When used with TCP, each Noise message and payload is prefixed with a 32-bit bigendian value specifying the following structure's length in bytes.
+When used with TCP, each Noise message and payload is prefixed with a bigendian uint32 specifying the following structure's length in bytes.
 
 === TLS
 
