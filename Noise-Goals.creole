@@ -22,7 +22,7 @@ Noise should have the following properties:
 
 * ** Capable of signing**:  Signatures can provide stronger sender authentication for single messages by adding resistance to key-compromise impersonation (at the expense of deniability).
 
-* ** Capable of signing and encrypting with the same keypair**: This is believed to be secure with elliptic curve cryptography [[Degabriele et al|http://eprint.iacr.org/2011/615]], and simplifies key management compared to existing tools.
+* ** Capable of signing and encrypting with the same keypair**: This is believed to be secure with elliptic curve cryptography [[(Degabriele et al)|http://eprint.iacr.org/2011/615]], and simplifies key management compared to existing tools.
 
 * ** Reuse of message format for connections**:  Noise messages can be chained together to provide secure connections.  The Noise connection protocol should be much simpler than TLS, SSH, etc.
 
