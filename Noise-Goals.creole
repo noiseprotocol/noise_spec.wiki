@@ -36,6 +36,14 @@ Noise should have the following properties:
 
 * **KeyCzar**:  KeyCzar doesn't have a standard for public-key authenticated and encrypted messages, nor does it offer elliptic-curve encryption.
 
+=== Connection protocols
+
+* **CurveCP**:  CurveCP lacks resistance to key-compromise impersonation for the server.  Also, a compromised ephemeral client key can be used permanently for impersonating the client ([[CodesInChaos|http://codesinchaos.wordpress.com/2012/09/09/curvecp-1/]]).  Like NaCl, it uses less-standard crypto and has a 128-bit security level.
+
+* **TLS**: 
+
+* **OTR**:
+
 [[Up|Home]] 
 
 [[Next|Noise Overview]]
