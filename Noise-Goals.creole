@@ -26,6 +26,14 @@ Noise should have the following properties:
 
 * ** Reuse of message format for connections**:  Noise messages can be chained together to provide secure connections.  This yields a connection protocol much simpler than TLS, SSH, etc.
 
+== Comparisons to other protocols
+
+=== Message protocols
+
+* **NaCl**: NaCl cryptoboxes lack sender forward secrecy, don't convey the sender's identity, use less-standard crypto, and have a 128-bit security level.
+
+* **PGP**: PGP signed-then-encrypted messages are complicated, lack authenticated encryption, lack deniability, use less-standard crypto (ElGamal, DSA, CAST5, CFB, etc), and historically have defaulted to a <128-bit security level.
+
 [[Up|Home]] 
 
 [[Next|Noise Overview]]
