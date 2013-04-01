@@ -42,7 +42,7 @@ Noise should have the following properties:
 
 * **TLS**:  TLS is complicated, lacks identity-hiding, lacks deniability for the client when authenticating using signatures, and lacks Encrypt-then-MAC encryption.
 
-* **OTR**:  OTR's use of signatures for authentication makes the deniability property overly-complex and weaker than it should be.
+* **OTR**:  OTR's use of signatures for authentication makes deniability overly-complex and weaker than it would be if authentication was done entirely with Diffie-Hellman (firstly: forgery of transcripts requires a correctly-signed value, necessitating malleable ciphertexts and publication of MAC keys, and the assumption of a recording eavesdropper; secondly: the signatures themselves cause a redution in deniability; see the analysis of SIGMA in [[Raimondo, Gennaro, Krawczyk|]]).
 
 [[Up|Home]] 
 
