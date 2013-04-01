@@ -9,6 +9,8 @@ $ noise view alice.pub
 # ENCRYPTION
 $ noise encrypt alice.priv bob.pub msg.txt
 $ noise decrypt bob.priv alice.pub msg.txt.noise
+$ noise decrypt bob.priv msg.txt.noise
+Sender = 4bj3n.xvjcd.neczp.yhcgo.7dbbl
 $ noise decrypt bob.priv alice.pub tampered_msg.noise
 Decryption failed
 
@@ -24,4 +26,3 @@ $ noise verify alice.pub msg.txt msg.txt.sig
 }}}
 
 [[Up|Home]] 
-
