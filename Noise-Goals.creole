@@ -20,7 +20,7 @@ Noise should have the following properties:
 
  * **Efficient connections**: Handshake computation cost should be similar to other protocols with similar properties (e.g. SIGMA-I).  Clients should be able to send data after the first round-trip.
 
- * **Efficient re-connections**: When both parties have cached data from a previous connection, re-connection should be possible with zero asymmetric operations, and with clients sending data immediately (no round-trips).
+ * **Efficient re-connections**: When both parties have cached data from a previous connection, re-connection should be possible with zero asymmetric operations, and with clients sending data immediately (zero round-trips).
 
 * ** Built with "keybox" support for distributed private-key backup**: We want to ease private-key backup by allowing private keys to be split into shares and encrypted under trusted parties' public keys.  This is the "keybox" protocol, TBD separately.
 
