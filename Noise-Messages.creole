@@ -21,14 +21,6 @@ struct { opaque d[66]; } NoisePrivateKey;
 struct { opaque x[66]; } NoisePublicKey;
 }}}
 
-=== Notes
- * **Indistinguishability**: Noise messages are indistinguishable from random, since:
-   ** The 'random' field is a random number.
-   ** The shell public key's X-coordinate has 7 bits of random padding, and its X-coordinate is a 521-bit value representing a point on the P-521 curve.  The probability that a randomly chosen 521-bit value is not a valid P-521 X-coordinate is negligible  (< 2^-260). 
-   ** The ciphertext and auth_tag fields are based on "PRF" outputs.    
- * **Message length**: The message length is not encoded, so must be determined by other means (e.g. file length).
-
-
 == Functions
 {{{
 
@@ -55,6 +47,11 @@ noise_message(shell_key, sender_key, recvr_pubkey, plaintext, chain_secret_in=""
 }}}
 
 === Notes
+ * **Indistinguishability**: Noise messages are indistinguishable from random, since:
+   ** The 'random' field is a random number.
+   ** The shell public key's X-coordinate has 7 bits of random padding, and its X-coordinate is a 521-bit value representing a point on the P-521 curve.  The probability that a randomly chosen 521-bit value is not a valid P-521 X-coordinate is negligible  (< 2^-260). 
+   ** The ciphertext and auth_tag fields are based on "PRF" outputs.    
+ * **Message length**: The message length is not encoded, so must be determined by other means (e.g. file length).
  * **chain_secret**: This 64-byte value allows Noise messages and payloads to be chained together into Noise connections.   
  * **IVs**: The CBC IV is always set to all-zeros.
  * **Shell key**: The shell key helps encrypt the sender's public key, and also provides forward secrecy.  Shell keys can be reused for efficiency, but this reduces the identity-hiding and forward secrecy properties of the protocol.
