@@ -8,7 +8,7 @@ Noise should have the following properties:
 
  * **Resistance to key-compromise impersonation**: Even if a client or server's private key is compromised, the compromised party is still capable of authenticating other parties in a Noise connection.
 
- * **Identity hiding**: Noise messages identify the sender, but only to the message recipient.  Noise connections identify the client only to the server, and also hide the server's identity from passive attackers (which is the best that can be done).
+ * **Identity hiding**: Noise messages identify the sender's public key, but only to the message recipient.  Noise connections identify the client only to the server, and also hide the server's identity from passive attackers (which is the best that can be done).
 
  * **Indistinguishable from random**: Messages are indistinguishable from random byte sequences.
 
