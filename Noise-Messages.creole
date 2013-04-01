@@ -15,7 +15,7 @@ struct {
 struct {
     NoiseHeader header;
     NoisePayload payload;   
-} NoiseBox;
+} NoiseMessage;
 
 struct { opaque d[66]; } NoisePrivateKey;
 struct { opaque x[66]; } NoisePublicKey;
