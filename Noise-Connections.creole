@@ -35,7 +35,7 @@ When used with TCP, each Noise message and payload is prefixed with a 32-bit big
 
 === TLS
 
-TBD: Allow clients to offer Noise support in a TLS Handshake (by sending their shell key in a TLS Extension).  The server can respond with a TLS Extension containing its Noise message, and the client completes the handshake by sending what appears as TLS ciphertext.  Subsequent Noise payloads appear as TLS ciphertext payloads.
+TBD: Allow clients to offer Noise support in a TLS Handshake (by sending their shell key in a TLS Extension).  The server can respond with a TLS Extension containing its Noise message, and the client completes the handshake by sending what appears as TLS ciphertext.  Subsequent Noise payloads appear as TLS ciphertext.
 
 === UDP
 
