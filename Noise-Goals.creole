@@ -18,6 +18,10 @@ Noise should have the following properties:
 
  * **Built on standard crypto**: We want to use standard, widely-accepted crypto primitives such as AES, HMAC, SHA512, and ECDH on NIST curves.
 
+ * **Efficient connections**: Handshake computation cost should be similar to other protocols with similar properties (e.g. SIGMA-I).  Clients should be able to send data after the first round-trip.
+
+ * **Efficient re-connections**: When both parties have cached data from a previous connection, re-connection should be possible with zero asymmetric operations, and with clients sending data immediately (no round-trips).
+
 * ** Built with "keybox" support for distributed private-key backup**: We want to ease private-key backup by allowing private keys to be split into shares and encrypted under trusted parties' public keys.  This is the "keybox" protocol, TBD separately.
 
 * ** Capable of signing**:  Signatures can provide stronger sender authentication for single messages by adding resistance to key-compromise impersonation (at the expense of deniability).
@@ -26,7 +30,7 @@ Noise should have the following properties:
 
 * ** Reuse of message format for connections**:  Noise messages can be chained together to provide secure connections.  This yields a connection protocol much simpler than TLS, SSH, etc.
 
-== Comparisons to other protocols
+== Comparison to other protocols
 
 === Message protocols
 
@@ -38,9 +42,9 @@ Noise should have the following properties:
 
 === Connection protocols
 
-* **CurveCP**:  CurveCP lacks resistance to key-compromise impersonation for the server.  Also, a compromised ephemeral client key can be used permanently for impersonating the client ([[CodesInChaos|http://codesinchaos.wordpress.com/2012/09/09/curvecp-1/]]).  Like NaCl, it uses less-standard crypto and has a 128-bit security level.
+* **CurveCP**:  CurveCP lacks resistance to key-compromise impersonation for the server.  Also, a compromised ephemeral client key can be used permanently for impersonating the client ([[CodesInChaos|http://codesinchaos.wordpress.com/2012/09/09/curvecp-1/]]).  CurveCP requires a 2-round-trip handshake on an initial connection or re-connection.  Like NaCl, it uses less-standard crypto and has a 128-bit security level.
 
-* **TLS**:  TLS is complicated, lacks identity-hiding, lacks deniability for the client when authenticating using signatures, and lacks Encrypt-then-MAC encryption.
+* **TLS**:  TLS is complicated, lacks identity-hiding, lacks deniability for the client when authenticating using signatures, and lacks Encrypt-then-MAC encryption.  TLS requires a 1-round-trip handshake on re-connection.
 
 * **OTR**:  OTR usually has a sub-128-bit security level.  In addition, it has some subtle issues regarding deniability and forward secrecy:
 **  OTR's use of signatures for key agreement makes deniability more complex and weaker than it should be (firstly: transcripts cannot be created arbitrarily, but must be modified from a validly-signed transcript, necessitating malleable ciphertexts and publication of MAC keys; secondly: signatures bind signers to received Diffie-Hellman values; see the analysis in [[Raimondo, Gennaro, Krawczyk|]]).
