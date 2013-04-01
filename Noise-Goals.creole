@@ -26,7 +26,7 @@ Noise should have the following properties:
 
 * ** Capable of signing**:  Signatures can provide stronger sender authentication for single messages by adding resistance to key-compromise impersonation (at the expense of deniability).
 
-* ** Capable of signing and encrypting with the same keypair**: This is believed to be secure with elliptic curve cryptography ~[[[Degabriele et al|http://eprint.iacr.org/2011/615]]~], and simplifies key management compared to existing tools.
+* ** Capable of signing and encrypting with the same keypair**: This is believed to be [[secure with elliptic curve cryptography|http://eprint.iacr.org/2011/615]], and simplifies key management compared to existing tools.
 
 * ** Reuse of message format for connections**:  Noise messages can be chained together to provide secure connections.  This yields a connection protocol much simpler than TLS, SSH, etc.
 
@@ -42,7 +42,7 @@ Noise should have the following properties:
 
 === Connection protocols
 
-* **CurveCP**:  CurveCP lacks in-connection forward secrecy and resistance to key-compromise impersonation for the server.  Also, a compromised ephemeral client key can be used permanently for impersonating the client ~[ [[CodesInChaos|http://codesinchaos.wordpress.com/2012/09/09/curvecp-1/]] ~].  CurveCP specifies a 2-round-trip handshake delay on an initial connection or re-connection.  Like NaCl, it uses less-standard crypto and has a 128-bit security level.
+* **CurveCP**:  CurveCP lacks in-connection forward secrecy and resistance to key-compromise impersonation for the server.  Also, a compromised ephemeral client key can be used permanently for [[impersonating the client| ~[ [[CodesInChaos|http://]] ~].  CurveCP specifies a 2-round-trip handshake delay on an initial connection or re-connection.  Like NaCl, it uses less-standard crypto and has a 128-bit security level.
 
 * **TLS**:  TLS is complicated, lacks identity-hiding, lacks in-connection forward secrecy, lacks deniability for the client when authenticating using signatures, and lacks Encrypt-then-MAC encryption.  TLS has a 1-round-trip handshake delay on re-connection.
 
@@ -51,7 +51,7 @@ Noise should have the following properties:
 * **SSH**: SSH is complicated, lacks deniability for the client when authenticating using signatures, lacks in-connection forward secrecy, and lacks efficient re-connection.
 
 * **OTR**:  OTR usually has a sub-128-bit security level, and uses constantly-updating Diffie-Hellman values for in-connection forward secrecy, making data exchange inefficient.  In addition, it has some subtle issues regarding deniability and forward secrecy:
-**  OTR's use of signatures for key agreement makes deniability more complex and weaker than it should be (firstly: transcripts cannot be generated arbitrarily, but must be modified from an existing validly-signed transcript, necessitating malleable ciphertexts and publication of MAC keys; secondly: signatures bind signers to received Diffie-Hellman values; see the analysis in [[Raimondo, Gennaro, Krawczyk|]]).
+**  OTR's use of signatures for key agreement makes deniability more complex and weaker than it should be (firstly: transcripts cannot be generated arbitrarily, but must be modified from an existing validly-signed transcript, necessitating malleable ciphertexts and publication of MAC keys; secondly: [[signatures bind signers to received Diffie-Hellman values|http://citeseerx.ist.psu.edu/viewdoc/summary?doi=10.1.1.107.2317]]).
 ** OTR's use of constantly-updating Diffie-Hellman values provides sub-optimal forward secrecy with regard to old ciphertexts.  Since older DH keys cannot be discarded until the new key is acknowledged, forward secrecy does not apply to any old ciphertext created by a party but not yet acknowledged.
 
 [[Up|Home]] 
