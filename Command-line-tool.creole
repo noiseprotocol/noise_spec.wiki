@@ -14,13 +14,7 @@ Sender = 4bj3n.xvjcd.neczp.yhcgo.7dbbl
 $ noise decrypt bob.priv alice.pub tampered_msg.noise
 Decryption failed
 
-# ENCRYPTION WITH SIGNATURE
-$ noise encrypt alice.priv bob.pub msg.txt -s
-$ noise decrypt bob.priv alice.pub msg.txt.noise -s
-$ noise verify msg.txt msg.txt.sig
-OK
-
-# SIGN / VERIFY
+# SIGNATURES
 $ noise sign alice.priv msg.txt
 $ noise verify alice.pub msg.txt msg.txt.sig
 }}}
