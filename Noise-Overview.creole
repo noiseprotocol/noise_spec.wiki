@@ -26,7 +26,7 @@ Key agreement in Noise messages is performed via a [["one-pass unified model"|ht
 Key agreement in Noise connections is performed via an exchange of Noise messages.  The resulting protocol is similar to the variant of "Protocol 1" from [[Kudla and Paterson|http://www.isg.rhul.ac.uk/~kp/ModularProofs.pdf]] where forward-secrecy is added via a DH calculation between the two shell values.  This can also be seen as a forward-secrecy variant of "Protocol 4" from [[Blake-Wilson, Johnson, and Menezes|http://citeseerx.ist.psu.edu/viewdoc/summary?doi=10.1.1.25.387]], or a forward-secrecy variant of MTI/AO.  Kudla and Paterson show Protocol 1 to be secure in the random oracle model assuming Gap-DH is hard.  The parties' identities are exchanged with identity-hiding in the style of [[SIGMA-I|http://www.iacr.org/cryptodb/archive/2003/CRYPTO/1495/1495.pdf]].  Since signatures are not used, Noise offers a stronger form of deniability then SIGMA (see [[Raimondo, Gennaro, and Krawczyk|http://citeseerx.ist.psu.edu/viewdoc/summary?doi=10.1.1.107.2317]]).
 
 === KDF
-Key derivation from ECDH values is accomplished using HMAC-SHA512 in an "extract-then-expand" pattern as per [[HKDF|http://tools.ietf.org/html/rfc5869]], except with a slightly simpler expand phase (no feedback of outputs, as this has a [["mostly heuristic"|http://eprint.iacr.org/2010/264.pdf]] rationale, and is not capable of protecting all KDF outputs, in any case.).
+Key derivation from ECDH values is accomplished using [[HKDF|http://tools.ietf.org/html/rfc5869]].
 
 === Hash algorithm
 SHA512 offers the highest-security of the proven SHA2 algorithms, and is the fastest SHA2 on 64-bit systems.
