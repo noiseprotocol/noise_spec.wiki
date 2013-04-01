@@ -22,7 +22,7 @@ chain_secret_server = HMAC-SHA512(chain_secret_2, chain_secret_client || 0x02)
 }}}
 === Notes
  * **Performance**: Each party performs 4 EC multiplies (assuming the ECDH between shell keys is reused across the two messages; and counting the multiply which generates the shell public key).  This is the same number of public-key operations performed by CurveCP, or SIGMA (SIGMA uses 2 ops for DH, and a sign and verify for each party).  Simpler protocols (such as MTI/AO or a 2-pass Unified Model) require 3 multiplies, but lack some of the properties of Noise (forward secrecy, resistance to key-compromise impersonation, and identity-hiding).  MQV is particularly efficient at 2.5 multiplications, but lacks identity-hiding and is patented.
- * **Optimization**: Either party can reuse its shell key in future protocol runs.  This saves at least one EC multiply.  If the party is also contacting the same partner, and has cached the ECDH between the partner's long-term key and its own shell key, this saves a second multiply.  If the partner is reusing its shell key, all multiplies can be cached and thus avoided in the future.  Note that reuse of shell keys reduces the identity-hiding and forward-secrecy properties of the protocol
+ * **Optimization**: Either party can reuse its shell key in future protocol runs.  This saves at least one EC multiply.  If the party is also contacting the same partner, and has cached the ECDH between the partner's long-term key and its own shell key, this saves a second multiply.  If the partner is reusing its shell key, all multiplies can be cached and skipped in the future.  Note that reuse of shell keys reduces the identity-hiding and forward-secrecy properties of the protocol
 
 == Profiles
 
