@@ -28,7 +28,7 @@ To attempt a zero-round-trip reconnect, a client sends a "presumptive payload" t
 
 {{{
 # Successful reconnect
-    Client -> Server : C'
+    Client -> Server : C', 
                        noise_payload(chain_secret_client_old, data, ?)       # outputs new chain_secret_client
     Client <- Server : noise_payload(chain_secret_server_old, data, ?), ...  # outputs new chain_secret_server
 
