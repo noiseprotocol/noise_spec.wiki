@@ -1,11 +1,8 @@
 == Core Protocol
+
 Each connection has a 3-step handshake:  the client sends a shell public key, the server encrypts a message to the client's shell key, and then the client encrypts a message to the server's shell key.  The client's message is chained from the server's message.
 
 After the handshake the final chain secret is expanded into two chain secrets, one for each direction.  After this, either side can send Noise payloads.  The payloads sent in each direction are chained sequentially.
-
-The connection is "confirmed" for the server after it verifies the final handshake message.  The connection is "confirmed" for the client after it verifies the first server-sent payload.  Only once the connection is confirmed for a party does that party know that its partner has executed the handshake succesfully.
-
-There is no way to signal errors or connection close.  A failed cryptographic operation will close the underlying connection, EXCEPT FOR the first payload received by the server.  Servers should ignore an erroneous first payload, and try to process the subsequent payload as if it was the first.  This allows clients to attempt "presumptive encryption" to achieve zero-round-trip latency.
 
 {{{
 C, S   : Client or Server key
@@ -13,16 +10,46 @@ C', S' : Client or Server shell key
 Ca, Sa : Authentication data for Client or Server key (certs, tacks, etc.)
 
     Client -> Server : C'
-    Client <- Server : noise_message(S', S, C', Sa)                    # outputs chain_secret_1
-    Client -> Server : noise_message(C', C, S', Ca, chain_secret_1)    # outputs chain_secret_2
+    Client <- Server : noise_message(S', S, C', Sa)                      # outputs chain_secret_1
+    Client -> Server : noise_message(C', C, S', Ca, chain_secret_1)      # outputs chain_secret_2
 
 chain_secret_client = HMAC-SHA512(chain_secret_2, 0x01)
 chain_secret_server = HMAC-SHA512(chain_secret_2, chain_secret_client || 0x02)
 
-    Client -> Server : noise_payload(chain_secret_client, plaintext, ?), ...  # outputs new chain_secret_client
-    Client <- Server : noise_payload(chain_secret_server, plaintext, ?), ...  # outputs new chain_secret_server 
+    Client -> Server : noise_payload(chain_secret_client, data, ?), ...  # outputs new chain_secret_client
+    Client <- Server : noise_payload(chain_secret_server, data, ?), ...  # outputs new chain_secret_server 
 }}}
-=== Notes
+
+=== Confirmation
+
+The connection is "confirmed" for the server after it verifies the final handshake message.  The connection is "confirmed" for the client after it verifies the first server-sent payload.  Only once the connection is confirmed for a party does that party know that its partner has executed the handshake succesfully.
+
+=== Connection close and errors
+
+There is no way to signal errors or connection close.
+
+=== Zero-round-trip reconnects
+
+A client or server reusing its shell key for some period of time MAY choose to cache the chain secrets associated to the other party's shell key, to support zero-round-trip reconnects.
+
+To attempt a zero-round-trip reconnect, a client sends a "presumptive payload" that is chained from the cached chain_secret_client as part of its first flow.  If the server succesfully processes the presumptive payload, then it responds with a payload chained from the cached chain_secret_server, and the handshake is skipped.
+
+{{{
+# Successful zero-latency reconnect
+    Client -> Server : C'
+                       noise_payload(chain_secret_client_old, data, ?)       # outputs new chain_secret_client
+    Client <- Server : noise_payload(chain_secret_server_old, data, ?), ...  # outputs new chain_secret_server
+
+# Failed zero-latency reconnect
+    Client -> Server : C'
+                       noise_payload(chain_secret_client_old, data, ?)
+    Client <- Server : noise_message(S', S, C', Sa)                      # outputs chain_secret_1
+    Client -> Server : noise_message(C', C, S', Ca, chain_secret_2)      # outputs chain_secret_2
+}}}
+
+Note that the client must be able to signal the presence of a presumptive payload, and the server must be able to signal whether it was accepted.
+
+=== Performance notes
  * **Computation cost**: Each party performs 3 ECDH operations (multiplies of a "random" point), assuming the ECDH between shell keys is reused across the two messages.  This is the same number of public-key operations performed by CurveCP or SIGMA (SIGMA uses a DH op, and a sign and verify for each party).  Simpler protocols (such as MTI/AO or a 2-pass Unified Model) require 2 DH ops, but lack some of the properties of Noise (forward secrecy, resistance to key-compromise impersonation, and identity-hiding).  MQV is particularly efficient at 1.5 DH ops, but lacks identity-hiding and is patented.
  * **Optimizing computation**: Either party can reuse its shell key in future protocol runs.  If the party is contacting the same partner, and has cached the ECDH between the partner's long-term key and its own shell key, this saves a multiply.  If the partner is reusing its shell key, all multiplies can be cached and skipped.  Note that reuse of shell keys reduces the identity-hiding and forward-secrecy properties of the protocol.
  * **Communication cost**: The handshake adds 1 round-trip before the client can send data.
@@ -31,11 +58,12 @@ chain_secret_server = HMAC-SHA512(chain_secret_2, chain_secret_client || 0x02)
 == Profiles
 
 === TCP
-When used with TCP, each Noise message and payload is prefixed with a bigendian uint32 specifying the following structure's length in bytes.
+When used with TCP, each public key, message, and payload is prefixed with a bigendian uint32 specifying the following structure's length in bytes.
 
+The high bit is set on the length field for the first structure (the shell public key) to indicate a presumptive payload is following.  The high bit is set on the server's first response structure to indicate that the presumptive payload was accepted.
 === TLS
 
-TBD: Allow clients to offer Noise support in a TLS Handshake (by sending their shell key in a TLS Extension).  The server can respond with a TLS Extension containing its Noise message, and the client completes the handshake by sending what appears as TLS ciphertext.  Subsequent Noise payloads appear as TLS ciphertext.
+TBD: Allow clients to offer Noise support in a TLS Handshake (by sending their shell key (and optional presumptive payload) in a TLS Extension).  The server can respond with a TLS Extension containing its Noise message, and the client completes the handshake by sending what appears as TLS ciphertext.  Subsequent Noise payloads appear as TLS ciphertext.
 
 === UDP
 
