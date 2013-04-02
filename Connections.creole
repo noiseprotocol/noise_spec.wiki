@@ -36,7 +36,7 @@ To attempt a zero-round-trip reconnect, a client sends a "presumptive payload" t
     Client -> Server : C'
                        noise_payload(chain_secret_client_old, data, ?)
     Client <- Server : noise_message(S', S, C', Sa)                      # outputs chain_secret_1
-    Client -> Server : noise_message(C', C, S', Ca, chain_secret_2)      # outputs chain_secret_2
+    Client -> Server : noise_message(C', C, S', Ca, chain_secret_1)      # outputs chain_secret_2
 }}}
 
 Note that the client must be able to signal the presence of a presumptive payload, and the server must be able to signal whether it was accepted.
