@@ -60,7 +60,7 @@ When used with TCP, each public key, message, and payload is prefixed with a big
 The high bit is set on the length field for the first structure (the shell public key) to indicate a presumptive payload is following.  The high bit is set on the server's first response structure to indicate that the presumptive payload was accepted.
 === TLS
 
-TBD: Allow clients to offer Noise support in a TLS Handshake (by sending their shell key (and optional presumptive payload) in a TLS Extension).  The server can respond with a TLS Extension containing its Noise message, and the client completes the handshake by sending what appears as TLS ciphertext.  Subsequent Noise payloads appear as TLS ciphertext.
+TBD: Allow clients to offer Noise support in a TLS Handshake (by sending their shell key and optional presumptive payload in a TLS Extension).  The server can respond with a TLS Extension containing its Noise message, and the client completes the handshake by sending what appears as TLS ciphertext.  Subsequent Noise payloads appear as TLS ciphertext.
 
 === UDP
 
