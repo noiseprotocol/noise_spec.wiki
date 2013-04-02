@@ -10,8 +10,8 @@ C', S' : Client or Server shell key
 Ca, Sa : Authentication data for Client or Server key (certs, tacks, etc.)
 
     Client -> Server : C'
-    Client <- Server : noise_message(S', S, C', Sa)                      # outputs chain_secret_1
-    Client -> Server : noise_message(C', C, S', Ca, chain_secret_1)      # outputs chain_secret_2
+    Client <- Server : noise_message(S', S, C', Sa)                        # outputs chain_secret_1
+    Client -> Server : noise_message(C', C, S', Ca, chain_secret_1)        # outputs chain_secret_2
 
 chain_secret_client = HMAC-SHA512(chain_secret_2, 0x01)
 chain_secret_server = HMAC-SHA512(chain_secret_2, chain_secret_client || 0x02)
@@ -35,8 +35,8 @@ To attempt a zero-round-trip reconnect, a client sends a "presumptive payload" t
 # Failed reconnect
     Client -> Server : C'
                        noise_payload(data, pad, chain_secret_client_old)
-    Client <- Server : noise_message(S', S, C', Sa)                      # outputs chain_secret_1
-    Client -> Server : noise_message(C', C, S', Ca, chain_secret_1)      # outputs chain_secret_2
+    Client <- Server : noise_message(S', S, C', Sa)                        # outputs chain_secret_1
+    Client -> Server : noise_message(C', C, S', Ca, chain_secret_1)        # outputs chain_secret_2
 }}}
 
 === Confirmation
