@@ -31,7 +31,7 @@ noise_header(shell_key, sender_key, recvr_pubkey, chain_secret_in=""):
   chain_secret_out = HMAC-SHA512(T2[2:64], ECDH-xcoord(recvr_pubkey, sender_privkey))
   return header, chain_secret_out
 
-noise_payload(chain_secret_in, plaintext, padding_blocks, header=""):
+noise_payload(plaintext, padding_blocks, chain_secret_in, header=""):
   enc_key, auth_key = chain_secret_in
   prefix = uint32(padding_blocks) || get_random_bytes(12 + padding_blocks*16)
   ciphertext = AES256-CBC(enc_key, prefix || plaintext)
@@ -41,7 +41,7 @@ noise_payload(chain_secret_in, plaintext, padding_blocks, header=""):
 
 noise_message(shell_key, sender_key, recvr_pubkey, plaintext, padding_blocks=0, chain_secret_in=""):
   header, chain_secret_temp = noise_header(shell_key, sender_key, recvr_pubkey, chain_secret_in)
-  body, chain_secret_out = noise_payload(chain_secret_temp, plaintext, padding_blocks, header)
+  body, chain_secret_out = noise_payload(plaintext, padding_blocks, chain_secret_temp, header)
   return header || body, chain_secret_out 
 }}}
 
