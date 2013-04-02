@@ -45,7 +45,9 @@ The connection is "confirmed" for the server after it verifies the final handsha
 
 === Connection close and errors
 
-There is no way to signal errors or connection close.
+There is no way to signal errors to the other party.  Upon detecting an error (e.g. MAC failure), a Noise endpoint SHOULD close the underlying connection and delete all chain secrets.
+
+To signal that a Noise connection should be closed and not used to send or receive any further data, a party MAY simply trigger an error (for example, send a zero-length message, or a MAC failure).
 
 === Performance notes
 If a successful reconnect is performed, then no ECDH operations and no round-trips are added.  Otherwise:
