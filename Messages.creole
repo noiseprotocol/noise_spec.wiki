@@ -2,7 +2,6 @@
 
 {{{
 struct {
-    opaque random[16];
     opaque shell_pubkey[66];
     opaque sender_pubkey_ciphertext[66];
 } NoiseHeader;
@@ -25,11 +24,10 @@ struct { opaque x[66]; } NoisePublicKey;
 {{{
 
 noise_header(shell_key, sender_key, recvr_pubkey, chain_secret_in=""):
-  random = get_random_bytes(16)
-  PRK = HMAC-SHA512(random || chain_secret_in, ECDH-xcoord(recvr_pubkey, shell_privkey))
+  PRK = HMAC-SHA512(chain_secret_in, ECDH-xcoord(recvr_pubkey, shell_privkey))
   T1 = HMAC-SHA512(PRK, 0x01)
   T2 = HMAC-SHA512(PRK, T1 || 0x02)
-  header = random || shell_pubkey || sender_pubkey XOR (T1 || T2[0:2])
+  header = shell_pubkey || sender_pubkey XOR (T1 || T2[0:2])
   chain_secret_out = HMAC-SHA512(T2[2:64], ECDH-xcoord(recvr_pubkey, sender_privkey))
   return header, chain_secret_out
 
@@ -52,7 +50,6 @@ noise_message(shell_key, sender_key, recvr_pubkey, plaintext, padding_blocks=0, 
  * **Message length**: The message length is not encoded, so must be determined by other means (e.g. file length).
  * **Chain secret**: This 64-byte value allows Noise messages and payloads to be chained together into connections.   
  * **Shell key**: The shell key helps encrypt the sender's public key, and also provides forward secrecy.  Shell keys can be reused for efficiency, but this reduces the identity-hiding, indistinguishability, and forward secrecy properties of the protocol.
- * **Random**: The random field ensures that encryption and authentication keys are never reused, even when reusing shell keys.  (However, since Noise connections involve two messages and thus two random fields, there is an exceptional case where the server may wish to hold its random field constant; see next page).
  * **IVs**: The CBC IV is always set to all-zeros, so is not transmitted.
  * **Padding blocks**: Noise messages can be padded with up to 64 GB of random data.
  * **First ciphertext block**: The first ciphertext block encodes the number of padding blocks (4 bytes), and 12 bytes of random data.  The random data is not strictly necessary, but making the input to the block cipher unpredictable slightly increases resistance to TMTO attacks.  The random data also guarantees the chain secret output is always partly randomized, which increases security for Noise connections against an attacker who has compromised a connection but cannot observe ciphertexts. 
