@@ -49,7 +49,7 @@ noise_message(shell_key, sender_key, recvr_pubkey, plaintext, padding_blocks=0, 
  * **Indistinguishability**: Noise messages are indistinguishable from random if shell keys are not reused, since the shell public key's X-coordinate has 7 bits of random padding, and is a 521-bit value representing a point on the P-521 curve.  The probability that a randomly chosen 521-bit value is not a valid P-521 X-coordinate is negligible  (< 2^-260). 
  * **Message length**: The message length is not encoded, so must be determined by other means (e.g. file length).
  * **Chain secret**: This 64-byte value allows Noise messages and payloads to be chained together into connections.   
- * **Shell key**: The shell key helps encrypt the sender's public key, and also provides forward secrecy.  Shell keys can be reused for efficiency, but this reduces the identity-hiding, indistinguishability, and forward secrecy properties of the protocol.
+ * **Shell key**: The shell key helps encrypt the sender's public key, and also provides forward secrecy and randomizes the encryption.
  * **IVs**: The CBC IV is always set to all-zeros, so is not transmitted.
  * **Padding blocks**: Noise messages can be padded with up to 64 GB of random data.
  * **First ciphertext block**: The first ciphertext block encodes the number of padding blocks (4 bytes), and 12 bytes of random data.  The random data is not strictly necessary, but making the input to the block cipher unpredictable slightly increases resistance to TMTO attacks.  The random data also guarantees the chain secret output is always partly randomized, which increases security for Noise connections against an attacker who has compromised a connection but cannot observe ciphertexts. 
