@@ -15,3 +15,6 @@ noise_sign(signer_key, message):
   s = k - (m * signer_privkey) modulo order(P-521 base point)
   return m || s
 }}}
+
+== Notes
+ * **Hash input**: The hash input begins with r (132 bytes) and then signer_pubkey (66 bytes).  Including the signer_pubkey is an idea from [[Bernstein's ed25519|http://ed25519.cr.yp.to/ed25519-20110926.pdf]] to make it less likely that hash function cryptanalysis can be leveraged across different public keys.
