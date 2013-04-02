@@ -15,6 +15,7 @@ Noise is a new protocol for securing messages and connections.
 * [[Overview]]
 * [[Messages]]
 * [[Connections]]
+* [[Signatures]]
 * [[Command-line tool]]
 
 
