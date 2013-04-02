@@ -24,7 +24,7 @@ chain_secret_server = HMAC-SHA512(chain_secret_2, chain_secret_client || 0x02)
 
 A client or server MAY choose to cache the chain secrets associated with the other party, to support zero-round-trip reconnects.
 
-To attempt a zero-round-trip reconnect, a client sends a "presumptive payload" that is chained from the cached chain_secret_client as part of its first flow.  If the server succesfully processes the presumptive payload, then it responds with a payload chained from the cached chain_secret_server, and the handshake is skipped.
+To attempt a zero-round-trip reconnect, a client sends a "presumptive payload" that is chained from the cached chain_secret_client.  If the server accepts the presumptive payload, then it responds with a payload chained from the cached chain_secret_server, and the handshake is skipped.
 
 {{{
 # Successful reconnect
