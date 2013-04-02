@@ -66,7 +66,7 @@ TBD: Allow clients to offer Noise support in a TLS Handshake by sending their sh
 
 === UDP
 
-TBD
+?
 
 [[Home]]
 
