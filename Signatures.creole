@@ -6,7 +6,7 @@ struct {
 } NoiseSignature;
 }}}
 
-== Signature Creation Function
+== Signing Function
 {{{
 noise_sign(signer_key, message):
   k = get_random_bits(521)
