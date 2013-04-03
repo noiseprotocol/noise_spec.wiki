@@ -12,7 +12,7 @@ CIPHERSUITE_NAME = "Noise25519"
 PUBKEY_SIZE = 32
 MAC_SIZE = 16
 T2_BYTES_FOR_XOR = 0
-CIPHER(key, msg, n[8]=zeros) : msg XOR Salsa20(k, n)
+CIPHER(key, msg, n[8]=zeros) : msg XOR Salsa20(key, n)
 MAC(key, msg) : Poly1305_key[0:16](msg, key[0:32])
 }}}
 
