@@ -1,59 +1,67 @@
+
+== Ciphersuites
+Noise defines two ciphersuites: "noise521" and "noise25519":
+{{{
+CIPHERSUITE_NAME = "noise521"
+PUBKEY_SIZE = 66
+MAC_SIZE = 32
+T2_BYTES_FOR_XOR = 2
+CIPHER(key, msg, n[8]=zeros) = AES256-CTR(k, msg, counter=n[8] || zeros[8]) 
+MAC(key, msg) = HMAC-SHA512(key, msg)[0:16]
+
+CIPHERSUITE_NAME = "noise25519"
+PUBKEY_SIZE = 32
+MAC_SIZE = 16
+T2_BYTES_FOR_XOR = 0
+CIPHER(key, msg, n[8]=zeros) = msg XOR Salsa20(k, n)
+MAC(key, msg) = Poly1305_key[0:16](msg, key[0:32])
+}}}
+
 == Message Format
 
 {{{
 struct {
-    opaque shell_pubkey[66];
-    opaque sender_pubkey_ciphertext[66];
-} NoiseHeader;
-
-struct {
-    opaque ciphertext[];
-    opaque auth_tag[32];   
-} NoisePayload;
-
-struct {
-    NoiseHeader header;
-    NoisePayload payload;   
+    opaque shell_pubkey[PUBKEY_SIZE];
+    opaque sender_pubkey_encrypted[PUBKEY_SIZE];
+    opaque ciphertext[4 + padding_size + plaintext_size + MAC_SIZE];
 } NoiseMessage;
 
-struct { opaque d[66]; } NoisePrivateKey;
-struct { opaque x[66]; } NoisePublicKey;
+struct { opaque d[PUBKEY_SIZE]; } NoisePrivateKey;
+struct { opaque x[PUBKEY_SIZE]; } NoisePublicKey;
 }}}
 
 == Message Creation Functions
 {{{
-
 noise_header(shell_key, sender_key, recvr_pubkey, chain_secret_in=""):
   DH1 = HMAC-SHA512(shell_pubkey, ECDH-xcoord(recvr_pubkey, shell_privkey))
   DH2 = HMAC-SHA512(shell_pubkey, ECDH-xcoord(recvr_pubkey, sender_privkey))
-  T1  = HMAC-SHA512(DH1, chain_secret_in || 0x01)
-  T2  = HMAC-SHA512(DH1, T1 || chain_secret_in || 0x02)
-  header = shell_pubkey || sender_pubkey XOR (T1 || T2[0:2])
-  chain_secret_out = SHA512(T2 || DH2)
+  T1  = HMAC-SHA512(DH1, CIPHERSUITE_NAME || chain_secret_in || 0x01)
+  T2  = HMAC-SHA512(DH1, T1 || CIPHERSUITE_NAME || chain_secret_in || 0x02)
+  header = shell_pubkey || sender_pubkey XOR (T1 || T2[0:T2_BYTES_FOR_XOR])
+  chain_secret_out = SHA512(T2 || DH2)[0:32]
   return header, chain_secret_out
 
-noise_payload(plaintext, num_padding_blocks, chain_secret_in, header=""):
-  enc_key, auth_key = chain_secret_in
-  prefix = uint32(num_padding_blocks) || get_random_bytes(12 + num_padding_blocks*16)
-  ciphertext = AES256-CBC(enc_key, prefix || plaintext)
-  auth_result = HMAC-SHA512(auth_key, header || ciphertext)
-  chain_secret_out = HMAC-SHA512(auth_key, auth_result)
-  return ciphertext || auth_result[0:32], chain_secret_out
+noise_ciphertext(plaintext, num_padding_bytes, chain_secret_in, header=""):
+  enc_key[32], auth_key[32], mix_key[32] = CIPHER(chain_secret_in, "noise_ci")
+  padding = uint32(num_padding_bytes) || get_random_bytes(num_padding_bytes)
+  cipher_out = CIPHER(enc_key, padding || plaintext)
+  mac_out = MAC(auth_key, header || cipher_out)
+  chain_secret_out = HMAC-SHA512(mix_key, mac_out)[0:32]
+  return cipher_out || mac_out, chain_secret_out
 
 noise_message(shell_key, sender_key, recvr_pubkey, plaintext, num_padding_blocks=0, chain_secret_in=""):
   header, chain_secret_temp = noise_header(shell_key, sender_key, recvr_pubkey, chain_secret_in)
-  body, chain_secret_out = noise_payload(plaintext, num_padding_blocks, chain_secret_temp, header)
+  body, chain_secret_out = noise_ciphertext(plaintext, num_padding_blocks, chain_secret_temp, header)
   return header || body, chain_secret_out 
 }}}
 
 == Notes
  * **Indistinguishability**: Noise messages are indistinguishable from random, since the shell public key's X-coordinate has 7 bits of random padding, and is a 521-bit value representing a point on the P-521 curve.  The probability that a randomly chosen 521-bit value is not a valid P-521 X-coordinate is negligible  (< 2^-260). 
  * **Message length**: The message length is not encoded, so must be determined by other means (e.g. file length).
- * **Chain secret**: This 64-byte value allows Noise messages and payloads to be chained together into connections.   
+ * **Chain secret**: This 32-byte value allows Noise messages and payloads to be chained together into connections.   
  * **Shell key**: The shell key helps encrypt the sender's public key, and also provides forward secrecy and randomizes the encryption.
  * **IVs**: The CBC IV is always set to all-zeros, so is not transmitted.
- * **Padding blocks**: Noise messages can be padded with up to 64 GB of random data.
- * **First ciphertext block**: The first ciphertext block encodes the number of padding blocks (4 bytes), and 12 bytes of random data.  The random data is not strictly necessary, but making the input to the block cipher unpredictable slightly increases resistance to TMTO attacks.  The random data also guarantees the chain secret output is always partly randomized, which increases security for Noise connections against an attacker who has compromised a connection but cannot observe ciphertexts. 
+ * **Padding bytes**: Noise messages can be padded with up to 4 GB of random data.
 
 [[Home]]
 
