@@ -12,9 +12,9 @@ Noise25519 public keys and private keys are both 32 bytes in length.
 == Crypto Overview
 
 === NIST P-521 and Curve25519
-The NIST P-521 elliptic curve is used for Noise521.  This curve offers high security and an efficient reduction algorithm.
+The NIST P-521 elliptic curve is used for Noise521.  This curve offers ~256-bit security level and an efficient reduction algorithm.
 
-The Curve25519 elliptic curve is used for Noise25519.  This curve offers high speed and an efficient reduction algorithm.
+The Curve25519 elliptic curve is used for Noise25519.  This curve offers ~128-bit security level, but is faster than P-521.
 
 === Key generation
 Noise keypairs are normalized following [[draft-jivsov-ecc-compact|http://tools.ietf.org/html/draft-jivsov-ecc-compact]], so that the y-coordinate is the smaller of the 2 possible values for the given x-coordinate (this requires a simple point inversion, half of the time).  This means the public key can be uniquely identified by its x-coordinate.
