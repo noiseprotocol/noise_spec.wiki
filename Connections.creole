@@ -2,7 +2,7 @@
 
 Each connection has a 3-step handshake:  the client sends a shell public key, the server encrypts a message to the client's shell key, and then the client encrypts a message to the server's shell key.  The client's message is chained from the server's message.
 
-After the handshake the final chain secret is expanded into two chain secrets, one for each direction.  After this, either side can send Noise ciphertexts.  The ciphertexts sent in each direction are chained sequentially.
+After the handshake the final chain secret is expanded into two, one for each direction.  After this, either side can send Noise ciphertexts.  The ciphertexts sent in each direction are chained sequentially.
 
 {{{
 C, S   : Client or Server key
