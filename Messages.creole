@@ -1,14 +1,14 @@
 == Ciphersuites
-Noise defines two ciphersuites: "noise521" and "noise25519":
+Noise defines two ciphersuites: "Noise521" and "Noise25519":
 {{{
-CIPHERSUITE_NAME = "noise521"
+CIPHERSUITE_NAME = "Noise521"
 PUBKEY_SIZE = 66
 MAC_SIZE = 32
 T2_BYTES_FOR_XOR = 2
 CIPHER(key, msg, n[8]=zeros) : AES256-CTR(k, msg, counter = n[8] || zeros[8]) 
 MAC(key, msg) : HMAC-SHA512(key, msg)[0:MAC_SIZE]
 
-CIPHERSUITE_NAME = "noise25519"
+CIPHERSUITE_NAME = "Noise25519"
 PUBKEY_SIZE = 32
 MAC_SIZE = 16
 T2_BYTES_FOR_XOR = 0
