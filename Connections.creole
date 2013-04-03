@@ -26,6 +26,8 @@ A client or server MAY choose to cache the chain secrets associated with the oth
 
 To attempt a zero-round-trip reconnect, a client sends a "presumptive ciphertext" that is chained from the cached chain_secret_client.  If the server accepts the presumptive ciphertext, then it responds with a ciphertext chained from the cached chain_secret_server, and the handshake is skipped.
 
+To identify the connection it is attempting to reconnect, the client can use the 128-bit "connection label" defined as: CIPHER(chain_secret_client, "conlabel")[0:16]
+
 {{{
 # Successful reconnect
     Client -> Server : C' 
