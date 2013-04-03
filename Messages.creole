@@ -48,9 +48,9 @@ noise_ciphertext(plaintext, num_padding_bytes, chain_secret_in, header=""):
   chain_secret_out = HMAC-SHA512(mix_key, mac_out)[0:32]
   return cipher_out || mac_out, chain_secret_out
 
-noise_message(shell_key, sender_key, recvr_pubkey, plaintext, num_padding_blocks=0, chain_secret_in=""):
+noise_message(shell_key, sender_key, recvr_pubkey, plaintext, num_padding_bytes=0, chain_secret_in=""):
   header, chain_secret_temp = noise_header(shell_key, sender_key, recvr_pubkey, chain_secret_in)
-  ciphertext, chain_secret_out = noise_ciphertext(plaintext, num_padding_blocks, chain_secret_temp, header)
+  ciphertext, chain_secret_out = noise_ciphertext(plaintext, num_padding_bytes, chain_secret_temp, header)
   return header || ciphertext, chain_secret_out 
 }}}
 
