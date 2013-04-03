@@ -38,7 +38,7 @@ Noise has the following properties:
 
 === Message protocols
 
-* **NaCl**: NaCl crypto_boxes lack sender forward secrecy, don't convey the sender's identity, use less-standard crypto, and have a 128-bit security level.
+* **NaCl**: NaCl crypto_boxes lack sender forward secrecy, don't convey the sender's identity, use less-standard crypto, and only have a 128-bit security level.
 
 * **PGP**: PGP signed-then-encrypted messages are complicated, lack "Encrypt-then-MAC" encryption, lack deniability, allow [[surreptitious forwarding|http://world.std.com/~dtd/sign_encrypt/sign_encrypt7.html]], use less-standard crypto (ElGamal, DSA, CAST5, CFB, etc), can't use the same keypair for signing and encryption, and usually have a sub-128-bit security level.
 
@@ -46,7 +46,7 @@ Noise has the following properties:
 
 === Connection protocols
 
-* **CurveCP**:  CurveCP lacks in-connection forward secrecy and [[resistance to key-compromise impersonation|http://codesinchaos.wordpress.com/2012/09/09/curvecp-1/]] for the server.  Also, a compromised ephemeral client key can be used permanently for [[impersonating the client|http://codesinchaos.wordpress.com/2012/09/09/curvecp-1/]].  CurveCP specifies a 2-round-trip handshake delay on an initial connection or re-connection.  Like NaCl, it uses less-standard crypto and has a 128-bit security level.
+* **CurveCP**:  CurveCP lacks in-connection forward secrecy and [[resistance to key-compromise impersonation|http://codesinchaos.wordpress.com/2012/09/09/curvecp-1/]] for the server.  Also, a compromised ephemeral client key can be used permanently for [[impersonating the client|http://codesinchaos.wordpress.com/2012/09/09/curvecp-1/]].  CurveCP specifies a 2-round-trip handshake delay on an initial connection or re-connection.  Like NaCl, it uses less-standard crypto and only offers a 128-bit security level.
 
 * **TLS**:  TLS is complicated, lacks identity-hiding, lacks in-connection forward secrecy, lacks deniability for the client when authenticating using signatures, and lacks Encrypt-then-MAC encryption.  TLS has a 1-round-trip handshake delay on re-connection.
 
