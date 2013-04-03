@@ -24,11 +24,12 @@ struct { opaque x[66]; } NoisePublicKey;
 {{{
 
 noise_header(shell_key, sender_key, recvr_pubkey, chain_secret_in=""):
-  PRK = HMAC-SHA512(chain_secret_in, ECDH-xcoord(recvr_pubkey, shell_privkey))
-  T1 = HMAC-SHA512(PRK, 0x01)
-  T2 = HMAC-SHA512(PRK, T1 || 0x02)
+  DH1 = HMAC-SHA512(shell_pubkey, ECDH-xcoord(recvr_pubkey, shell_privkey))
+  DH2 = HMAC-SHA512(shell_pubkey, ECDH-xcoord(recvr_pubkey, sender_privkey))
+  T1  = HMAC-SHA512(DH1, chain_secret_in || 0x01)
+  T2  = HMAC-SHA512(DH1, T1 || chain_secret_in || 0x02)
   header = shell_pubkey || sender_pubkey XOR (T1 || T2[0:2])
-  chain_secret_out = HMAC-SHA512(T2[2:64], ECDH-xcoord(recvr_pubkey, sender_privkey))
+  chain_secret_out = SHA512(T2 || DH2)
   return header, chain_secret_out
 
 noise_payload(plaintext, num_padding_blocks, chain_secret_in, header=""):
