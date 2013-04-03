@@ -50,8 +50,8 @@ noise_ciphertext(plaintext, num_padding_bytes, chain_secret_in, header=""):
 
 noise_message(shell_key, sender_key, recvr_pubkey, plaintext, num_padding_blocks=0, chain_secret_in=""):
   header, chain_secret_temp = noise_header(shell_key, sender_key, recvr_pubkey, chain_secret_in)
-  body, chain_secret_out = noise_ciphertext(plaintext, num_padding_blocks, chain_secret_temp, header)
-  return header || body, chain_secret_out 
+  ciphertext, chain_secret_out = noise_ciphertext(plaintext, num_padding_blocks, chain_secret_temp, header)
+  return header || ciphertext, chain_secret_out 
 }}}
 
 == Notes
