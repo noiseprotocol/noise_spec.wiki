@@ -12,9 +12,9 @@ Noise has the following properties:
 
  * **Indistinguishable from random**: Messages are indistinguishable from random byte sequences.
 
- * **256-bit security ciphersuite**: Encrypted traffic may need to remain secure for decades, so Noise offers a ciphersuite designed for 256-bit security ("Noise521").
+ * **256-bit security**: Encrypted traffic may need to remain secure for decades, so Noise offers a ciphersuite designed for 256-bit security ("Noise521").
 
- * **High speed ciphersuite**: For computationally limited devices (phones, embedded systems), Noise offers a high-speed ciphersuite based on advanced "DJB" cryptography ("Noise25519").
+ * **High speed**: For computationally limited devices (phones, embedded systems), Noise offers a high-speed ciphersuite based on advanced "DJB" cryptography ("Noise25519").
 
  * **Padded**: Noise communications can be padded to avoid leaking plaintext lengths.
 
