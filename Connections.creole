@@ -24,18 +24,18 @@ chain_secret_server = HMAC-SHA512(chain_secret_2, chain_secret_client || 0x02)
 
 A client or server MAY choose to cache the chain secrets associated with the other party, to support zero-round-trip reconnects.
 
-To attempt a zero-round-trip reconnect, a client sends a "presumptive ciphertext" that is chained from the cached chain_secret_client.  If the server accepts the presumptive ciphertext, then it responds with a ciphertext chained from the cached chain_secret_server, and the handshake is skipped.
+To attempt a zero-round-trip reconnect, a client sends a "connection label" identifying the connection it is attempting to resume, and a "presumptive ciphertext" that is chained from the old chain_secret_client.  If the server accepts the presumptive ciphertext, then it responds with a ciphertext chained from the old chain_secret_server, and the handshake is skipped.
 
-To identify the connection it is attempting to reconnect, the client can use the 128-bit "connection label" defined as: CIPHER(chain_secret_client, "conlabel")[0:16]
+The connection label is defined as: CIPHER(chain_secret_client_old, "conlabel")[0:16].
 
 {{{
 # Successful reconnect
-    Client -> Server : C' 
+    Client -> Server : C', connection_label,
                        noise_ciphertext(data, pad, chain_secret_client_old)   # outputs new chain_secret_client
     Client <- Server : noise_ciphertext(data, pad, chain_secret_server_old)   # outputs new chain_secret_server
 
 # Failed reconnect
-    Client -> Server : C'
+    Client -> Server : C', connection_label,
                        noise_ciphertext(data, pad, chain_secret_client_old)
     Client <- Server : noise_message(S', S, C', Sa)                        # outputs chain_secret_1
     Client -> Server : noise_message(C', C, S', Ca, chain_secret_1)        # outputs chain_secret_2
@@ -63,7 +63,7 @@ The handshake adds 1 round-trip before the client can send data.
 === TCP
 When used with TCP, each public key, message, and ciphertext is prefixed with a bigendian uint32 specifying the following structure's length in bytes.
 
-The high bit is set on the length field for the first structure (the shell public key) to indicate a presumptive ciphertext is following.  The high bit is set on the server's first response structure to indicate that the presumptive ciphertext was accepted.
+The high bit is set on the length field for the first structure (the shell public key) to indicate the presumptive ciphertext is following.  The high bit is set on the server's first response structure to indicate that the presumptive ciphertext was accepted.
 === TLS
 
 TBD: Allow clients to offer Noise support in a TLS Handshake by sending their shell public key and presumptive ciphertext in a TLS Extension.  The server can respond with a TLS Extension containing its Noise message or response ciphertext, and subsequent data transfers will appear as TLS ciphertext.
