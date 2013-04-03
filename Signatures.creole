@@ -9,16 +9,14 @@ struct {
 == Signing Function
 {{{
 noise_sign(signer_key, message):
-  k1 = HMAC-SHA512(signer_privkey, get_random_bytes(32))
-  k2 = HMAC-SHA512(signer_privkey, k1 || get_random_bytes(32)) 
-  k = (k1 || k2) % order of Base point
+  k = get_random_bytes(PUBKEY_SIZE + 8) % group order
   R = k * Base point
-  S = (k + SHA512(R || signer_pubkey || message) * signer_privkey) % order of Base point
+  S = (k + SHA512(R || signer_pubkey || message) * signer_privkey) % group order
   return R_x || S
 }}}
 
 == Notes
- * **Comparison with EdDSA/Ed25519**:  This function is essentially the same Bernstein's [[EdDSA / Ed25519|http://ed25519.cr.yp.to/ed25519-20110926.pdf]], except that signatures are randomized.
+ * **Comparison with EdDSA/Ed25519**:  This is essentially the same Bernstein's [[EdDSA / Ed25519|http://ed25519.cr.yp.to/ed25519-20110926.pdf]], except that signatures are randomized.
 
 [[Home]]
 
