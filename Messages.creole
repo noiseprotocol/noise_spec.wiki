@@ -1,4 +1,3 @@
-
 == Ciphersuites
 Noise defines two ciphersuites: "noise521" and "noise25519":
 {{{
@@ -42,7 +41,7 @@ noise_header(shell_key, sender_key, recvr_pubkey, chain_secret_in=""):
   return header, chain_secret_out
 
 noise_ciphertext(plaintext, num_padding_bytes, chain_secret_in, header=""):
-  enc_key[32], auth_key[32], mix_key[32] = CIPHER(chain_secret_in, "noise_ci")
+  enc_key[32], auth_key[32], mix_key[32] = CIPHER(chain_secret_in, "ciph_txt")
   padding = uint32(num_padding_bytes) || get_random_bytes(num_padding_bytes)
   cipher_out = CIPHER(enc_key, padding || plaintext)
   mac_out = MAC(auth_key, header || cipher_out)
