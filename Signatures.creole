@@ -1,8 +1,8 @@
 == Signature Format
 {{{
 struct {
-    opaque R[PUBKEY_SIZE];
-    opaque S[PUBKEY_SIZE];   
+    opaque m[min(64, PUBKEY_SIZE)];
+    opaque s[PUBKEY_SIZE];   
 } NoiseSignature;
 }}}
 
@@ -10,13 +10,15 @@ struct {
 {{{
 noise_sign(signer_key, message):
   k = get_random_bytes(PUBKEY_SIZE + 8) % group order
-  R = k * Base point
-  S = (k + SHA512(R || signer_pubkey || message) * signer_privkey) % group order
-  return R_x || S
+  r = k * Base point
+  m = SHA512(r || signer_pubkey || message)[0 : min(64, PUBKEY_SIZE)]
+  s = (k -  m * signer_privkey) % group order
+  return m || s
 }}}
 
 == Notes
- * **Comparison with EdDSA/Ed25519**:  This is essentially the same Bernstein's [[EdDSA / Ed25519|http://ed25519.cr.yp.to/ed25519-20110926.pdf]], except that signatures are randomized.
+ * **Comparison with EdDSA/Ed25519**:  This is similar to Bernstein's [[EdDSA / Ed25519|http://ed25519.cr.yp.to/ed25519-20110926.pdf]], except that signatures are randomized, and point compression is not used.
+ * **Random nonce generation**: The nonce k is generated following NIST's advice of choosing a value 64-bits larger then the group order, then reducing it, to eliminate any significant bias (though this is not strictly necessary with P-521 or Curve25519).
 
 [[Home]]
 
