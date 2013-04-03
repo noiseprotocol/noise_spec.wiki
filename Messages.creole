@@ -5,15 +5,15 @@ CIPHERSUITE_NAME = "noise521"
 PUBKEY_SIZE = 66
 MAC_SIZE = 32
 T2_BYTES_FOR_XOR = 2
-CIPHER(key, msg, n[8]=zeros) = AES256-CTR(k, msg, counter = n[8] || zeros[8]) 
-MAC(key, msg) = HMAC-SHA512(key, msg)[0:16]
+CIPHER(key, msg, n[8]=zeros) : AES256-CTR(k, msg, counter = n[8] || zeros[8]) 
+MAC(key, msg) : HMAC-SHA512(key, msg)[0:MAC_SIZE]
 
 CIPHERSUITE_NAME = "noise25519"
 PUBKEY_SIZE = 32
 MAC_SIZE = 16
 T2_BYTES_FOR_XOR = 0
-CIPHER(key, msg, n[8]=zeros) = msg XOR Salsa20(k, n)
-MAC(key, msg) = Poly1305_key[0:16](msg, key[0:32])
+CIPHER(key, msg, n[8]=zeros) : msg XOR Salsa20(k, n)
+MAC(key, msg) : Poly1305_key[0:16](msg, key[0:32])
 }}}
 
 == Message Format
