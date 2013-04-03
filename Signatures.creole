@@ -9,15 +9,16 @@ struct {
 == Signing Function
 {{{
 noise_sign(signer_key, message):
-  k = get_random_bits(521)
-  r = k * P-521 base point
-  m = SHA512(r || signer_pubkey || message)
-  s = k - (m * signer_privkey) modulo order(P-521 base point)
-  return m || s
+  k1 = HMAC-SHA512(signer_privkey, get_random_bytes(32))
+  k2 = HMAC-SHA512(signer_privkey, k1 || get_random_bytes(32)) 
+  k = (k1 || k2) % order of Base point
+  R = k * Base point
+  S = (k + SHA512(R || signer_pubkey || message) * signer_privkey) % order of Base point
+  return R_x || S
 }}}
 
 == Notes
- * **Hash input**: The hash input begins with r (132 bytes) and then signer_pubkey (66 bytes).  Including the signer_pubkey is an idea from [[Bernstein's ed25519|http://ed25519.cr.yp.to/ed25519-20110926.pdf]] to make it less likely that hash function cryptanalysis can be leveraged across different public keys.
+ * **Comparison with EdDSA/Ed25519**:  This function is essentially the same Bernstein's [[EdDSA / Ed25519|http://ed25519.cr.yp.to/ed25519-20110926.pdf]], except that signatures are randomized.
 
 [[Home]]
 
