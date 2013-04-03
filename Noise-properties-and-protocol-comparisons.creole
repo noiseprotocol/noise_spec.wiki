@@ -38,7 +38,7 @@ Noise has the following properties:
 
 === Message protocols
 
-* **NaCl**: NaCl crypto_boxes lack sender forward secrecy, don't convey the sender's identity, only offer a 128-bit security level based on less-standard crypto.
+* **NaCl**: NaCl crypto_boxes lack sender forward secrecy, don't convey the sender's identity, and only offer a 128-bit security level based on less-standard crypto.
 
 * **PGP**: PGP signed-then-encrypted messages are complicated, lack "Encrypt-then-MAC" encryption, lack deniability, allow [[surreptitious forwarding|http://world.std.com/~dtd/sign_encrypt/sign_encrypt7.html]], use less-standard crypto (ElGamal, DSA, CAST5, CFB, etc), can't use the same keypair for signing and encryption, and usually have a sub-128-bit security level.
 
