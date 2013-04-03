@@ -32,7 +32,7 @@ Key derivation from ECDH values is accomplished using [[HKDF|http://tools.ietf.o
 SHA512 offers the highest-security of the proven SHA2 algorithms, and is the fastest SHA2 on 64-bit systems.
 
 === Cipher
-AES256 is used for Noise521, Salsa20 for Noise25519.  Both offer a 256-bit bit security level
+AES256 is used for Noise521, Salsa20 for Noise25519.  Both offer a 256-bit bit security level.
 
 === AEAD
 For Noise521, authenticated encryption is accomplished with a composition of AES-CTR and HMAC-SHA512. There are more efficient options, such as OCB or GCM. However, OCB has a complicated licensing situation, and neither OCB nor GCM are as widely available as (AES, HMAC, SHA512).
