@@ -2,7 +2,7 @@
 
 Each connection has a 3-step handshake:  the client sends a shell public key, the server encrypts a message to the client's shell key, and then the client encrypts a message to the server's shell key.  The client's message is chained from the server's message.
 
-After the handshake the final chain secret is expanded into two chain secrets, one for each direction.  After this, either side can send Noise payloads.  The payloads sent in each direction are chained sequentially.
+After the handshake the final chain secret is expanded into two chain secrets, one for each direction.  After this, either side can send Noise ciphertexts.  The ciphertexts sent in each direction are chained sequentially.
 
 {{{
 C, S   : Client or Server key
@@ -16,38 +16,38 @@ Ca, Sa : Authentication data for Client or Server key (certs, tacks, etc.)
 chain_secret_client = HMAC-SHA512(chain_secret_2, 0x01)
 chain_secret_server = HMAC-SHA512(chain_secret_2, chain_secret_client || 0x02)
 
-    Client -> Server : noise_payload(data, pad, chain_secret_client), ...  # outputs new chain_secret_client
-    Client <- Server : noise_payload(data, pad, chain_secret_server), ...  # outputs new chain_secret_server 
+    Client -> Server : noise_ciphertext(data, pad, chain_secret_client), ...  # outputs new chain_secret_client
+    Client <- Server : noise_ciphertext(data, pad, chain_secret_server), ...  # outputs new chain_secret_server 
 }}}
 
 === Zero-round-trip reconnects
 
 A client or server MAY choose to cache the chain secrets associated with the other party, to support zero-round-trip reconnects.
 
-To attempt a zero-round-trip reconnect, a client sends a "presumptive payload" that is chained from the cached chain_secret_client.  If the server accepts the presumptive payload, then it responds with a payload chained from the cached chain_secret_server, and the handshake is skipped.
+To attempt a zero-round-trip reconnect, a client sends a "presumptive ciphertext" that is chained from the cached chain_secret_client.  If the server accepts the presumptive ciphertext, then it responds with a ciphertext chained from the cached chain_secret_server, and the handshake is skipped.
 
 {{{
 # Successful reconnect
     Client -> Server : C' 
-                       noise_payload(data, pad, chain_secret_client_old)   # outputs new chain_secret_client
-    Client <- Server : noise_payload(data, pad, chain_secret_server_old)   # outputs new chain_secret_server
+                       noise_ciphertext(data, pad, chain_secret_client_old)   # outputs new chain_secret_client
+    Client <- Server : noise_ciphertext(data, pad, chain_secret_server_old)   # outputs new chain_secret_server
 
 # Failed reconnect
     Client -> Server : C'
-                       noise_payload(data, pad, chain_secret_client_old)
+                       noise_ciphertext(data, pad, chain_secret_client_old)
     Client <- Server : noise_message(S', S, C', Sa)                        # outputs chain_secret_1
     Client -> Server : noise_message(C', C, S', Ca, chain_secret_1)        # outputs chain_secret_2
 }}}
 
 === Confirmation
 
-The connection is "confirmed" for the server after it verifies the final handshake message.  The connection is "confirmed" for the client after it verifies the first server-sent payload.  Only once the connection is confirmed for a party does that party know that its partner has executed the handshake succesfully.
+The connection is "confirmed" for the server after it verifies the final handshake message.  The connection is "confirmed" for the client after it verifies the first server-sent, post-handshake ciphertext.  Only once the connection is confirmed for a party does that party know that its partner has executed the handshake succesfully.
 
 === Connection close and errors
 
 There is no way to signal errors to the other party.  Upon detecting an error (e.g. MAC failure), a Noise endpoint SHOULD simply close the underlying connection and delete all chain secrets.
 
-To cause the other party to also delete its chain secrets, a party MAY simply trigger an error (for example, send a zero-length message or payload).
+To cause the other party to also delete its chain secrets, a party MAY simply trigger an error (for example, send a zero-length message or ciphertext).
 
 === Performance notes
 If a successful reconnect is performed, then no ECDH operations and no round-trips are added.  Otherwise:
@@ -59,12 +59,12 @@ The handshake adds 1 round-trip before the client can send data.
 == Profiles
 
 === TCP
-When used with TCP, each public key, message, and payload is prefixed with a bigendian uint32 specifying the following structure's length in bytes.
+When used with TCP, each public key, message, and ciphertext is prefixed with a bigendian uint32 specifying the following structure's length in bytes.
 
-The high bit is set on the length field for the first structure (the shell public key) to indicate a presumptive payload is following.  The high bit is set on the server's first response structure to indicate that the presumptive payload was accepted.
+The high bit is set on the length field for the first structure (the shell public key) to indicate a presumptive ciphertext is following.  The high bit is set on the server's first response structure to indicate that the presumptive ciphertext was accepted.
 === TLS
 
-TBD: Allow clients to offer Noise support in a TLS Handshake by sending their shell public key and presumptive payload in a TLS Extension.  The server can respond with a TLS Extension containing its Noise message or response payload, and subsequent data transfers will appear as TLS ciphertext.
+TBD: Allow clients to offer Noise support in a TLS Handshake by sending their shell public key and presumptive ciphertext in a TLS Extension.  The server can respond with a TLS Extension containing its Noise message or response ciphertext, and subsequent data transfers will appear as TLS ciphertext.
 
 === UDP
 
