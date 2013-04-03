@@ -17,7 +17,7 @@ noise_sign(signer_key, message):
 }}}
 
 == Notes
- * **Comparison with EdDSA/Ed25519**:  This is similar to Bernstein's [[EdDSA / Ed25519|http://ed25519.cr.yp.to/ed25519-20110926.pdf]], except that signatures are randomized, and point compression is not used.
+ * **Comparison with EdDSA/Ed25519**:  This is similar to Bernstein's [[EdDSA / Ed25519|http://ed25519.cr.yp.to/ed25519-20110926.pdf]], except that signatures are randomized, and don't contain a compressed point.
  * **Random nonce generation**: The nonce k is generated following NIST's advice of choosing a value 64-bits larger then the group order, then reducing it, to eliminate any significant bias (though this is not strictly necessary with P-521 or Curve25519).
 
 [[Home]]
