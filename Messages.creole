@@ -41,11 +41,11 @@ HKDF(salt, IKM, info, output_size):
   return OKM[0:output_size]
 
 noise_header(shell_key, sender_key, recvr_pubkey, label="", chain_secret_in=""):
-  mask[PUBKEY_SIZE], k[32] = HKDF(shell_pubkey, ECDH-xcoord(recvr_pubkey, shell_privkey), 
-                                  CIPHERSUITE_NAME || label || chain_secret_in, PUBKEY_SIZE + 32)
-  chain_secret_out =         HKDF(shell_pubkey, ECDH-xcoord(recvr_pubkey, sender_privkey), 
-                                  CIPHERSUITE_NAME || label || k, 32)
-  header = ENCODE_PUBKEY(shell_pubkey) || ENCODE_PUBKEY(sender_pubkey) XOR mask
+  dh1 = ECDH-xcoord(recvr_pubkey, shell_privkey)
+  dh2 = ECDH-xcoord(recvr_pubkey, sender_privkey)
+  mask[PUBKEY_SIZE], k[32] = HKDF(shell_pubkey, dh1, SUITE_NAME || label || chain_secret_in, PUBKEY_SIZE + 32)
+  chain_secret_out         = HKDF(shell_pubkey, dh2, SUITE_NAME || label || k, 32)
+  header = ENCODE_PUBKEY(shell_pubkey) || (ENCODE_PUBKEY(sender_pubkey) XOR mask)
   return header, chain_secret_out
 
 noise_ciphertext(plaintext, num_padding_bytes, chain_secret_in, header=""):
