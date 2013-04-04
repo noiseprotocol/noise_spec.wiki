@@ -34,12 +34,12 @@ struct { opaque x[PUBKEY_SIZE]; } NoisePublicKey;
 == Message Creation Functions
 {{{
 noise_header(shell_key, sender_key, recvr_pubkey, info="", chain_secret_in=""):
-  DH1 = HMAC-SHA512(shell_pubkey, ECDH-xcoord(recvr_pubkey, shell_privkey))
-  DH2 = HMAC-SHA512(shell_pubkey, ECDH-xcoord(recvr_pubkey, sender_privkey))
-  T1  = HMAC-SHA512(DH1, CIPHERSUITE_NAME || info || chain_secret_in || 0x01)
-  T2  = HMAC-SHA512(DH1, T1 || CIPHERSUITE_NAME || info || chain_secret_in || 0x02)
-  header = ENCODE_PUBKEY(shell_pubkey) || (ENCODE_PUBKEY(sender_pubkey) XOR (T1 || T2[0:T2_BYTES_FOR_XOR]))
-  chain_secret_out = SHA512(T2 || DH2)[0:32]
+  dh1 = HMAC-SHA512(shell_pubkey, ECDH-xcoord(recvr_pubkey, shell_privkey))
+  dh2 = HMAC-SHA512(shell_pubkey, ECDH-xcoord(recvr_pubkey, sender_privkey))
+  t1  = HMAC-SHA512(dh1, CIPHERSUITE_NAME || info || chain_secret_in || 0x01)
+  t2  = HMAC-SHA512(dh1, t1 || CIPHERSUITE_NAME || info || chain_secret_in || 0x02)
+  header = ENCODE_PUBKEY(shell_pubkey) || (ENCODE_PUBKEY(sender_pubkey) XOR (t1 || t2[0:T2_BYTES_FOR_XOR]))
+  chain_secret_out = SHA512(t2 || dh2)[0:32]
   return header, chain_secret_out
 
 noise_ciphertext(plaintext, num_padding_bytes, chain_secret_in, header=""):
