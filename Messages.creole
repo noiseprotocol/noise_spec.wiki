@@ -4,15 +4,13 @@ Noise defines two ciphersuites: "Noise521" and "Noise25519":
 CIPHERSUITE_NAME = "Noise521"
 PUBKEY_SIZE = 66
 MAC_SIZE = 32
-T2_BYTES_FOR_XOR = 2
 CIPHER(key, msg, n[8]=zeros) : AES256-CTR(k, msg, counter = n[8] || zeros[8]) 
-MAC(key, msg) : HMAC-SHA512(key, msg)[0:MAC_SIZE]
+MAC(key, msg) : HMAC-SHA256(key, msg)
 ENCODE_PUBKEY(pubkey) : return get_random_bits(7) || bigendian(pubkey)
 
 CIPHERSUITE_NAME = "Noise25519"
 PUBKEY_SIZE = 32
 MAC_SIZE = 16
-T2_BYTES_FOR_XOR = 0
 CIPHER(key, msg, n[8]=zeros) : msg XOR Salsa20(key, n)
 MAC(key, msg) : Poly1305_key[0:16](msg, key[16:32])
 ENCODE_PUBKEY(pubkey) : ???
@@ -32,14 +30,21 @@ struct { opaque x[PUBKEY_SIZE]; } NoisePublicKey;
 }}}
 
 == Message Creation Functions
+
 {{{
-noise_header(shell_key, sender_key, recvr_pubkey, info="", chain_secret_in=""):
-  dh1 = HMAC-SHA512(shell_pubkey, ECDH-xcoord(recvr_pubkey, shell_privkey))
-  dh2 = HMAC-SHA512(shell_pubkey, ECDH-xcoord(recvr_pubkey, sender_privkey))
-  t1  = HMAC-SHA512(dh1, CIPHERSUITE_NAME || info || chain_secret_in || 0x01)
-  t2  = HMAC-SHA512(dh1, t1 || CIPHERSUITE_NAME || info || chain_secret_in || 0x02)
-  header = ENCODE_PUBKEY(shell_pubkey) || (ENCODE_PUBKEY(sender_pubkey) XOR (t1 || t2[0:T2_BYTES_FOR_XOR]))
-  chain_secret_out = SHA512(t2 || dh2)[0:32]
+HKDF(salt, ikm, info, output_size):
+  prk = HMAC-SHA256(salt, ikm)
+  T = "", okm = ""
+  for i in range(1, ceil(output_size) / 32):
+    T = HMAC-SHA256(prk,  T || info || byte(i))
+    okm = okm || T
+  return okm[0:output_size]
+
+noise_header(shell_key, sender_key, recvr_pubkey, label="", chain_secret_in=""):
+  mask[PUBKEY_SIZE], kdf_output[32] = HKDF(shell_pubkey, ECDH-xcoord(recvr_pubkey, shell_privkey), 
+                                      CIPHERSUITE_NAME || label || chain_secret_in, PUBKEY_SIZE + 32)
+  chain_secret_out = HKDF(shell_pubkey, ECDH-xcoord(recvr_pubkey, sender_privkey), kdf_output, 32)
+  header = ENCODE_PUBKEY(shell_pubkey) || ENCODE_PUBKEY(sender_pubkey) XOR mask
   return header, chain_secret_out
 
 noise_ciphertext(plaintext, num_padding_bytes, chain_secret_in, header=""):
@@ -47,11 +52,11 @@ noise_ciphertext(plaintext, num_padding_bytes, chain_secret_in, header=""):
   padding = uint32(num_padding_bytes) || get_random_bytes(num_padding_bytes)
   cipher_out = CIPHER(enc_key, padding || plaintext)
   mac_out = MAC(auth_key, header || cipher_out)
-  chain_secret_out = HMAC-SHA512(mix_key, mac_out)[0:32]
+  chain_secret_out = HMAC-SHA256(mix_key, mac_out)
   return cipher_out || mac_out, chain_secret_out
 
-noise_message(shell_key, sender_key, recvr_pubkey, plaintext, num_padding_bytes=0, info="", chain_secret_in=""):
-  header, chain_secret_temp = noise_header(shell_key, sender_key, recvr_pubkey, info, chain_secret_in)
+noise_message(shell_key, sender_key, recvr_pubkey, plaintext, num_padding_bytes=0, label="", chain_secret_in=""):
+  header, chain_secret_temp = noise_header(shell_key, sender_key, recvr_pubkey, label, chain_secret_in)
   ciphertext, chain_secret_out = noise_ciphertext(plaintext, num_padding_bytes, chain_secret_temp, header)
   return header || ciphertext, chain_secret_out 
 }}}
