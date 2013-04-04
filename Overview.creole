@@ -29,13 +29,13 @@ Key agreement in Noise connections is performed via an exchange of Noise message
 Key derivation from ECDH values is accomplished using [[HKDF|http://tools.ietf.org/html/rfc5869]].
 
 === Hash algorithm
-SHA512 offers the highest-security of the proven SHA2 algorithms, and is the fastest SHA2 on 64-bit systems.
+SHA256 is used, as SHA512 is 2-3x slower on 32-bit systems.  SHA512 is ~1.5x faster on 64-bit systems, but performing well on constrained platforms (e.g. phones) is judged more important.
 
 === Cipher
 AES256 is used for Noise521, Salsa20 for Noise25519.  Both offer a 256-bit bit security level.
 
 === AEAD
-For Noise521, authenticated encryption is accomplished with a composition of AES-CTR and HMAC-SHA512. There are more efficient options, such as OCB or GCM. However, OCB has a complicated licensing situation, and neither OCB nor GCM are as widely available as (AES, HMAC, SHA512).
+For Noise521, authenticated encryption is accomplished with a composition of AES-CTR and HMAC-SHA256. There are more efficient options, such as OCB or GCM. However, OCB has a complicated licensing situation, and neither OCB nor GCM are as widely available as (AES, HMAC, SHA256).
 
 For Noise25519, the efficient Poly1305 MAC is used.
 
