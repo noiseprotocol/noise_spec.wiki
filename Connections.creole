@@ -8,7 +8,7 @@ After the handshake the final chain secret is expanded into two, one for each di
 C, S   : Client or Server key
 C', S' : Client or Server shell key
 Ca, Sa : Authentication data for Client or Server key (certs, tacks, etc.)
-chain_secret_0 : SHA512 hash of any negotiation prior to the handshake, truncated to 32 bytes
+chain_secret_0 : SHA512 hash of any negotiations prior to the handshake, truncated to 32 bytes
 
     Client -> Server : C'
     Client <- Server : noise_message(S', S, C', Sa, chain_secret_0)           # outputs chain_secret_1
