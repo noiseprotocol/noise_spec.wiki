@@ -41,9 +41,9 @@ noise_header(shell_key, sender_key, recvr_pubkey, chain_secret_in=""):
   return header, chain_secret_out
 
 noise_ciphertext(plaintext, num_padding_bytes, chain_secret_in, header=""):
-  enc_key[32], auth_key[32], mix_key[32] = CIPHER(chain_secret_in, "ciph_txt")[0:96]
+  enc_key[32], auth_key[32], mix_key[32] = CIPHER(chain_secret_in, zeros[96], "ciph_kdf")[0:96]
   padding = uint32(num_padding_bytes) || get_random_bytes(num_padding_bytes)
-  cipher_out = CIPHER(enc_key, padding || plaintext)
+  cipher_out = CIPHER(enc_key, padding || plaintext, "ciph_txt")
   mac_out = MAC(auth_key, header || cipher_out)
   chain_secret_out = HMAC-SHA512(mix_key, mac_out)[0:32]
   return cipher_out || mac_out, chain_secret_out
