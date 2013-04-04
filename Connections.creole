@@ -24,7 +24,7 @@ chain_secret_server = HMAC-SHA512(chain_secret_2, chain_secret_client || 0x02)
 
 A client or server MAY choose to cache the chain secrets associated with the other party, to support zero-round-trip reconnects.
 
-To attempt a zero-round-trip reconnect, a client sends a "connection label" identifying the connection it is attempting to resume, and a "presumptive ciphertext" that is chained from the old chain_secret_client.  If the server accepts the presumptive ciphertext, then it responds with a ciphertext chained from the old chain_secret_server, and the handshake is skipped.
+To attempt a zero-round-trip reconnect, a client sends a "connection label" identifying the connection it is attempting to resume, and a "presumptive ciphertext" that is chained from the old chain_secret_client.  If the server accepts the presumptive ciphertext, then it responds with a ciphertext chained from the old chain_secret_server, and the handshake is skipped.  The client will attempt to decrypt the ciphertext to determine if reconnection succeeded.
 
 The connection label is defined as: CIPHER(chain_secret_client_old, "conlabel")[0:16].
 
@@ -63,7 +63,7 @@ The handshake adds 1 round-trip before the client can send data.
 === TCP
 When used with TCP, each public key, message, connection label, and ciphertext is prefixed with a bigendian uint32 specifying the following structure's length in bytes.
 
-The high bit is set on the length field for the first structure (the shell public key) to indicate a connection label is following.  The high bit is set on the server's first response structure to indicate that the presumptive ciphertext was accepted.
+The high bit is set on the length field for the client's first structure (the shell public key) to indicate reconnection is being attempted.
 === TLS
 A client can advertise Noise support in a TLS handshake by sending either or both of a "noise521" or 
 "noise25519" ClientHello extension.  The corresponding extension data is:
