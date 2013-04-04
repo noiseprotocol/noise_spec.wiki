@@ -1,6 +1,8 @@
 == Core Protocol
 
-Each connection has a 3-step handshake:  the client sends a shell public key, the server encrypts a message to the client's shell key, and then the client encrypts a message to the server's shell key.  The client's message is chained from the server's message.  The client's shell public key is omitted from the client's message, as the public key was already sent in the first step.
+Each connection has a 3-step handshake:  the client sends a shell public key, the server encrypts a message to the client's shell key, and then the client encrypts a message to the server's shell key.  
+
+The server's message is chained from any pre-handshake negotiation that may have been performed, to prevent rollback or similar attacks (for example, a client may offer support for both Noise521 and Noise25519, and want to ensure a MITM has not stripped out its Noise521 offer).  The client's message is chained from the server's message.  The client's shell public key is omitted from the client's message, as the public key was already sent in the first step.
 
 After the handshake the final chain secret is expanded into two, one for each direction.  After this, either side can send Noise ciphertexts.  The ciphertexts sent in each direction are chained sequentially.
 
