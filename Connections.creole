@@ -65,8 +65,25 @@ When used with TCP, each public key, message, and ciphertext is prefixed with a 
 
 The high bit is set on the length field for the first structure (the shell public key) to indicate the presumptive ciphertext is following.  The high bit is set on the server's first response structure to indicate that the presumptive ciphertext was accepted.
 === TLS
+A client can advertise Noise support in a TLS handshake by sending either or both of a "noise521" or 
+"noise25519" ClientHello extension.  The corresponding extension data is:
+{{{
+struct Noise521ClientExtension {
+  opaque client_shell_pubkey[66];
+  opaque connection_label<0...16>;
+  opaque presumptive_ciphertext<0...16384>;
+};
 
-TBD: Allow clients to offer Noise support in a TLS Handshake by sending their shell public key and presumptive ciphertext in a TLS Extension.  The server can respond with a TLS Extension containing its Noise message or response ciphertext, and subsequent data transfers will appear as TLS ciphertext.
+struct Noise25519ClientExtension {
+  opaque client_shell_pubkey[32];
+  opaque connection_label<0...16>;
+  opaque presumptive_ciphertext<0...16384>;
+};
+}}}
+
+To accept the Noise connection, the server responds with an empty "noise521" or "noise25519" ServerHello extension.  The client and server will then send syntactically-valid data to complete the TLS handshake, but will ignore the Finished messages.  Every subsequent TLS record will be a Noise ciphertext.
+
+The ciphertext payload of the handshake messages will contain an "Extension" structure, allowing the server to present certificates, tacks, next_proto values, etc.  The client's final handshake message will also contain an "Extension", allowing the client to select the next_proto etc.
 
 === UDP
 
