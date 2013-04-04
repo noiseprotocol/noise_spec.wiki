@@ -20,7 +20,7 @@ Noise has the following properties:
 
  * **Built on "Encrypt-then-MAC" authenticated encryption**: Any tampering with a message or connection contents will cause the recipient to reject the ciphertext prior to decryption.  (This rules out oracle attacks, malleability attacks, etc.)
 
- * **Built on standard crypto**: Noise521 uses standard, widely-accepted crypto primitives such as AES, HMAC, SHA512, and NIST P-521.
+ * **Built on standard crypto**: Noise521 uses standard, widely-accepted crypto primitives such as AES, HMAC, SHA256, and NIST P-521.
 
  * **Efficient connections**: Handshake computation cost is similar to other protocols with similar properties (e.g. SIGMA-I).  Clients are able to send data after the first round-trip.
 
