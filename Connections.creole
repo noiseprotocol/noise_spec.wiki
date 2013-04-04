@@ -13,8 +13,7 @@ Ca, Sa : Authentication data for Client or Server key (certs, tacks, etc.)
     Client <- Server : noise_message(S', S, C', Sa)                           # outputs chain_secret_1
     Client -> Server : noise_message(C', C, S', Ca, chain_secret_1)           # outputs chain_secret_2
 
-chain_secret_client = HMAC-SHA512(chain_secret_2, 0x01)
-chain_secret_server = HMAC-SHA512(chain_secret_2, chain_secret_client || 0x02)
+chain_secret_client, chain_secret_server = HMAC-SHA512(chain_secret_2, 0x01)
 
     Client -> Server : noise_ciphertext(data, pad, chain_secret_client), ...  # outputs new chain_secret_client
     Client <- Server : noise_ciphertext(data, pad, chain_secret_server), ...  # outputs new chain_secret_server 
