@@ -70,14 +70,14 @@ A client can advertise Noise support in a TLS handshake by sending either or bot
 {{{
 struct Noise521ClientExtension {
   opaque client_shell_pubkey[66];
-  opaque connection_label<0...16>;
-  opaque presumptive_ciphertext<0...16384>;
+  opaque connection_label<0...16>;             # may be empty
+  opaque presumptive_ciphertext<0...16384>;    # may be empty
 };
 
 struct Noise25519ClientExtension {
   opaque client_shell_pubkey[32];
-  opaque connection_label<0...16>;
-  opaque presumptive_ciphertext<0...16384>;
+  opaque connection_label<0...16>;             # may be empty
+  opaque presumptive_ciphertext<0...16384>;    # may be empty
 };
 }}}
 
