@@ -1,6 +1,6 @@
 == Core Protocol
 
-Each connection has a 3-step handshake:  the client sends a shell public key, the server encrypts a message to the client's shell key, and then the client encrypts a message to the server's shell key.  The client's message is chained from the server's message.
+Each connection has a 3-step handshake:  the client sends a shell public key, the server encrypts a message to the client's shell key, and then the client encrypts a message to the server's shell key.  The client's message is chained from the server's message.  The client's shell public key is omitted from the client's message, as the public key was already sent in the first step.
 
 After the handshake the final chain secret is expanded into two, one for each direction.  After this, either side can send Noise ciphertexts.  The ciphertexts sent in each direction are chained sequentially.
 
@@ -11,8 +11,8 @@ Ca, Sa : Authentication data for Client or Server key (certs, tacks, etc.)
 chain_secret_0 : SHA512 hash of any negotiations prior to the handshake, truncated to 32 bytes
 
     Client -> Server : C'
-    Client <- Server : noise_message(S', S, C', Sa, "h1", chain_secret_0)     # outputs chain_secret_1
-    Client -> Server : noise_message(C', C, S', Ca, "h2", chain_secret_1)     # outputs chain_secret_2
+    Client <- Server : noise_message(S', S, C', Sa, "h1", chain_secret_0)                # outputs chain_secret_1
+    Client -> Server : noise_message(C', C, S', Ca, "h2", chain_secret_1)[PUBKEY_SIZE:]  # outputs chain_secret_2
 
 chain_secret_client, chain_secret_server = SHA512(chain_secret_2)
 
@@ -37,8 +37,8 @@ The connection label is defined as: CIPHER(chain_secret_client_old, zeros[16], "
 # Failed reconnect
     Client -> Server : C', connection_label,
                        noise_ciphertext(data, pad, chain_secret_client_old)
-    Client <- Server : noise_message(S', S, C', Sa)                           # outputs chain_secret_1
-    Client -> Server : noise_message(C', C, S', Ca, chain_secret_1)           # outputs chain_secret_2
+    Client <- Server : noise_message(S', S, C', Sa)                                # outputs chain_secret_1
+    Client -> Server : noise_message(C', C, S', Ca, chain_secret_1)[PUBKEY_SIZE:]  # outputs chain_secret_2
 }}}
 
 === Confirmation
