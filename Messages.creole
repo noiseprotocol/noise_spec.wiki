@@ -31,7 +31,7 @@ struct { opaque x[PUBKEY_SIZE]; } NoisePublicKey;
 
 == Message Creation Functions
 {{{
-noise_header(shell_key, sender_key, recvr_pubkey, chain_secret_in):
+noise_header(shell_key, sender_key, recvr_pubkey, info="", chain_secret_in=""):
   DH1 = HMAC-SHA512(shell_pubkey, ECDH-xcoord(recvr_pubkey, shell_privkey))
   DH2 = HMAC-SHA512(shell_pubkey, ECDH-xcoord(recvr_pubkey, sender_privkey))
   T1  = HMAC-SHA512(DH1, CIPHERSUITE_NAME || info || chain_secret_in || 0x01)
