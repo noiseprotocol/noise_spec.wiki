@@ -24,7 +24,7 @@ chain_secret_server = HMAC-SHA512(chain_secret_2, chain_secret_client || 0x02)
 
 A client or server MAY choose to cache the chain secrets associated with the other party, to support zero-round-trip reconnects.
 
-To attempt a zero-round-trip reconnect, a client sends a "connection label" identifying the connection it is attempting to resume, and a "presumptive ciphertext" that is chained from the old chain_secret_client.  If the server accepts the presumptive ciphertext, then it responds with a ciphertext chained from the old chain_secret_server, and the handshake is skipped.  The client will attempt to decrypt the ciphertext to determine if reconnection succeeded.
+To attempt a zero-round-trip reconnect, a client sends a "connection label" identifying the connection it is attempting to resume, and a "presumptive ciphertext" that is chained from the old chain_secret_client.  If the server accepts the presumptive ciphertext, then it responds with a ciphertext chained from the old chain_secret_server, and the handshake is skipped.  The client will try to decrypt the ciphertext to see if reconnection succeeded.
 
 The connection label is defined as: CIPHER(chain_secret_client_old, "conlabel")[0:16].
 
