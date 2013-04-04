@@ -16,8 +16,8 @@ chain_secret_0 : SHA256 hash of any negotiations prior to the handshake
     Client <- Server : noise_message(S', S, C', Sa, "h1", chain_secret_0)                # outputs chain_secret_1
     Client -> Server : noise_message(C', C, S', Ca, "h2", chain_secret_1)[PUBKEY_SIZE:]  # outputs chain_secret_2
 
-chain_secret_client = HMAC-SHA256(chain_secret_1, 0x01)
-chain_secret_server = HMAC-SHA256(chain_secret_1, 0x02)
+chain_secret_client = HMAC-SHA256(chain_secret_2, 0x01)
+chain_secret_server = HMAC-SHA256(chain_secret_2, 0x02)
 
     Client -> Server : noise_ciphertext(data, pad, chain_secret_client), ...  # outputs new chain_secret_client
     Client <- Server : noise_ciphertext(data, pad, chain_secret_server), ...  # outputs new chain_secret_server 
