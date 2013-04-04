@@ -61,7 +61,7 @@ The handshake adds 1 round-trip before the client can send data.
 == Profiles
 
 === TCP
-When used with TCP, each public key, message, and ciphertext is prefixed with a bigendian uint32 specifying the following structure's length in bytes.
+When used with TCP, each public key, message, connection label, and ciphertext is prefixed with a bigendian uint32 specifying the following structure's length in bytes.
 
 The high bit is set on the length field for the first structure (the shell public key) to indicate the presumptive ciphertext is following.  The high bit is set on the server's first response structure to indicate that the presumptive ciphertext was accepted.
 === TLS
