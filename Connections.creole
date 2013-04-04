@@ -63,7 +63,7 @@ The handshake adds 1 round-trip before the client can send data.
 === TCP
 When used with TCP, each public key, message, connection label, and ciphertext is prefixed with a bigendian uint32 specifying the following structure's length in bytes.
 
-The high bit is set on the length field for the first structure (the shell public key) to indicate the presumptive ciphertext is following.  The high bit is set on the server's first response structure to indicate that the presumptive ciphertext was accepted.
+The high bit is set on the length field for the first structure (the shell public key) to indicate a connection label is following.  The high bit is set on the server's first response structure to indicate that the presumptive ciphertext was accepted.
 === TLS
 A client can advertise Noise support in a TLS handshake by sending either or both of a "noise521" or 
 "noise25519" ClientHello extension.  The corresponding extension data is:
