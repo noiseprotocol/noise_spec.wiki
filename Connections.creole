@@ -83,9 +83,9 @@ struct Noise25519ClientExtension {
 
 To accept the Noise connection, the server responds with an empty "noise521" or "noise25519" ServerHello extension.  The client and server will then send syntactically-valid data to complete the TLS handshake, but will ignore the Finished messages.  Every subsequent TLS record will be a Noise message or ciphertext.
 
-The ciphertext payload of the handshake messages will contain an "Extension" structure, allowing the server to present certificates, tacks, next_proto values, etc.  The client's final handshake message will also contain an "Extension", allowing the client to select the next_proto or other values.
+The ciphertext payload of the handshake messages will contain a list of TLS Extensions, allowing the server to present certificates, tacks, next_proto values, etc.  The client's final handshake message will also contain a list of Extensions, allowing the client to select the next_proto or other values.
 
-The client SHOULD use a different long-term key for each web origin, which webservers can take into account for client authentication, binding into cookies, etc. (similar to ChannelID or Origin-Bound Certificates proposals).
+The client SHOULD use a different long-term key for each web origin, which webservers can take into account for client authentication, binding into cookies, etc. (similar to the ChannelID or Origin-Bound Certificates proposals).
 
 === UDP
 
