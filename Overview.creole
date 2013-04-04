@@ -29,7 +29,7 @@ Key agreement in Noise connections is performed via an exchange of Noise message
 Key derivation from ECDH values is accomplished using [[HKDF|http://tools.ietf.org/html/rfc5869]].
 
 === Hash algorithm
-SHA256 is used, as SHA512 is 2-3x slower on 32-bit systems.  SHA512 is ~1.5x faster on 64-bit systems, but performing well on constrained platforms (e.g. phones) is judged more important.
+SHA256 is used, as SHA512 is 2-3x slower on 32-bit systems.  SHA512 is ~~1.5x faster on 64-bit systems, but performing well on constrained platforms (e.g. phones) is judged more important.
 
 === Cipher
 AES256 is used for Noise521, Salsa20 for Noise25519.  Both offer a 256-bit bit security level.
