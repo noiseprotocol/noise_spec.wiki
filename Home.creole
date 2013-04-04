@@ -26,4 +26,4 @@ The Noise specification (this wiki) is hereby placed in the public domain.
 
 Thanks to Thomas Ristenpart for helpful feedback.
 
-Noise is inspired by Dan Bernstein's [[NaCl|http://nacl.cr.yp.to/]].  Noise also borrows several algorithms from Nacl for the "Noise25519" ciphersuite.
+Noise is inspired by Dan Bernstein's [[NaCl|http://nacl.cr.yp.to/]].  Noise also borrows several algorithms from NaCl for the "Noise25519" ciphersuite.
