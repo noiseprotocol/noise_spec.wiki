@@ -43,9 +43,8 @@ HKDF(salt, IKM, info, output_size):
 noise_header(shell_key, sender_key, recvr_pubkey, label="", chain_secret_in=""):
   dh1 = ECDH-xcoord(recvr_pubkey, shell_privkey)
   dh2 = ECDH-xcoord(recvr_pubkey, sender_privkey)
-  info = SUITE_NAME || label || sender_pubkey || recv_pubkey
-  mask[PUBKEY_SIZE], k[32] = HKDF(shell_pubkey, dh1, info || chain_secret_in, PUBKEY_SIZE + 32)
-  chain_secret_out         = HKDF(shell_pubkey, dh2, info || k, 32)
+  mask[PUBKEY_SIZE], k[32] = HKDF(shell_pubkey, dh1, SUITE_NAME || label || chain_secret_in, PUBKEY_SIZE + 32)
+  chain_secret_out         = HKDF(shell_pubkey, dh2, SUITE_NAME || label || k, 32)
   header = ENCODE_PUBKEY(shell_pubkey) || (ENCODE_PUBKEY(sender_pubkey) XOR mask)
   return header, chain_secret_out
 
