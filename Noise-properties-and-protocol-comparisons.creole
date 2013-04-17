@@ -8,7 +8,7 @@ Noise has the following properties:
 
  * **Resistant to key-compromise impersonation**: Even if one party's private key is compromised, the compromised party is still capable of verifying other parties' identities in a Noise connection (which is not the case in a connection protocol where authentication relies on a static Diffie-Hellman secret, such as a 2-pass Unified Model).
 
- * **Identity hiding**: Noise messages identify the sender's public key, but only to the message recipient.  Noise connections identify the client only to the server, and also hide the server's identity from passive attackers (which is the best that can be done).
+ * **Identity hiding**: Noise messages identify the sender's public key, but only to the message recipient.  Noise connections identify the client's public key only to the server, and also hide the server's public key from passive attackers (which is the best that can be done).
 
  * **Indistinguishable from random**: Messages are indistinguishable from random byte sequences.
 
