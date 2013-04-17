@@ -1,10 +1,12 @@
 ==Introduction
 
-Noise is a family of new protocols for securing messages (like email) and connections (like HTTP).  The Noise protocols are related since Noise connections perform an exchange of Noise messages for the initial handshake, thus allowing shared implementation and simpler analysis.
+Noise is a family of new protocols for securing messages (like email) and connections (like HTTP).
 
 * Noise **messages** could be used in place of OpenPGP, NaCl, KeyCzar, etc.
 
 * Noise **connections** could be used in place of SSL/TLS, CurveCP, SSH, ZRTP, OTR, etc.
+
+* These protocols are related since Noise connections perform an exchange of Noise messages for the initial handshake.  This use of a message protocol as a "building block" for a connection protocol makes design and implementation simpler.
 
 * An immediate use-case is distributed backup of TACK private keys.  Noise messages will be used by a "keybox" protocol that splits a private key into shares encrypted to trusted parties.  A more ambitious use-case is to replace SSL/TLS with Noise connections.
 
