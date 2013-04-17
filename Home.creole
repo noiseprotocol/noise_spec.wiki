@@ -6,7 +6,7 @@ Noise is a family of new protocols for securing messages (like email) and connec
 
 * Noise **connections** could be used in place of SSL/TLS, CurveCP, SSH, ZRTP, OTR, etc.
 
-* An immediate use-case is distributed backup of TACK private keys.  Noise **messages** will be used by a "keybox" protocol that splits a private key into shares encrypted to trusted parties.  A more ambitious use-case is to replace SSL/TLS with Noise **connections**.
+* An immediate use-case is distributed backup of TACK private keys.  Noise messages will be used by a "keybox" protocol that splits a private key into shares encrypted to trusted parties.  A more ambitious use-case is to replace SSL/TLS with Noise connections.
 
 * Finding more use-cases and adopters is an open challenge.
 
