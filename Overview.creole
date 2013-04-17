@@ -42,7 +42,7 @@ AES256 is used for Noise521, Salsa20 for Noise25519.  Both offer a 256-bit bit s
 === AEAD
 For Noise521, authenticated encryption is accomplished with a composition of AES-CTR and HMAC-SHA256. There are more efficient options, such as OCB or GCM. However, OCB has a complicated licensing situation, and neither OCB nor GCM are as widely available as (AES, HMAC, SHA256).
 
-For Noise25519, the efficient Poly1305 MAC is used.
+For Noise25519, Salsa20 and Poly1305 MAC are used.   Salsa20 is faster than AES and easy to implement on a wide variety of platforms, and Poly1305 can be implemented very efficiently as well.
 
 === Signatures
 EC-Schnorr signatures are used instead of ECDSA because Schnorr has better security proofs and is resilient to hash collisions.  Using Schnorr signatures and elliptic curve encryption with the same keypair has been shown to be secure in the random oracle model assuming Gap-DH and Gap-DLP are hard ([[Degabriele et al|http://eprint.iacr.org/2011/615]]).
