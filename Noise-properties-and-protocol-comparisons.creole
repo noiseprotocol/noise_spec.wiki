@@ -6,7 +6,7 @@ Noise has the following properties:
 
  * **Forward-secret**: After encryption of a Noise message, only the recipient's private key can decrypt ("sender forward secrecy").  Noise connections offer more complete forward secrecy: even compromise of both party's private keys does not compromise old connections.  In addition, compromise of one endpoint to an ongoing Noise connection does not compromise any prior ciphertexts which have been sent or received by that party ("in-connection forward secrecy").
 
- * **Resistant to key-compromise impersonation**: Even if one party's private key is compromised, the compromised party is still capable of verifying other parties' identities in a Noise connection (which is not the case in a connection protocol where authentication relies on a static Diffie-Hellman secret, such as a 2-pass Unified Model).
+ * **Resistant to key-compromise impersonation**: Even if one party's private key is compromised, the compromised party is still capable of verifying other parties' identities in a Noise connection (which is not the case in a connection protocol where authentication relies on a static Diffie-Hellman secret, such as a 2-pass Unified Model or CurveCP).
 
  * **Identity hiding**: Noise messages identify the sender's public key, but only to the message recipient.  Noise connections identify the client's public key only to the server, and also hide the server's public key from passive attackers (which is the best that can be done).
 
