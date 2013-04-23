@@ -4,7 +4,7 @@ Noise defines two ciphersuites: "Noise521" and "Noise25519":
 SUITE_NAME = "Noise521"
 PUBKEY_SIZE = 66
 MAC_SIZE = 32
-CIPHER(key[32], msg[?], nonce[8]) : AES256-CTR(k, msg, initial_counter = nonce || zeros[8]) 
+CIPHER(key[32], msg[?], nonce[8]) : AES256-CTR(key, msg, initial_counter = nonce || zeros[8]) 
 MAC(key, msg) : HMAC-SHA256(key, msg)
 ENCODE_PUBKEY(pubkey) : return get_random_bits(7) || bigendian(pubkey)
 
