@@ -4,14 +4,14 @@ Noise defines two ciphersuites: "Noise521" and "Noise25519":
 SUITE_NAME = "Noise521"
 PUBKEY_SIZE = 66
 MAC_SIZE = 32
-CIPHER(key, msg, n[8]=zeros) : AES256-CTR(k, msg, counter = n[8] || zeros[8]) 
+CIPHER(key[32], msg[?], nonce[8]) : AES256-CTR(k, msg, initial_counter = nonce || zeros[8]) 
 MAC(key, msg) : HMAC-SHA256(key, msg)
 ENCODE_PUBKEY(pubkey) : return get_random_bits(7) || bigendian(pubkey)
 
 SUITE_NAME = "Noise25519"
 PUBKEY_SIZE = 32
 MAC_SIZE = 16
-CIPHER(key, msg, n[8]=zeros) : msg XOR Salsa20(key, n)
+CIPHER(key[32], msg[?], nonce[8]) : msg XOR Salsa20(key, nonce)
 MAC(key, msg) : Poly1305_key[0:16](msg, key[16:32])
 ENCODE_PUBKEY(pubkey) : ???
 }}}
@@ -49,9 +49,9 @@ noise_header(shell_key, sender_key, recvr_pubkey, label="", chain_secret_in=""):
   return header, chain_secret_out
 
 noise_ciphertext(plaintext, num_padding_bytes, chain_secret_in, header=""):
-  enc_key[32], auth_key[32], mix_key[32] = CIPHER(chain_secret_in, zeros[96], "ciph_kdf")
+  enc_key[32], auth_key[32], mix_key[32], nonce[8] = CIPHER(chain_secret_in, zeros[104], "ciph_kdf")
   padding = uint32(num_padding_bytes) || get_random_bytes(num_padding_bytes)
-  cipher_out = CIPHER(enc_key, padding || plaintext)
+  cipher_out = CIPHER(enc_key, padding || plaintext, nonce)
   mac_out = MAC(auth_key, header || cipher_out)
   chain_secret_out = HMAC-SHA256(mix_key, mac_out)
   return cipher_out || mac_out, chain_secret_out
