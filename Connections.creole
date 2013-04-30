@@ -23,8 +23,8 @@ The server's message is chained from any pre-handshake negotiation that may have
 After the handshake the final chain secret is expanded into two, one for each direction.  After this, either side can send Noise ciphertexts.  The ciphertexts sent in each direction are chained sequentially.
 
 {{{
-chain_secret_client = HMAC-SHA256(chain_secret_2, "client")
-chain_secret_server = HMAC-SHA256(chain_secret_2, "server")
+chain_secret_client = HKDF_expand(chain_secret_2, "chain_secret_client", 32)
+chain_secret_server = HKDF_expand(chain_secret_2, "chain_secret_server", 32)
 
     Client -> Server : noise_ciphertext(data, pad, chain_secret_client), ...  # outputs new chain_secret_client
     Client <- Server : noise_ciphertext(data, pad, chain_secret_server), ...  # outputs new chain_secret_server 
@@ -39,7 +39,7 @@ To attempt a reconnect, a client sends a "connection tag" identifying the connec
 The client will try to decrypt the ciphertext to see if reconnection succeeded (thus, an eavesdropper cannot tell whether reconnection succeeded or not).
 
 {{{
-connection_tag = HMAC-SHA256(chain_secret_client || chain_secret_server, "tag")[0:16]
+connection_tag = HKDF_expand(chain_secret_client || chain_secret_server, "connection_tag", 16)
 
 # Successful reconnect
     Client -> Server : C', connection_tag,
