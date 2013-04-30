@@ -5,7 +5,7 @@ Each connection has a 3-step handshake:
  * The server sends a Noise message encrypted to the client's ephemeral key.
  * The client sends a Noise message encrypted to the server's ephemeral key.  
 
-The ephemeral public keys can be viewed here as "challenges" requiring the other party to prove knowledge of its private key.  The Noise messages can contain ciphertext payloods of certificates, tacks, etc. for the long-term public keys.
+The ephemeral public keys can be viewed as "challenges" requiring the other party to prove knowledge of its private key.  The Noise messages can contain ciphertext payloods of certificates, tacks, etc. for the long-term public keys.
 
 {{{
 C, S   : Client or Server long-term key
