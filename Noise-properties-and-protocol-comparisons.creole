@@ -2,7 +2,7 @@
 
 Perhaps the main goal of Noise is to replace TLS.  Noise connections improve on TLS in several ways:
 
- * **Encrypted handshake**: The TLS handshake is conducted in the clear, which leaks information to eavesdroppers about the parties' identities and chosen options, and means firewalls can discriminate against TLS features.  In contrast: aside from ephemeral public keys, the Noise handshake is encrypted.  This means client identity and any client-selected options (such as "next protocol") are strongly protected. The server's identity and advertised options are protected against passive eavesdroppers.
+ * **Encrypted handshake**: The TLS handshake is conducted in the clear, which leaks information about the parties' identities and chosen options, and means firewalls can discriminate against TLS features.  In contrast: aside from ephemeral public keys, the Noise handshake is encrypted.  This means client identity and any client-selected options (such as "next protocol") are strongly protected. The server's identity and advertised options are protected against passive eavesdroppers.
 
  * **Low latency handshake**: TLS specifies 2 round trips before clients can begin sending data for a new connection, and 1 RT for a resumed connection.  Noise requires 1 RT for new connections, and 0 RT for resumed connections.
 
