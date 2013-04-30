@@ -1,6 +1,6 @@
 == Noise and TLS
 
-Noise connections improve on TLS in three main ways:
+Perhaps the main goal of Noise is to replace TLS.  Noise connections improve on TLS in three main ways:
 
  * **Encrypted handshake**: The TLS handshake is conducted in the clear, which leaks information to eavesdroppers about the parties' identities and chosen options, and means firewalls and middleboxes can discriminate against TLS features (such as new versions or extensions).  Aside from exchanging ephemeral public keys, the Noise handshake is encrypted.  This means client identity and any client-selected options (such as "next protocol") are strongly protected. The server's identity and advertised options are protected against passive attackers.
 
