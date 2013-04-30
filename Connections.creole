@@ -38,7 +38,8 @@ To attempt a reconnect, a client sends a "connection label" identifying the conn
 
 The client will try to decrypt the ciphertext to see if reconnection succeeded (thus, an eavesdropper cannot tell whether reconnection succeeded or not).
 
-The connection label is defined as: HKDF_expand(chain_secret_client_old, "connection_label", 16).
+The connection label is defined as: 
+  HKDF_expand(chain_secret_client || chain_secret_server, "connection_label", 16).
 
 {{{
 # Successful reconnect
