@@ -7,10 +7,6 @@ Each connection has a 3-step handshake:
 
 (The ephemeral public keys can be viewed here as "challenges" requiring the other party to prove knowledge of its private key.)
 
-The server's message is chained from any pre-handshake negotiation that may have been performed, to prevent rollback or similar attacks (for example, a client may offer support for both Noise521 and Noise25519, and want to ensure a MITM has not stripped out its Noise521 offer).  The client's message is chained from the server's message.  The client's ephemeral public key is omitted from the client's message, as the public key was already sent in the first step.
-
-After the handshake the final chain secret is expanded into two, one for each direction.  After this, either side can send Noise ciphertexts.  The ciphertexts sent in each direction are chained sequentially.
-
 {{{
 C, S   : Client or Server key
 C', S' : Client or Server ephemeral key
@@ -20,7 +16,13 @@ chain_secret_0 : SHA256 hash of any negotiations prior to the handshake
     Client -> Server : C'
     Client <- Server : noise_message(S', S, C', Sa, "h1", chain_secret_0)                # outputs chain_secret_1
     Client -> Server : noise_message(C', C, S', Ca, "h2", chain_secret_1)[PUBKEY_SIZE:]  # outputs chain_secret_2
+}}}
 
+The server's message is chained from any pre-handshake negotiation that may have been performed, to prevent rollback or similar attacks (for example, a client may offer support for both Noise521 and Noise25519, and want to ensure a MITM has not stripped out its Noise521 offer).  The client's message is chained from the server's message.  The client's ephemeral public key is omitted from the client's message, as the public key was already sent in the first step.
+
+After the handshake the final chain secret is expanded into two, one for each direction.  After this, either side can send Noise ciphertexts.  The ciphertexts sent in each direction are chained sequentially.
+
+{{{
 chain_secret_client = HKDF_expand(chain_secret_2, "chain_secret_client", 32)
 chain_secret_server = HKDF_expand(chain_secret_2, "chain_secret_server", 32)
 
