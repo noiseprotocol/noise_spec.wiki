@@ -1,38 +1,53 @@
-Noise has the following properties:
+== Noise and TLS
 
- * **Simple**: To avoid compatibility and security issues.
+One of the main goals of Noise is to provide an alternative to SSL/TLS.  Noise connections improve on TLS in three main ways:
 
- * **Deniable**: By default, each party to a Noise communication can authenticate the other party, but cannot produce digitally-signed evidence binding the other party to anything (including contents of the communication, the fact that it took place, the fact that the other party has ever communicated with anyone, etc.).
+ * **Encrypted handshake**: The TLS handshake is conducted in the clear, which leaks information to eavesdroppers about the parties' identities and chosen options, and means firewalls and middleboxes can discriminate against TLS features (such as new versions or extensions).  Aside from exchanging ephemeral public keys, the Noise handshake is encrypted.  This means client identity and any client-selected options (such as "next protocol") are strongly protected, whereas the server's identity and advertised options are protected against passive attackers.
 
- * **Forward-secret**: After encryption of a Noise message, only the recipient's private key can decrypt ("sender forward secrecy").  Noise connections offer more complete forward secrecy: even compromise of both party's private keys does not compromise old connections.  In addition, compromise of one endpoint to an ongoing Noise connection does not compromise any prior ciphertexts which have been sent or received by that party ("in-connection forward secrecy").
+ * **Low latency handshake**: TLS specifies 2 round trips before clients can begin sending data for a new connection, and 1 RT for a resumed connection.  Noise requires 1 RT for new connections, and 0 RT for resumed connections.
 
- * **Resistant to key-compromise impersonation**: Even if one party's private key is compromised, the compromised party is still capable of verifying other parties' identities in a Noise connection (which is not the case in a connection protocol where authentication relies on a static Diffie-Hellman secret, such as a 2-pass Unified Model or CurveCP).
+ * **Simplicity**: Noise is simpler than TLS.  Noise only has 2 ciphersuites (one optimized for long-term security, and one optimized for speed), and lacks many of the complex and gratuitous features that have resulted in TLS security flaws (e.g. version negotiation, compression, handshake renegotiation, error alerts, etc.). 
 
- * **Identity hiding**: Noise messages identify the sender's public key, but only to the message recipient.  Noise connections identify the client's public key only to the server, and also hide the server's public key from passive attackers (which is the best that can be done).
+== Noise properties in more detail
 
- * **Indistinguishable from random**: Messages are indistinguishable from random byte sequences.
+== Noise message properties
+
+ * **Sender forward secrecry**: After encryption of a Noise message, only the recipient's private key can decrypt (the sender's private key cannot).
+
+ * **Deniable**: The recipient of a Noise message can authenticate the sender, but cannot produce digitally-signed evidence binding the sender to anything (including contents of the communication, the fact that it took place, the fact that the other party has ever communicated with anyone, etc.).
+
+ * **Indistinguishable from random**: Noise messages reveal no information about sender or recipient, or the presence of a Noise message, to an observer who lacks the recipient's private key.
 
  * **256-bit security**: Encrypted traffic may need to remain secure for decades, so Noise offers a ciphersuite designed for 256-bit security ("Noise521").
 
  * **High speed**: For computationally limited devices (phones, embedded systems), Noise offers a high-speed ciphersuite based on advanced DJB cryptography ("Noise25519").
 
- * **Padded**: Noise communications can be padded to avoid leaking plaintext lengths.
+ * **Padded**: Noise messages can be padded to avoid leaking plaintext lengths.
 
- * **Built on "Encrypt-then-MAC" authenticated encryption**: Any tampering with a message or connection contents will cause the recipient to reject the ciphertext prior to decryption.  (This rules out oracle attacks, malleability attacks, etc.)
+ * **Built on "Encrypt-then-MAC" authenticated encryption**: Any tampering with a message will cause the recipient to reject the ciphertext prior to decryption.  (This rules out oracle attacks, malleability attacks, etc.)
 
  * **Built on standard crypto**: The Noise521 ciphersuite uses standard, widely-accepted crypto primitives such as AES, HMAC, SHA256, and NIST P-521.  (The Noise25519 ciphersuite uses less-standard, but faster crypto).
+
+
+== Noise connection properties
+
+Noise connections are built out of Noise messages, so inherit the above properties plus some additional ones: 
+
+ * **Full forward secrecy**: Even compromise of both party's private keys does not compromise old connections.  In addition, compromise of one endpoint to an ongoing Noise connection does not compromise any prior ciphertexts which have been sent or received by that party ("in-connection forward secrecy").
+
+ * **Resistant to key-compromise impersonation**: Even if one party's private key is compromised, the compromised party is still capable of verifying other parties' identities in a Noise connection (which is not the case in a connection protocol where authentication relies on a static Diffie-Hellman secret, such as a 2-pass Unified Model or CurveCP).
 
  * **Efficient connections**: Handshake computation cost is similar to other protocols with similar properties (e.g. SIGMA-I).  Clients are able to send data after the first round-trip.
 
  * **Efficient re-connections**: When both parties have cached data from a previous connection, re-connection is possible with zero asymmetric operations, and with clients sending data immediately (zero round-trips).
+
+=== Additional properties
 
 * ** Built with "keybox" support for distributed private-key backup**: We want to ease private-key backup by allowing private keys to be split into shares and encrypted under trusted parties' public keys.  This is the "keybox" protocol, TBD separately.
 
 * ** Capable of signing**:  Signatures can provide stronger sender authentication for single messages by adding resistance to key-compromise impersonation (at the expense of deniability).
 
 * ** Capable of signing and encrypting with the same keypair**: This is believed to be [[secure with elliptic curve cryptography|http://eprint.iacr.org/2011/615]], and simplifies key management compared to existing tools.
-
-* ** Reuse of message format for connections**:  Noise messages can be chained together to provide secure connections.  This yields a connection protocol much simpler than TLS, SSH, etc.
 
 == Comparison to other protocols
 
