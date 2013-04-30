@@ -1,6 +1,11 @@
 == Core Protocol
 
-Each connection has a 3-step handshake:  the client sends an ephemeral public key, the server encrypts a message to the client's ephemeral key, and then the client encrypts a message to the server's ephemeral key.  (The ephemeral public keys can be viewed here as "challenges" requiring the other party to prove knowledge of its private key.)
+Each connection has a 3-step handshake:
+ * The client sends an ephemeral public key.
+ * The server sends a Noise message encrypted to the client's ephemeral key.
+ * The client sends a Noise message encrypted to the server's ephemeral key.  
+
+(The ephemeral public keys can be viewed here as "challenges" requiring the other party to prove knowledge of its private key.)
 
 The server's message is chained from any pre-handshake negotiation that may have been performed, to prevent rollback or similar attacks (for example, a client may offer support for both Noise521 and Noise25519, and want to ensure a MITM has not stripped out its Noise521 offer).  The client's message is chained from the server's message.  The client's ephemeral public key is omitted from the client's message, as the public key was already sent in the first step.
 
