@@ -46,7 +46,6 @@ The connection label is defined as: HKDF_expand(chain_secret_client_old, "connec
     Client -> Server : C', connection_label,
                        noise_ciphertext(data, pad, chain_secret_client_old)
     Client <- Server : noise_message(S', S, C', Sa)                                # outputs chain_secret_1
-    Client -> Server : noise_message(C', C, S', Ca, chain_secret_1)[PUBKEY_SIZE:]  # outputs chain_secret_2
 }}}
 
 === Confirmation
