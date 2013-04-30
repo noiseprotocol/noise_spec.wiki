@@ -12,6 +12,8 @@ Perhaps the main goal of Noise is to replace TLS.  Noise connections improve on 
 
 === Noise message properties
 
+In addition to providing "handshaking" for Noise connections, Noise messages can be used in their own right for email or file encryption.
+
  * **Sender forward secrecry**: After encryption of a Noise message, only the recipient's private key can decrypt (the sender's private key cannot).
 
  * **Deniable**: The recipient of a Noise message can authenticate the sender, but cannot produce digitally-signed evidence binding the sender to anything (including contents of the communication, the fact that it took place, the fact that the other party has ever communicated with anyone, etc.).
