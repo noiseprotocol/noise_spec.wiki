@@ -10,6 +10,8 @@ Perhaps the main goal of Noise is to replace TLS.  Noise connections improve on 
 
  * **Simplicity**: Noise is simpler than TLS.  Noise only has 2 ciphersuites (one optimized for long-term security, and one optimized for speed).  Noise lacks many of the features that have resulted in TLS security flaws (version and ciphersuite negotiation, compression, renegotiated handshakes, chaining CBC IVs, MAC-then-encrypt, error alerts, etc.). 
 
+ * **Diffie-Hellman only**: The only asymmetric crypto used for a Noise connection is ECDH (no signatures).  This simplifies implementation, allows good security proofs, and avoids creating hard-to-deny evidence of who has communicated with who.
+
 == Noise properties in more detail
 
 === Noise message properties
