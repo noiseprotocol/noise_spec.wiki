@@ -20,7 +20,7 @@ ENCODE_PUBKEY(pubkey) : ???
 
 {{{
 struct {
-    opaque ephemeral_pubkey[PUBKEY_SIZE];
+    opaque eph_pubkey[PUBKEY_SIZE];
     opaque sender_pubkey_encrypted[PUBKEY_SIZE];
     opaque ciphertext[4 + padding_size + plaintext_size + MAC_SIZE];
 } NoiseMessage;
