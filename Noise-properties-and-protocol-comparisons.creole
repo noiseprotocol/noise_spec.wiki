@@ -22,7 +22,7 @@ In addition to providing "handshaking" for Noise connections, Noise messages can
 
  * **256-bit security**: Encrypted traffic may need to remain secure for decades, so Noise offers a ciphersuite designed for 256-bit security ("Noise521").
 
- * **High speed**: For computationally limited devices (phones, embedded systems), Noise offers a high-speed ciphersuite based on advanced DJB cryptography ("Noise25519").
+ * **High speed**: For computationally limited devices (phones, embedded systems), Noise offers a high-speed ciphersuite with 128-bit security based on advanced Dan Bernstein cryptography ("Noise25519").
 
  * **Padded**: Noise messages can be padded to avoid leaking plaintext lengths.
 
