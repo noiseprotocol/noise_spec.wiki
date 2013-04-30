@@ -23,8 +23,8 @@ The server's message is chained from any pre-handshake negotiation that may have
 After the handshake the final chain secret is expanded into two, one for each direction.  After this, either side can send Noise ciphertexts.  The ciphertexts sent in each direction are chained sequentially.
 
 {{{
-chain_secret_client = HMAC-SHA256(chain_secret_2, "chain_secret_client")
-chain_secret_server = HMAC-SHA256(chain_secret_2, "chain_secret_server")
+chain_secret_client = HMAC-SHA256(chain_secret_2, "client")
+chain_secret_server = HMAC-SHA256(chain_secret_2, "server")
 
     Client -> Server : noise_ciphertext(data, pad, chain_secret_client), ...  # outputs new chain_secret_client
     Client <- Server : noise_ciphertext(data, pad, chain_secret_server), ...  # outputs new chain_secret_server 
@@ -34,20 +34,20 @@ chain_secret_server = HMAC-SHA256(chain_secret_2, "chain_secret_server")
 
 A client or server MAY choose to cache the value (chain_secret_client, chain_secret_server), to support zero-round-trip reconnects.
 
-To attempt a reconnect, a client sends a "connection label" identifying the connection it is attempting to reconnect, and a "presumptive ciphertext" that is chained from the old chain_secret_client.  If the server accepts the presumptive ciphertext, then it responds with a ciphertext chained from the old chain_secret_server, and the handshake is skipped.  
+To attempt a reconnect, a client sends a "connection tag" identifying the connection it is attempting to reconnect, and a "presumptive ciphertext" that is chained from the old chain_secret_client.  If the server accepts the presumptive ciphertext, then it responds with a ciphertext chained from the old chain_secret_server, and the handshake is skipped.  
 
 The client will try to decrypt the ciphertext to see if reconnection succeeded (thus, an eavesdropper cannot tell whether reconnection succeeded or not).
 
 {{{
-connection_label = HMAC-SHA256(chain_secret_client || chain_secret_server, "connection_label")[0:16]
+connection_tag = HMAC-SHA256(chain_secret_client || chain_secret_server, "tag")[0:16]
 
 # Successful reconnect
-    Client -> Server : C', connection_label,
+    Client -> Server : C', connection_tag,
                        noise_ciphertext(data, pad, chain_secret_client_old)   # outputs new chain_secret_client
     Client <- Server : noise_ciphertext(data, pad, chain_secret_server_old)   # outputs new chain_secret_server
 
 # Failed reconnect
-    Client -> Server : C', connection_label,
+    Client -> Server : C', connection_tag,
                        noise_ciphertext(data, pad, chain_secret_client_old)
     Client <- Server : noise_message(S', S, C', Sa)                                # outputs chain_secret_1
 }}}
@@ -72,7 +72,7 @@ The handshake adds 1 round-trip before the client can send data.
 == Profiles
 
 === TCP
-When used with TCP, each public key, message, connection label, and ciphertext is prefixed with a bigendian uint32 specifying the following structure's length in bytes.
+When used with TCP, each public key, message, connection tag, and ciphertext is prefixed with a bigendian uint32 specifying the following structure's length in bytes.
 
 The high bit is set on the length field for the client's first structure (the ephemeral public key) to indicate reconnection is being attempted.
 === TLS
@@ -81,13 +81,13 @@ A client can advertise Noise support in a TLS handshake by sending either or bot
 {{{
 struct Noise521ClientExtension {
   opaque client_eph_pubkey[66];
-  opaque connection_label<0...16>;             # may be empty
+  opaque connection_tag<0...16>;               # may be empty
   opaque presumptive_ciphertext<0...16384>;    # may be empty
 };
 
 struct Noise25519ClientExtension {
   opaque client_eph_pubkey[32];
-  opaque connection_label<0...16>;             # may be empty
+  opaque connection_tag<0...16>;               # may be empty
   opaque presumptive_ciphertext<0...16384>;    # may be empty
 };
 }}}
