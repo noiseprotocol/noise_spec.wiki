@@ -10,7 +10,7 @@ Perhaps the main goal of Noise is to replace TLS.  Noise connections improve on 
 
 == Noise properties in more detail
 
-== Noise message properties
+=== Noise message properties
 
  * **Sender forward secrecry**: After encryption of a Noise message, only the recipient's private key can decrypt (the sender's private key cannot).
 
@@ -29,7 +29,7 @@ Perhaps the main goal of Noise is to replace TLS.  Noise connections improve on 
  * **Built on standard crypto**: The Noise521 ciphersuite uses standard, widely-accepted crypto primitives such as AES, HMAC, SHA256, and NIST P-521.  (The Noise25519 ciphersuite uses less-standard, but faster crypto).
 
 
-== Noise connection properties
+=== Noise connection properties
 
 Noise connections are built out of Noise messages, so inherit the above properties plus some additional ones: 
 
