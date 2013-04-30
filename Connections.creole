@@ -18,7 +18,7 @@ chain_secret_0 : SHA256 hash of any negotiations prior to the handshake
     Client -> Server : noise_message(C', C, S', Ca, "h2", chain_secret_1)[PUBKEY_SIZE:]  # outputs chain_secret_2
 }}}
 
-The server's message is chained from any pre-handshake negotiation that may have been performed, to prevent rollback or similar attacks (for example, a client may offer support for both Noise521 and Noise25519, and want to ensure a MITM has not stripped out its Noise521 offer).  The client's message is chained from the server's message.  The client's ephemeral public key is omitted from the client's message, as the public key was already sent in the first step.
+The server's message is chained from any pre-handshake negotiation that may have been performed, to prevent rollback or similar attacks (for example, a client may offer support for both Noise521 and Noise25519, and want to ensure a MITM has not stripped out its Noise521 offer).  The client's message is chained from the server's message.  The client's ephemeral public key is omitted from the client's message(indicated by the syntax "[PUBKEY_SIZE:]"), as the public key was already sent in the first step.
 
 After the handshake the final chain secret is expanded into two, one for each direction.  After this, either side can send Noise ciphertexts.  The ciphertexts sent in each direction are chained sequentially.
 
