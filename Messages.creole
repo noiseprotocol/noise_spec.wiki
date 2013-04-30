@@ -49,11 +49,11 @@ noise_header(eph_key, sender_key, recvr_pubkey, label="", chain_secret_in=""):
   return header, chain_secret_temp
 
 noise_ciphertext(plaintext, num_padding_bytes, chain_secret_in, header=""):
-  enc_key[32], auth_key[32], mix_key[32], nonce[8] = CIPHER(chain_secret_in, zeros[104], "ciph_kdf")
+  enc_key[32], auth_key[32], chain_key[32], nonce[8] = CIPHER(chain_secret_in, zeros[104], "ciph_kdf")
   padding = uint32(num_padding_bytes) || get_random_bytes(num_padding_bytes)
   cipher_out = CIPHER(enc_key, padding || plaintext, nonce)
   mac_out = MAC(auth_key, header || cipher_out)
-  chain_secret_out = HMAC-SHA256(mix_key, mac_out)
+  chain_secret_out = HMAC-SHA256(chain_key, mac_out)
   return cipher_out || mac_out, chain_secret_out
 
 noise_message(eph_key, sender_key, recvr_pubkey, plaintext, num_padding_bytes=0, label="", chain_secret_in=""):
@@ -67,12 +67,12 @@ noise_message(eph_key, sender_key, recvr_pubkey, plaintext, num_padding_bytes=0,
  * **Message length**: The message length is not encoded, so must be determined by other means (e.g. file length).
  * **Padding bytes**: Noise messages can be padded with up to 4 GB of random data.  The first 32 bits of the decrypted ciphertext encode the number of padding bytes.
 * **Label**: The label allows a Noise message to be bound to some particular application context.  It is used in Noise connections to distinguish the client's message from the server's message.
- * **Segmented messages**: A single Noise message MAY contain multiple following ciphertexts which are all chained together (i.e. the chain_secret_out from one noise_ciphertext() is the chain_secret_in for the next).  This could allow a large message to be broken into smaller pieces which can be authenticated and processed individually.  Determining the length and number of segments in the overall message is left to the application layer.  This functionality is also made use of for Noise connections (see next page).
- * **Chain secret input/output**: For a single, non-segmented message, the input/output chain secrets for noise_message() are not used.
+ * **Segmented messages**: A single Noise message MAY contain multiple following ciphertexts which are all chained together (i.e. the "chain_secret_out" from one "noise_ciphertext()" is the "chain_secret_in" for the next).  This could allow a large message to be broken into smaller pieces which can be authenticated and processed individually.  Determining the length and number of segments in the overall message is left to the application layer.  This functionality is also made use of for Noise connections (see next page).
+ * **Chain secret input/output**: For a single, non-segmented message, the input/output chain secrets for "noise_message()" are not used.
 
 == Code details
  * **k**: This value ensures that both ECDH calculations get mixed together into the "chain_secret_temp" that will be used to encrypt the message's ciphertext.
- * **Key derivation in noise_ciphertext()**: 
+ * **Key derivation in noise_ciphertext()**: The "chain_secret_in" is expanded into independent keys for the CIPHER and MAC functions.  Additionally, there is a "chain_key" which is used to derive the next chain secret.  Instead of using the "chain_key" directly as the "chain_secret_out", it is mixed with "mac_out".
 
 [[Home]]
 
