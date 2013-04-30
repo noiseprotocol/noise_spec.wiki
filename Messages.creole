@@ -52,11 +52,11 @@ noise_header(eph_key, sender_key, recvr_pubkey, label="", chain_secret_in=""):
   return header, chain_secret_temp
 
 noise_ciphertext(plaintext, num_padding_bytes, chain_secret_in, header=""):
-  cipher_key[32], mac_key[32] = HKDF_expand(chain_secret_in, "ciphertext", 64)
+  cipher_key[32], mac_key[32] = HKDF_expand(chain_secret_in, "ciphertext_kdf", 64)
   padding = uint32(num_padding_bytes) || get_random_bytes(num_padding_bytes)
   cipher_out = CIPHER(cipher_key, padding || plaintext)
   mac_out = MAC(mac_key, header || cipher_out)
-  chain_secret_out = HKDF_expand(chain_secret_in, mac_out, 32)
+  chain_secret_out = HKDF_expand(chain_secret_in, "chain_secret_out" || mac_out, 32)
   return cipher_out || mac_out, chain_secret_out
 
 noise_message(eph_key, sender_key, recvr_pubkey, plaintext, num_padding_bytes=0, label="", chain_secret_in=""):
