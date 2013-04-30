@@ -7,7 +7,7 @@ The ephemeral key adds several properties which would not be achieved if Noise m
 * sender identity-hiding
 * randomization of the ciphertext  
 
-An ephemeral key may only be used for a single Noise message.
+An ephemeral key shall only be used for a single Noise message.
 
 Noise521 public and private keys are 66 bytes in length.
 
