@@ -20,7 +20,7 @@ ENCODE_PUBKEY(pubkey) : ???
 
 {{{
 struct {
-    opaque shell_pubkey[PUBKEY_SIZE];
+    opaque ephemeral_pubkey[PUBKEY_SIZE];
     opaque sender_pubkey_encrypted[PUBKEY_SIZE];
     opaque ciphertext[4 + padding_size + plaintext_size + MAC_SIZE];
 } NoiseMessage;
@@ -40,12 +40,12 @@ HKDF(salt, IKM, info, output_size):
     OKM = OKM || T
   return OKM[0:output_size]
 
-noise_header(shell_key, sender_key, recvr_pubkey, label="", chain_secret_in=""):
-  dh1 = ECDH-xcoord(recvr_pubkey, shell_privkey)
+noise_header(eph_key, sender_key, recvr_pubkey, label="", chain_secret_in=""):
+  dh1 = ECDH-xcoord(recvr_pubkey, eph_privkey)
   dh2 = ECDH-xcoord(recvr_pubkey, sender_privkey)
-  mask[PUBKEY_SIZE], k[32] = HKDF(shell_pubkey, dh1, SUITE_NAME || label || chain_secret_in, PUBKEY_SIZE + 32)
-  chain_secret_out         = HKDF(shell_pubkey, dh2, SUITE_NAME || label || k, 32)
-  header = ENCODE_PUBKEY(shell_pubkey) || (ENCODE_PUBKEY(sender_pubkey) XOR mask)
+  mask[PUBKEY_SIZE], k[32] = HKDF(eph_pubkey, dh1, SUITE_NAME || label || chain_secret_in, PUBKEY_SIZE + 32)
+  chain_secret_out         = HKDF(eph_pubkey, dh2, SUITE_NAME || label || k, 32)
+  header = ENCODE_PUBKEY(eph_pubkey) || (ENCODE_PUBKEY(sender_pubkey) XOR mask)
   return header, chain_secret_out
 
 noise_ciphertext(plaintext, num_padding_bytes, chain_secret_in, header=""):
@@ -56,17 +56,17 @@ noise_ciphertext(plaintext, num_padding_bytes, chain_secret_in, header=""):
   chain_secret_out = HMAC-SHA256(mix_key, mac_out)
   return cipher_out || mac_out, chain_secret_out
 
-noise_message(shell_key, sender_key, recvr_pubkey, plaintext, num_padding_bytes=0, label="", chain_secret_in=""):
-  header, chain_secret_temp = noise_header(shell_key, sender_key, recvr_pubkey, label, chain_secret_in)
+noise_message(eph_key, sender_key, recvr_pubkey, plaintext, num_padding_bytes=0, label="", chain_secret_in=""):
+  header, chain_secret_temp = noise_header(eph_key, sender_key, recvr_pubkey, label, chain_secret_in)
   ciphertext, chain_secret_out = noise_ciphertext(plaintext, num_padding_bytes, chain_secret_temp, header)
   return header || ciphertext, chain_secret_out 
 }}}
 
 == Notes
- * **Indistinguishability**: Noise521 messages are indistinguishable from random, since the shell public key's X-coordinate has 7 bits of random padding, and is a 521-bit value representing a point on the P-521 curve.  The probability that a randomly chosen 521-bit value is not a valid P-521 X-coordinate is negligible  (< 2^-260).  Noise25519 are indistinguishable from random since ??. 
+ * **Indistinguishability**: Noise521 messages are indistinguishable from random, since the ephemeral public key's X-coordinate has 7 bits of random padding, and is a 521-bit value representing a point on the P-521 curve.  The probability that a randomly chosen 521-bit value is not a valid P-521 X-coordinate is negligible  (< 2^-260).  Noise25519 are indistinguishable from random since ??. 
  * **Message length**: The message length is not encoded, so must be determined by other means (e.g. file length).
- * **Chain secret**: This 32-byte value allows Noise messages and ciphertexts to be chained into connections.   
- * **Shell key**: The shell key encrypt the sender's public key, provides forward secrecy, and randomizes the ciphertext.
+ * **Chain secret**: This 32-byte value allows Noise messages and ciphertexts to be chained into connEections.   
+ * **Ephemeral key**: The ephemeral key encrypts the sender's public key, provides forward secrecy, and randomizes the ciphertext.
  * **Padding bytes**: Noise messages can be padded with up to 4 GB of random data.
 
 [[Home]]
