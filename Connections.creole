@@ -8,7 +8,7 @@ Each connection has a 3-step handshake:
 (The ephemeral public keys can be viewed here as "challenges" requiring the other party to prove knowledge of its private key.)
 
 {{{
-C, S   : Client or Server key
+C, S   : Client or Server long-term key
 C', S' : Client or Server ephemeral key
 Ca, Sa : Authentication data for Client or Server key (certs, tacks, etc.)
 chain_secret_0 : SHA256 hash of any negotiations prior to the handshake
