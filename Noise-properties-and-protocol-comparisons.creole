@@ -6,7 +6,7 @@ One of the main goals of Noise is to provide an alternative to SSL/TLS.  Noise c
 
  * **Low latency handshake**: TLS specifies 2 round trips before clients can begin sending data for a new connection, and 1 RT for a resumed connection.  Noise requires 1 RT for new connections, and 0 RT for resumed connections.
 
- * **Simplicity**: Noise is simpler than TLS.  Noise only has 2 ciphersuites (one optimized for long-term security, and one optimized for speed), and lacks many of the complex and gratuitous features that have resulted in TLS security flaws (e.g. version negotiation, compression, handshake renegotiation, error alerts, etc.). 
+ * **Simplicity**: Noise is simpler than TLS.  Noise only has 2 ciphersuites (one optimized for long-term security, and one optimized for speed), and lacks many of the complex and gratuitous features that have resulted in TLS security flaws (e.g. version negotiation, compression, handshake renegotiation, MAC-then-encrypt, error alerts, etc.). 
 
 == Noise properties in more detail
 
@@ -63,7 +63,7 @@ Noise connections are built out of Noise messages, so inherit the above properti
 
 * **CurveCP**:  CurveCP lacks in-connection forward secrecy and [[resistance to key-compromise impersonation|http://codesinchaos.wordpress.com/2012/09/09/curvecp-1/]] for the server.  Also, a compromised ephemeral client key can be used permanently for [[impersonating the client|http://codesinchaos.wordpress.com/2012/09/09/curvecp-1/]].  CurveCP specifies a 2-round-trip handshake delay on an initial connection or re-connection.  Like NaCl, it only offers a 128-bit security level based on less-standard crypto.
 
-* **TLS**:  TLS is complicated, lacks identity-hiding, lacks in-connection forward secrecy, lacks deniability for the client when authenticating using signatures, and lacks Encrypt-then-MAC encryption.  TLS has a 1-round-trip handshake delay on re-connection.
+* **TLS**:  See above.
 
 * **SSH**: SSH is complicated, lacks deniability for the client when authenticating using signatures, lacks in-connection forward secrecy, and lacks efficient re-connection.
 
