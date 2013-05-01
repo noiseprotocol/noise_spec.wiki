@@ -22,7 +22,7 @@ In addition to providing "handshaking" for Noise connections, Noise messages can
 
  * **Deniable**: The recipient of a Noise message can authenticate the sender, but cannot produce digitally-signed evidence binding the sender to anything.
 
- * **Indistinguishable from random**: Noise messages reveal no information about sender or recipient, or the presence of a Noise message, to an observer who lacks the recipient's private key.
+ * **Identity hiding**: Noise messages reveal no information about the sender or recipient key pairs to an observer who lacks the recipient's private key.
 
  * **256-bit security**: Encrypted traffic may need to remain secure for decades, so Noise offers a ciphersuite designed for 256-bit security ("Noise521").
 
