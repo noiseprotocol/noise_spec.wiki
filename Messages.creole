@@ -31,7 +31,7 @@ struct { opaque x[PUBKEY_SIZE]; } NoisePublicKey;
 
 {{{
 HKDF_expand(PRK, info, output_size):
-  T = "", okm = ""
+  T = "", OKM = ""
   for i in 1 ... ceil(output_size / 32):
     T = HMAC-SHA256(prk,  T || info || byte(i))
     OKM = OKM || T
