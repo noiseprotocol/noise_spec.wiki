@@ -4,13 +4,13 @@ Noise defines two ciphersuites: "Noise521" and "Noise25519":
 SUITE_NAME = "Noise521"
 PUBKEY_SIZE = 66
 MAC_SIZE = 32
-CIPHER(key[32], msg[?]) : AES256-CTR(key, msg, initial_counter = zeros[16]) 
+CIPHER(key[32], msg[]) : AES256-CTR(key, msg, initial_counter = zeros[16]) 
 MAC(key, msg) : HMAC-SHA256(key, msg)
 
 SUITE_NAME = "Noise25519"
 PUBKEY_SIZE = 32
 MAC_SIZE = 16
-CIPHER(key[32], msg[?]) : msg XOR Salsa20(key, zeros[8])
+CIPHER(key[32], msg[]) : msg XOR Salsa20(key, zeros[8])
 MAC(key, msg) : Poly1305_key[0:16](msg, key[16:32])
 }}}
 
