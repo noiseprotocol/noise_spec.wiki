@@ -72,7 +72,7 @@ noise_message(eph_key, sender_key, recvr_pubkey, plaintext, num_padding_bytes=0,
 
 == Code details
  * **k**: This value ensures that both ECDH calculations get mixed together into the "chain_secret_temp" that will be used to encrypt the message's ciphertext.
- * **Key derivation in noise_ciphertext()**: The "chain_secret_in" is expanded into independent keys for the CIPHER and MAC functions.  Additionally, it's used to derive the next chain secret from the MAC.  The chain_secret_out could alternatively been derived alongside the cipher and mac keys.  However, mixing in the MAC serves to prevent cycling or entropy loss due to iterating HKDF_expand for a segmented message or connection.  It also randomizes the chain secret which could have some security value against an attacker who has compromised an earlier chain secret, but hasn't observed all subsequent ciphertexts.
+ * **Key derivation in noise_ciphertext()**: The "chain_secret_in" is expanded into independent keys for the CIPHER and MAC functions.  Additionally, it's used to derive the next chain secret from the MAC.  The chain_secret_out could instead have been derived alongside the cipher and MAC keys.  However, mixing in the MAC serves to prevent cycling or entropy loss due to iterating HKDF_expand for a segmented message or connection.  It also randomizes the chain secret which could have some security benefit against an attacker who has compromised an earlier chain secret, but hasn't observed all subsequent ciphertexts.
 
 [[Home]]
 
