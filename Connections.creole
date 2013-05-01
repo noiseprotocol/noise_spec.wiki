@@ -49,7 +49,7 @@ connection_tag = HKDF_expand(chain_secret_client || chain_secret_server, "connec
 # Failed reconnect
     Client -> Server : C', connection_tag,
                        noise_ciphertext(data, pad, chain_secret_client_old)
-    Client <- Server : noise_message(S', S, C', Sa)                                # outputs chain_secret_1
+    Client <- Server : noise_message(S', S, C', Sa)                           # outputs chain_secret_1
 }}}
 
 === Confirmation
