@@ -51,8 +51,7 @@ noise_header(eph_key, sender_key, recvr_pubkey, label="", chain_secret_in=""):
   mask[PUBKEY_SIZE], k[HASH_SIZE] = HKDF(eph_pubkey, dh1, SUITE_NAME || label || chain_secret_in, 
                                          PUBKEY_SIZE + HASH_SIZE)
   chain_secret_temp               = HKDF(eph_pubkey, dh2, SUITE_NAME || label || k, HASH_SIZE)
-  header = eph_pubkey || (sender_pubkey XOR mask)
-  return header, chain_secret_temp
+  return eph_pubkey || (sender_pubkey XOR mask), chain_secret_temp
 
 noise_ciphertext(plaintext, num_padding_bytes, chain_secret_in, header=""):
   cipher_key[32], mac_key[32], chain_secret_out[HASH_SIZE] = HKDF_expand(chain_secret_in, "ciphertext_kdf", 
@@ -60,8 +59,7 @@ noise_ciphertext(plaintext, num_padding_bytes, chain_secret_in, header=""):
   padding = uint32(num_padding_bytes) || get_random_bytes(num_padding_bytes)
   cipher_out = CIPHER(cipher_key, padding || plaintext)
   mac_out = MAC(mac_key, header || cipher_out)
-  ciphertext = cipher_out || mac_out
-  return ciphertext, chain_secret_out
+  return cipher_out || mac_out, chain_secret_out
 
 noise_message(eph_key, sender_key, recvr_pubkey, plaintext, num_padding_bytes=0, label="", chain_secret_in=""):
   header, chain_secret_temp = noise_header(eph_key, sender_key, recvr_pubkey, label, chain_secret_in)
