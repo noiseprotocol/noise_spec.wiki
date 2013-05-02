@@ -24,6 +24,10 @@ The Curve25519 elliptic curve is used for Noise25519.  This curve offers a 128-b
 === Key generation
 Noise keypairs are normalized following [[draft-jivsov-ecc-compact|http://tools.ietf.org/html/draft-jivsov-ecc-compact]], so that the y-coordinate is the smaller of the 2 possible values for the given x-coordinate (this requires a simple point inversion, half of the time).  This means the public key can be uniquely identified by its x-coordinate.
 
+=== Key validation
+
+The Noise elliptic curves have secure "twists" as shown [[here|http://cr.yp.to/ecdh/curve25519-20060209.pdf]] and [[here|http://www.di.ens.fr/~fouque/pub/fdtc08.pdf]], so validation of public keys is not necessary.  A Noise ECDH can be performed by taking a received X-coordinate and performing a point-scalar multiply without worrying whether this X-coordinate lies on the actual curve or its twist.
+
 === One-pass key exchange for messages
 Noise messages are essentially a "KEM/DEM" encryption of a plaintext, where the "KEM" is supplied by a "one-pass key exchange" protocol.  The one-pass key exchange is performed via a [["one-pass unified model"|http://csrc.nist.gov/publications/nistpubs/800-56A/SP800-56A_Revision1_Mar08-2007.pdf]] ECDH, with the sender's identity (public key) transmitted but hidden under an ECDH-based encryption based on the ephemeral and recipient keys.
 
