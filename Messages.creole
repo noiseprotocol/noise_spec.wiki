@@ -4,14 +4,18 @@ Noise defines two ciphersuites: "Noise521" and "Noise25519":
 SUITE_NAME = "Noise521"
 PUBKEY_SIZE = 66
 MAC_SIZE = 32
+HASH_SIZE = 64
 CIPHER(key[32], plaintext) : AES256-CTR(key, plaintext, initial_counter = zeros[16]) 
 MAC(key, msg) : HMAC-SHA256(key, msg)
+HASH : SHA512
 
 SUITE_NAME = "Noise25519"
 PUBKEY_SIZE = 32
 MAC_SIZE = 16
+HASH_SIZE = 32
 CIPHER(key[32], plaintext) : plaintext XOR Salsa20(key, zeros[8])
 MAC(key, msg) : Poly1305_key[0:16](msg, key[16:32])
+HASH : SHA256
 }}}
 
 == Message Format
@@ -32,29 +36,30 @@ struct { opaque x[PUBKEY_SIZE]; } NoisePublicKey;
 {{{
 HKDF_expand(PRK, info, output_size):
   T = "", OKM = ""
-  for i in 1 ... ceil(output_size / 32):
-    T = HMAC-SHA256(PRK,  T || info || byte(i))
+  for i in 1 ... ceil(output_size / HASH_SIZE):
+    T = HMAC-HASH(PRK,  T || info || byte(i))
     OKM = OKM || T
   return OKM[0 : output_size]
 
 HKDF(salt, IKM, info, output_size):
-  PRK = HMAC-SHA256(salt, IKM)
+  PRK = HMAC-HASH(salt, IKM)
   return HKDF_expand(PRK, info, output_size)
 
 noise_header(eph_key, sender_key, recvr_pubkey, label="", chain_secret_in=""):
   dh1 = ECDH-xcoord(eph_privkey, recvr_pubkey)
   dh2 = ECDH-xcoord(sender_privkey, recvr_pubkey)
-  mask[PUBKEY_SIZE], k[32] = HKDF(eph_pubkey, dh1, SUITE_NAME || label || chain_secret_in, PUBKEY_SIZE + 32)
-  chain_secret_temp        = HKDF(eph_pubkey, dh2, SUITE_NAME || label || k, 32)
+  mask[PUBKEY_SIZE], k[HASH_SIZE] = HKDF(eph_pubkey, dh1, SUITE_NAME || label || chain_secret_in, 
+                                         PUBKEY_SIZE + HASH_SIZE)
+  chain_secret_temp               = HKDF(eph_pubkey, dh2, SUITE_NAME || label || k, HASH_SIZE)
   header = eph_pubkey || (sender_pubkey XOR mask)
   return header, chain_secret_temp
 
 noise_ciphertext(plaintext, num_padding_bytes, chain_secret_in, header=""):
-  cipher_key[32], mac_key[32] = HKDF_expand(chain_secret_in, "ciphertext_kdf", 64)
+  cipher_key[32], mac_key[32], chain_secret_out[HASH_SIZE] = HKDF_expand(chain_secret_in, "ciphertext_kdf", 
+                                                                         64 + HASH_SIZE)
   padding = uint32(num_padding_bytes) || get_random_bytes(num_padding_bytes)
   cipher_out = CIPHER(cipher_key, padding || plaintext)
   mac_out = MAC(mac_key, header || cipher_out)
-  chain_secret_out = HKDF_expand(chain_secret_in, "chain_secret_out" || mac_out, 32)
   return cipher_out || mac_out, chain_secret_out
 
 noise_message(eph_key, sender_key, recvr_pubkey, plaintext, num_padding_bytes=0, label="", chain_secret_in=""):
@@ -72,7 +77,6 @@ noise_message(eph_key, sender_key, recvr_pubkey, plaintext, num_padding_bytes=0,
 
 == Code details
  * **k**: This value ensures that both ECDH calculations get mixed together into the "chain_secret_temp" that will be used to encrypt the message's ciphertext.
- * **Key derivation in noise_ciphertext()**: The "chain_secret_in" is expanded into independent keys for the CIPHER and MAC functions.  Additionally, it's used to derive the next chain secret from the MAC.  The chain_secret_out could instead have been derived alongside the cipher and MAC keys.  However, mixing in the MAC serves to prevent cycling or entropy loss due to iterating HKDF_expand for a segmented message or connection.  It also randomizes the chain secret which could have some security benefit against an attacker who has compromised an earlier chain secret, but hasn't observed all subsequent ciphertexts.
 
 [[Home]]
 
