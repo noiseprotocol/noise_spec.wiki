@@ -1,6 +1,6 @@
 == Noise Messages and Keys
 
-Noise messages contain an ephemeral public key in the clear, and the sender's public key encrypted with the ECDH between the ephemeral and receiver keys.  Following this, there's a payload ciphertext encrypted by a "2-to-1" or "one-pass unified model" ECDH involving the ephemeral, sender, and receiver keys.
+Noise messages contain an ephemeral public key in the clear, and the sender's public key encrypted with the ECDH between the ephemeral and receiver keys.  Following this, there's a payload ciphertext encrypted by a "one-pass unified model" ECDH involving the ephemeral, sender, and receiver keys.
 
 The ephemeral key adds several properties which would not be achieved if Noise messages were based purely on a "static-static" ECDH between the sender and receiver keys:
 * sender forward-secrecy 
