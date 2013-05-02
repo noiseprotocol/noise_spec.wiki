@@ -43,7 +43,7 @@ Noise connections are built out of Noise messages, so inherit the above properti
 
  * **Resistant to key-compromise impersonation**: Even if one party's private key is compromised, the compromised party is still capable of verifying other parties' identities in a Noise connection (which is not the case when authentication relies on a static Diffie-Hellman shared secret, such as a 2-pass Unified Model or CurveCP).
 
- * **Efficient connections**: Handshake computation cost is similar to other protocols with similar properties (e.g. SIGMA-I).  Clients are able to send data after the first round-trip.
+ * **Efficient connections**: Handshake computation cost is similar to protocols with similar properties (e.g. SIGMA-I).  Clients are able to send data after the first round-trip.
 
  * **Efficient re-connections**: When both parties have cached data from a previous connection, re-connection is possible with zero asymmetric operations, and with clients sending data immediately (zero round-trips).
 
