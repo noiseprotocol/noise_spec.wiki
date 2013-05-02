@@ -6,7 +6,7 @@ Noise is a family of two new crypto protocols:
 
 * Noise **connections** could be used for protecting HTTPS or other interactive protocols in place of TLS, CurveCP, SSH, ZRTP, OTR, etc.
 
-Noise connections use Noise messages for an initial handshake.  This use of a message protocol as a "building block" for a connection protocol makes design and implementation simpler.
+Noise connections use Noise messages for an initial handshake.  Using the message protocol as a "building block" for the connection protocol eases design and implementation.
 
 An immediate use-case is distributed backup of TACK private keys using Noise messages.  A more ambitious goal is to replace SSL/TLS with Noise connections.
 
