@@ -26,7 +26,7 @@ Noise keypairs are normalized following [[draft-jivsov-ecc-compact|http://tools.
 
 === Key validation
 
-The Noise elliptic curves have secure "twists" as shown [[here|http://cr.yp.to/ecdh/curve25519-20060209.pdf]] and [[here|http://www.di.ens.fr/~fouque/pub/fdtc08.pdf]], so validation of public keys is not necessary.  A Noise ECDH can be performed by taking a received X-coordinate and performing a point-scalar multiply without worrying whether this X-coordinate lies on the actual curve or its twist.
+Since Curve25519 has a [[secure twist|http://cr.yp.to/ecdh/curve25519-20060209.pdf]], validating Noise25519 public keys is not necessary.  Noise521 public keys MUST be validated by checking that the X-coordinate lies on the P-521 curve (thus not on the curve's twist).  This can be done in the standard way by using the elliptic curve equation and the Legendre symbol:  i.e. check that (x^3 + ax + b) ^ (p-1)/2 = 1 (mod p), where x is the public key's X-coordinate, p is the group order, and "a" and "b" are curve parameters.
 
 === One-pass key exchange for messages
 Noise messages are essentially a "KEM/DEM" encryption of a plaintext, where the "KEM" is supplied by a "one-pass key exchange" protocol.  The one-pass key exchange is performed via a [["one-pass unified model"|http://csrc.nist.gov/publications/nistpubs/800-56A/SP800-56A_Revision1_Mar08-2007.pdf]] ECDH, with the sender's identity (public key) transmitted but hidden under an ECDH-based encryption based on the ephemeral and recipient keys.
