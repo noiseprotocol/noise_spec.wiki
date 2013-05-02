@@ -8,7 +8,7 @@ Perhaps the main goal of Noise is to replace TLS.  Noise connections improve on 
 
 * **Forward secrecy**: Even when TLS is used with ephemeral Diffie-Hellman, its forward secrecy is limited: compromise of an endpoint to an active connection will compromise all previous traffic sent or received by that endpoint, and compromise of session resumption data will compromise all previous connections based on this data.  In contrast, whenever a Noise endpoint sends or receives ciphertext it destroys the keys for that ciphertext.
 
- * **Simplicity**: Noise is simpler than TLS.  Noise only has 2 ciphersuites (one optimized for long-term security, and one optimized for speed).  Noise lacks many of the features that have resulted in TLS security flaws (version and ciphersuite negotiation, compression, renegotiated handshakes, chaining CBC IVs, MAC-then-encrypt, error alerts, etc.). 
+ * **Simplicity**: Noise is simpler than TLS.  Noise only has 2 ciphersuites (one optimized for long-term security, and one optimized for speed).  Noise lacks many features that have resulted in TLS security flaws (version and ciphersuite negotiation, compression, renegotiated handshakes, chaining CBC IVs, MAC-then-encrypt, error alerts, etc.). 
 
  * **All Diffie-Hellman (no signatures)**: Using TLS with ephemeral Diffie-Hellman (or ECDH) requires authentication via signatures (such as RSA or ECDSA).  Noise connections rely entirely on ECDH operations (no signatures).  This simplifies implementation and security analysis, reduces bandwidth, and avoids creating hard-to-deny evidence of who has communicated with who.
 
