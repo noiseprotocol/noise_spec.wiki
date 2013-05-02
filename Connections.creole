@@ -23,8 +23,8 @@ The server's message is chained from any pre-handshake negotiation that may have
 After the handshake the final chain secret is expanded into two, one for each direction.  After this, either side can send Noise ciphertexts.  The ciphertexts sent in each direction are chained sequentially:
 
 {{{
-chain_secret_client = HKDF_expand(chain_secret_2, "chain_secret_client", 32)
-chain_secret_server = HKDF_expand(chain_secret_2, "chain_secret_server", 32)
+chain_secret_client = HKDF_expand(chain_secret_2, "chain_secret_client", HASH_SIZE)
+chain_secret_server = HKDF_expand(chain_secret_2, "chain_secret_server", HASH_SIZE)
 
     Client -> Server : noise_ciphertext(data, pad, chain_secret_client), ...  # outputs new chain_secret_client
     Client <- Server : noise_ciphertext(data, pad, chain_secret_server), ...  # outputs new chain_secret_server 
