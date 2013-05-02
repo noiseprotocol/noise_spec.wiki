@@ -73,7 +73,7 @@ noise_message(eph_key, sender_key, recvr_pubkey, plaintext, num_padding_bytes=0,
  * **Padding bytes**: Noise messages can be padded with up to 4 GB of random data.  The first 32 bits of the decrypted ciphertext encode the number of padding bytes.
 * **Label**: The label allows a Noise message to be bound to some particular application context.  It is used in Noise connections to distinguish the client's message from the server's message.
  * **Segmented messages**: A single Noise message MAY contain multiple following ciphertexts which are all chained together (i.e. the "chain_secret_out" from one "noise_ciphertext()" is the "chain_secret_in" for the next).  This could allow a large message to be broken into smaller pieces which can be authenticated and processed individually.  Determining the length and number of segments in the overall message is left to the application layer.  Chaining of ciphertexts is also used for Noise connections (see next page).
- * **Chain secret input/output**: For a single, non-segmented message, the input/output chain secrets for "noise_message()" are not used.
+ * **Chain secret input/output**: For a single, non-segmented message, the input/output chain secrets for "noise_message()" are not used.  Note that chain secrets are twice as long as the security level (in bits), to avoid collisions.
 
 == Code details
  * **k**: This value ensures that both ECDH calculations get mixed together into the "chain_secret_temp" that will be used to encrypt the message's ciphertext.
