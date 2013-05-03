@@ -2,17 +2,17 @@
 Noise defines two ciphersuites: "Noise521" and "Noise25519":
 {{{
 SUITE_NAME = "Noise521"
-PUBKEY_SIZE = 66
-MAC_SIZE = 32
-HASH_SIZE = 64
+KEY_LEN = 66
+MAC_LEN = 32
+HASH_LEN = 64
 CIPHER(key[32], plaintext) : AES256-CTR(key, plaintext, initial_counter = zeros[16]) 
 MAC(key, msg) : HMAC-SHA256(key, msg)
 HASH : SHA512
 
 SUITE_NAME = "Noise25519"
-PUBKEY_SIZE = 32
-MAC_SIZE = 16
-HASH_SIZE = 32
+KEY_LEN = 32
+MAC_LEN = 16
+HASH_LEN = 32
 CIPHER(key[32], plaintext) : plaintext XOR Salsa20(key, zeros[8])
 MAC(key, msg) : Poly1305_key[0:16](msg, key[16:32])
 HASH : SHA256
@@ -22,48 +22,47 @@ HASH : SHA256
 
 {{{
 struct {
-    opaque eph_pubkey[PUBKEY_SIZE];
-    opaque sender_pubkey_encrypted[PUBKEY_SIZE];
-    opaque ciphertext[4 + padding_size + plaintext_size + MAC_SIZE];
+    opaque eph_pubkey[KEY_LEN];
+    opaque sender_pubkey_encrypted[KEY_LEN];
+    opaque ciphertext[4 + padding_len + plaintext_len + MAC_LEN];
 } NoiseMessage;
 
-struct { opaque d[PUBKEY_SIZE]; } NoisePrivateKey;
-struct { opaque x[PUBKEY_SIZE]; } NoisePublicKey;
+struct { opaque d[KEY_LEN]; } NoisePrivateKey;
+struct { opaque x[KEY_LEN]; } NoisePublicKey;
 }}}
 
 == Message Creation Functions
 
 {{{
-HKDF_expand(PRK, info, output_size):
+HKDF_expand(PRK, info, output_len):
   T = "", OKM = ""
-  for i in 1 ... ceil(output_size / HASH_SIZE):
+  for i in 1 ... ceil(output_len / HASH_LEN):
     T = HMAC-HASH(PRK,  T || info || byte(i))
     OKM = OKM || T
-  return OKM[0 : output_size]
+  return OKM[0 : output_len]
 
-HKDF(salt, IKM, info, output_size):
+HKDF(salt, IKM, info, output_len):
   PRK = HMAC-HASH(salt, IKM)
-  return HKDF_expand(PRK, info, output_size)
+  return HKDF_expand(PRK, info, output_len)
 
 noise_header(eph_key, sender_key, recvr_pubkey, label="", chain_secret_in=""):
   dh1 = ECDH-xcoord(eph_privkey, recvr_pubkey)
   dh2 = ECDH-xcoord(sender_privkey, recvr_pubkey)
-  mask[PUBKEY_SIZE], k[HASH_SIZE] = HKDF(eph_pubkey, dh1, SUITE_NAME || label || chain_secret_in, 
-                                         PUBKEY_SIZE + HASH_SIZE)
-  chain_secret_temp               = HKDF(eph_pubkey, dh2, SUITE_NAME || label || k, HASH_SIZE)
+  mask[KEY_LEN], k[HASH_LEN] = HKDF(eph_pubkey, dh1, SUITE_NAME || label || chain_secret_in, KEY_LEN + HASH_LEN)
+  chain_secret_temp =          HKDF(eph_pubkey, dh2, SUITE_NAME || label || k, HASH_LEN)
   return eph_pubkey || (sender_pubkey XOR mask), chain_secret_temp
 
-noise_ciphertext(plaintext, num_padding_bytes, chain_secret_in, header=""):
-  cipher_key[32], mac_key[32], chain_secret_out[HASH_SIZE] = HKDF_expand(chain_secret_in, "ciphertext_kdf", 
-                                                                         64 + HASH_SIZE)
-  padding = uint32(num_padding_bytes) || get_random_bytes(num_padding_bytes)
+noise_ciphertext(plaintext, padding_len, chain_secret_in, header=""):
+  cipher_key[32], mac_key[32], chain_secret_out[HASH_LEN] = 
+      HKDF_expand(chain_secret_in, "ciphertext_kdf", 64 + HASH_LEN)
+  padding = uint32(padding_len) || get_random_bytes(padding_len)
   cipher_out = CIPHER(cipher_key, padding || plaintext)
   mac_out = MAC(mac_key, header || cipher_out)
   return cipher_out || mac_out, chain_secret_out
 
-noise_message(eph_key, sender_key, recvr_pubkey, plaintext, num_padding_bytes=0, label="", chain_secret_in=""):
+noise_message(eph_key, sender_key, recvr_pubkey, plaintext, padding_len=0, label="", chain_secret_in=""):
   header, chain_secret_temp = noise_header(eph_key, sender_key, recvr_pubkey, label, chain_secret_in)
-  ciphertext, chain_secret_out = noise_ciphertext(plaintext, num_padding_bytes, chain_secret_temp, header)
+  ciphertext, chain_secret_out = noise_ciphertext(plaintext, padding_len, chain_secret_temp, header)
   return header || ciphertext, chain_secret_out 
 }}}
 
