@@ -2,19 +2,19 @@
 
 Noise is a family of two new crypto protocols:
 
-* Noise **messages** could be used for protecting files or emails in place of OpenPGP, NaCl, KeyCzar, etc.
+* Noise **boxes** could be used for protecting files or emails in place of OpenPGP, NaCl, KeyCzar, etc.
 
-* Noise **connections** could be used for protecting HTTPS or other interactive protocols in place of TLS, CurveCP, SSH, ZRTP, OTR, etc.
+* Noise **pipes** could be used for protecting HTTPS or other interactive protocols in place of TLS, CurveCP, SSH, ZRTP, OTR, etc.
 
-Noise connections use Noise messages for an initial handshake.  Using the message protocol as a "building block" for the connection protocol eases design and implementation.
+Noise pipes use Noise boxes for an initial handshake.  Using the box protocol as a "building block" for the pipe protocol eases design and implementation.
 
-An immediate use-case is distributed backup of TACK private keys using Noise messages.  A more ambitious goal is to replace SSL/TLS with Noise connections.
+An immediate use-case is distributed backup of TACK private keys using Noise boxes.  A more ambitious goal is to replace SSL/TLS with Noise pipes.
 
 ==Table of Contents
 * [[Noise properties and protocol comparisons]]
 * [[Overview]]
-* [[Messages]]
-* [[Connections]]
+* [[Boxes]]
+* [[Pipes]]
 * [[Signatures]]
 * [[Command-line tool]]
 
