@@ -1,10 +1,10 @@
-== Noise Messages and Keys
+== Noise Boxes and Keys
 
-Noise messages contain an ephemeral public key in the clear, and the sender's public key encrypted using the ECDH between the ephemeral and receiver keys.  
+Noise boxes contain an ephemeral public key in the clear, and the sender's public key encrypted using the ECDH between the ephemeral and receiver keys.  
 
 Following this, there's a payload ciphertext encrypted using both the (ephemeral, receiver) ECDH and a (sender, receiver) ECDH.  This is known as a a "one-pass unified model" key exchange.
 
-The ephemeral key adds several properties which would not be achieved if Noise messages were based purely on the static (sender, receiver) ECDH:
+The ephemeral key adds several properties which would not be achieved if Noise boxes were based purely on the static (sender, receiver) ECDH:
 * sender forward-secrecy 
 * sender identity-hiding
 * randomization of the ciphertext  
@@ -30,13 +30,13 @@ Noise keypairs are normalized following [[draft-jivsov-ecc-compact|http://tools.
 
 Since Curve25519 has a [[secure twist|http://cr.yp.to/ecdh/curve25519-20060209.pdf]], validating received Noise25519 public keys is not necessary.  Noise521 public keys MUST be validated by checking that the X-coordinate lies on the P-521 curve (thus not on the curve's twist).  This can be done in the standard way by using the elliptic curve equation and the Legendre symbol:  i.e. check that (x^3 + ax + b) ^ ((p-1)/2) = 1 (mod p), where x is the public key's X-coordinate, p is the group order, and "a" and "b" are curve parameters.
 
-=== One-pass key exchange for messages
-Noise messages are essentially a "KEM/DEM" encryption of a plaintext, where the "KEM" is supplied by a "one-pass key exchange" protocol.  The one-pass key exchange is performed via a [["one-pass unified model"|http://csrc.nist.gov/publications/nistpubs/800-56A/SP800-56A_Revision1_Mar08-2007.pdf]] ECDH, with the sender's identity (public key) transmitted but hidden under an ECDH-based encryption based on the ephemeral and recipient keys.
+=== One-pass key exchange for boxes
+Noise boxes are essentially a "KEM/DEM" encryption of a plaintext, where the "KEM" is supplied by a "one-pass key exchange" protocol.  The one-pass key exchange is performed via a [["one-pass unified model"|http://csrc.nist.gov/publications/nistpubs/800-56A/SP800-56A_Revision1_Mar08-2007.pdf]] ECDH, with the sender's identity (public key) transmitted but hidden under an ECDH-based encryption based on the ephemeral and recipient keys.
 
-=== Two-pass key agreement for connections
-Noise connections begin with a "handshake" (similar to an SSL/TLS handshake) that is essentially a 2-pass key agreement protocol.  The handshake is performed via an exchange of Noise messages.  The resulting protocol is similar to the variant of "Protocol 1" from [[Kudla and Paterson|http://www.isg.rhul.ac.uk/~kp/ModularProofs.pdf]] where forward-secrecy is added via a DH calculation between the two ephemeral keys (see [[Connections|Connections]] for details).  This can also be seen as a forward-secrecy variant of "Protocol 4" from [[Blake-Wilson, Johnson, and Menezes|http://citeseerx.ist.psu.edu/viewdoc/summary?doi=10.1.1.25.387]], or a forward-secrecy variant of MTI/AO.  Unlike all these protocols, however, the parties' identities are exchanged but are encrypted, accomplishing "identity-hiding" in the style of [[SIGMA-I|http://www.iacr.org/cryptodb/archive/2003/CRYPTO/1495/1495.pdf]]. However, since signatures are not used, Noise offers smaller messages, simpler cryptography, and stronger deniability than SIGMA-I.  
+=== Two-pass key agreement for pipes
+Noise pipes begin with a "handshake" (similar to an SSL/TLS handshake) that is essentially a 2-pass key agreement protocol.  The handshake is performed via an exchange of Noise boxes.  The resulting protocol is similar to the variant of "Protocol 1" from [[Kudla and Paterson|http://www.isg.rhul.ac.uk/~kp/ModularProofs.pdf]] where forward-secrecy is added via a DH calculation between the two ephemeral keys (see [[Connections|Connections]] for details).  This can also be seen as a forward-secrecy variant of "Protocol 4" from [[Blake-Wilson, Johnson, and Menezes|http://citeseerx.ist.psu.edu/viewdoc/summary?doi=10.1.1.25.387]], or a forward-secrecy variant of MTI/AO.  Unlike all these protocols, however, the parties' identities are exchanged but are encrypted, accomplishing "identity-hiding" in the style of [[SIGMA-I|http://www.iacr.org/cryptodb/archive/2003/CRYPTO/1495/1495.pdf]]. However, since signatures are not used, Noise offers smaller messages, simpler cryptography, and stronger deniability than SIGMA-I.  
 
-Stepping back, the Noise handshake can be viewed as a fusion of the "implicitly authenticated" key exchange approach that has led to "Protocol 1", and the "identity-hiding" idea that has previously only been realized for "explicitly-authenticated" key exchanges (i.e. SIGMA-I).
+Stepping back, the Noise handshake can be viewed as combining the "implicitly authenticated" key exchange approach that has led to "Protocol 1", and the "identity-hiding" idea that has previously only been realized for "explicitly-authenticated" key exchanges (i.e. SIGMA-I).
 
 === KDF
 Key derivation from ECDH values is accomplished using [[HKDF|http://tools.ietf.org/html/rfc5869]].
@@ -57,4 +57,4 @@ EC-Schnorr signatures are used instead of ECDSA because Schnorr has better secur
 
 [[Home]]
 
-[[Next (Messages)|Messages]]
+[[Next (Boxes)|Boxes]]
