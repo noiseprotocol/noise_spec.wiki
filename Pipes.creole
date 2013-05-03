@@ -34,31 +34,31 @@ chain_secret_server = HKDF_expand(chain_secret_2, "chain_secret_server", HASH_LE
 
 A client or server MAY choose to cache the value (chain_secret_client, chain_secret_server), to support zero-round-trip reconnects.
 
-To attempt a reconnect, a client sends a "connection tag" identifying the connection it is attempting to reconnect, and a "presumptive ciphertext" that is chained from the old chain_secret_client.  If the server accepts the presumptive ciphertext, then it responds with a ciphertext chained from the old chain_secret_server, and the handshake is skipped.  
+To attempt a reconnect, a client sends a "pipe tag" identifying the pipe it is attempting to reconnect, and a "presumptive ciphertext" that is chained from the old chain_secret_client.  If the server accepts the presumptive ciphertext, then it responds with a ciphertext chained from the old chain_secret_server, and the handshake is skipped.  
 
 The client will try to decrypt the ciphertext to see if reconnection succeeded (thus, an eavesdropper cannot tell whether reconnection succeeded or not).
 
 {{{
-connection_tag = HKDF_expand(chain_secret_client || chain_secret_server, "connection_tag", 16)
+pipe_tag = HKDF_expand(chain_secret_client || chain_secret_server, "pipe_tag", 16)
 
 # Successful reconnect
-    Client -> Server : C', connection_tag,
+    Client -> Server : C', pipe_tag,
                        noise_ciphertext(data, pad, chain_secret_client_old)   # outputs new chain_secret_client
     Client <- Server : noise_ciphertext(data, pad, chain_secret_server_old)   # outputs new chain_secret_server
 
 # Failed reconnect
-    Client -> Server : C', connection_tag,
+    Client -> Server : C', pipe_tag,
                        noise_ciphertext(data, pad, chain_secret_client_old)
     Client <- Server : noise_message(S', S, C', Sa)                           # outputs chain_secret_1
 }}}
 
 === Confirmation
 
-The connection is "confirmed" for the server after it verifies the final handshake message.  The connection is "confirmed" for the client after it verifies the first server-sent, post-handshake ciphertext.  Only once the connection is confirmed for a party does that party know that its partner has executed the handshake succesfully.
+The pipe is "confirmed" for the server after it verifies the final handshake message.  The pipe is "confirmed" for the client after it verifies the first server-sent, post-handshake ciphertext.  Only once the pipe is confirmed for a party does that party know that its partner has executed the handshake succesfully.
 
-=== Connection close and errors
+=== Pipe close and errors
 
-There is no way to signal errors to the other party.  Upon detecting an error (e.g. MAC failure), a Noise endpoint SHOULD simply close the underlying connection and delete all chain secrets.
+There is no way to signal errors to the other party.  Upon detecting an error (e.g. MAC failure), a Noise endpoint SHOULD simply close the underlying pipe and delete all chain secrets.
 
 To cause the other party to also delete its chain secrets, a party MAY simply trigger an error (for example, send a zero-length message or ciphertext).
 
@@ -72,7 +72,7 @@ The handshake adds 1 round-trip before the client can send data.
 == Profiles
 
 === TCP
-When used with TCP, each public key, message, connection tag, and ciphertext is prefixed with a bigendian uint32 specifying the following structure's length in bytes.
+When used with TCP, each public key, message, pipe tag, and ciphertext is prefixed with a bigendian uint32 specifying the following structure's length in bytes.
 
 The high bit is set on the length field for the client's first structure (the ephemeral public key) to indicate reconnection is being attempted.
 === TLS
@@ -81,20 +81,20 @@ A client can advertise Noise support in a TLS handshake by sending either or bot
 {{{
 struct Noise521ClientExtension {
   opaque client_eph_pubkey[66];
-  opaque connection_tag<0...16>;               # may be empty
+  opaque pipe_tag<0...16>;                     # may be empty
   opaque presumptive_ciphertext<0...16384>;    # may be empty
 };
 
 struct Noise25519ClientExtension {
   opaque client_eph_pubkey[32];
-  opaque connection_tag<0...16>;               # may be empty
+  opaque pipe_tag<0...16>;                     # may be empty
   opaque presumptive_ciphertext<0...16384>;    # may be empty
 };
 }}}
 
-To accept the Noise connection, the server responds with an empty "noise521" or "noise25519" ServerHello extension.  The client and server will then send syntactically-valid data to complete the TLS handshake, but will ignore the Finished messages.  Every subsequent TLS record will be a Noise message or ciphertext.  The chain_secret_0 is set to a hash of the ClientHello message.
+To accept the Noise pipe, the server responds with an empty "noise521" or "noise25519" ServerHello extension.  The client and server will then send syntactically-valid data to complete the TLS handshake, but will ignore the Finished messages.  Every subsequent TLS record will be a Noise box or ciphertext.  The chain_secret_0 is set to a hash of the ClientHello message.
 
-The ciphertext payload of the handshake messages will contain a list of TLS Extensions, allowing the server to present certificates, tacks, next_proto values, etc., and allowing the client to select a next_proto or other values.
+The ciphertext payload of the handshake boxes will contain a list of TLS Extensions, allowing the server to present certificates, tacks, next_proto values, etc., and allowing the client to select a next_proto or other values.
 
 The client SHOULD use a different long-term key for each web origin, which webservers can take into account for client authentication, binding into cookies, etc. (similar to the ChannelID or Origin-Bound Certificates proposals).
 
