@@ -49,7 +49,7 @@ noise_header(eph_key, sender_key, recvr_pubkey, label="", chain_secret_in=""):
   dh1 = ECDH-xcoord(eph_privkey, recvr_pubkey)
   dh2 = ECDH-xcoord(sender_privkey, recvr_pubkey)
   mask[KEY_LEN], k[HASH_LEN] = HKDF(eph_pubkey, dh1, SUITE_NAME || label || chain_secret_in, KEY_LEN + HASH_LEN)
-  chain_secret_temp =          HKDF(eph_pubkey, dh2, SUITE_NAME || label || k, HASH_LEN)
+  chain_secret_temp          = HKDF(eph_pubkey, dh2, SUITE_NAME || label || k, HASH_LEN)
   return eph_pubkey || (sender_pubkey XOR mask), chain_secret_temp
 
 noise_ciphertext(plaintext, padding_len, chain_secret_in, header=""):
