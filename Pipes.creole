@@ -1,6 +1,6 @@
 == Core Protocol
 
-Each connection has a 3-step handshake:
+Each pipe has a 3-step handshake:
  * The client sends an ephemeral public key.
  * The server sends a Noise message encrypted to the client's ephemeral key.
  * The client sends a Noise message encrypted to the server's ephemeral key.  
