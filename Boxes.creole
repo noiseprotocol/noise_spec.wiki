@@ -18,20 +18,20 @@ MAC(key, msg) : Poly1305_key[0:16](msg, key[16:32])
 HASH : SHA256
 }}}
 
-== Message Format
+== Box Format
 
 {{{
 struct {
     opaque eph_pubkey[KEY_LEN];
     opaque sender_pubkey_encrypted[KEY_LEN];
     opaque ciphertext[4 + padding_len + plaintext_len + MAC_LEN];
-} NoiseMessage;
+} NoiseBox;
 
 struct { opaque d[KEY_LEN]; } NoisePrivateKey;
 struct { opaque x[KEY_LEN]; } NoisePublicKey;
 }}}
 
-== Message Creation Functions
+== Box Creation Functions
 
 {{{
 HKDF_expand(PRK, info, output_len):
@@ -59,17 +59,17 @@ noise_ciphertext(plaintext, padding_len, chain_secret_in, header=""):
   mac_out = MAC(mac_key, header || cipher_out)
   return cipher_out || mac_out, chain_secret_out
 
-noise_message(eph_key, sender_key, recvr_pubkey, plaintext, padding_len=0, label="", chain_secret_in=""):
+noise_box(eph_key, sender_key, recvr_pubkey, plaintext, padding_len=0, label="", chain_secret_in=""):
   header, chain_secret_temp = noise_header(eph_key, sender_key, recvr_pubkey, label, chain_secret_in)
   ciphertext, chain_secret_out = noise_ciphertext(plaintext, padding_len, chain_secret_temp, header)
   return header || ciphertext, chain_secret_out 
 }}}
 
 == Notes
- * **Message length**: The message length is not encoded, so must be determined by other means (e.g. file length).
- * **Padding bytes**: Noise messages can be padded with up to 4 GB of random data.  The first 32 bits of the decrypted ciphertext encode the number of padding bytes.
-* **Label**: The label allows a Noise message to be bound to some particular application context.  It is used in Noise connections to distinguish the client's message from the server's message.
- * **Segmented messages**: A single Noise message MAY contain multiple following ciphertexts which are all chained together (i.e. the "chain_secret_out" from one "noise_ciphertext()" is the "chain_secret_in" for the next).  This could allow a large message to be broken into smaller pieces which can be authenticated and processed individually.  Determining the length and number of segments in the overall message is left to the application layer.  Chaining of ciphertexts is also used for Noise connections (see next page).
+ * **Box length**: The box length is not encoded, so must be determined by other means (e.g. file length).
+ * **Padding bytes**: Noise boxes can be padded with up to 4 GB of random data.  The first 32 bits of the decrypted ciphertext encode the number of padding bytes.
+* **Label**: The label allows a Noise box to be bound to some particular application context.  It is used in Noise pipes to distinguish the client's box from the server's box.
+ * **Segmented boxes**: A single Noise box MAY contain multiple following ciphertexts which are all chained together (i.e. the "chain_secret_out" from one "noise_ciphertext()" is the "chain_secret_in" for the next).  This could allow a large box to be broken into smaller pieces which can be authenticated and processed individually.  Determining the length and number of segments in the overall box is left to the application layer.  Chaining of ciphertexts is also used for Noise pipes (see next page).
  * **Chain secret input/output**: For a single, non-segmented message, the input/output chain secrets for "noise_message()" are not used.  Note that chain secrets are twice as long as the security level (in bits), to avoid collisions.
 
 == Code details
@@ -77,4 +77,4 @@ noise_message(eph_key, sender_key, recvr_pubkey, plaintext, padding_len=0, label
 
 [[Home]]
 
-[[Next (Connections)|Connections]]
+[[Next (Pipes)|Pipes]]
