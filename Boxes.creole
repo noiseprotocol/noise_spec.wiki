@@ -48,8 +48,8 @@ HKDF(salt, IKM, info, output_len):
 noise_header(eph_key, sender_key, recvr_pubkey, chain_secret_in=""):
   dh1 = ECDH-xcoord(eph_privkey, recvr_pubkey)
   dh2 = ECDH-xcoord(sender_privkey, recvr_pubkey)
-  mask[KEY_LEN], t[HASH_LEN] = HKDF(eph_pubkey, dh1, SUITE_NAME || chain_secret_in, KEY_LEN + HASH_LEN)
-  chain_secret_temp          = HKDF(eph_pubkey, dh2, SUITE_NAME || t, HASH_LEN)
+  mask[KEY_LEN], k[HASH_LEN] = HKDF(eph_pubkey, dh1, SUITE_NAME || chain_secret_in, KEY_LEN + HASH_LEN)
+  chain_secret_temp          = HKDF(eph_pubkey, dh2, SUITE_NAME || k, HASH_LEN)
   return eph_pubkey || (sender_pubkey XOR mask), chain_secret_temp
 
 noise_ciphertext(plaintext, padding_len, chain_secret_in, header=""):
@@ -72,7 +72,7 @@ noise_box(eph_key, sender_key, recvr_pubkey, plaintext, padding_len=0, chain_sec
  * **Chain secret input/output**: For a single, non-segmented message, the input/output chain secrets for "noise_message()" are not used.  Note that chain secrets are twice as long as the security level (in bits), to avoid collisions.
 
 == Code details
- * **t**: This value ensures that both ECDH calculations get mixed together into the "chain_secret_temp" that will be used to encrypt the message's ciphertext.
+ * **k**: This value ensures that both ECDH calculations get mixed together into the "chain_secret_temp" that will be used to encrypt the message's ciphertext.
 
 [[Home]]
 
