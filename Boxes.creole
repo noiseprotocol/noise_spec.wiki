@@ -6,7 +6,7 @@ KEY_LEN = 66
 MAC_LEN = 32
 HASH_LEN = 64
 CIPHER(key[32], plaintext) : AES256-CTR(key, plaintext, initial_counter = zeros[16]) 
-MAC(key, msg) : HMAC-SHA256(key, msg)
+MAC(key, msg) : HMAC-SHA512(key, msg)
 HASH : SHA512
 
 SUITE_NAME = "Noise25519"
