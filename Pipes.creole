@@ -14,8 +14,8 @@ Ca, Sa : Authentication data for Client or Server key (certs, tacks, etc.)
 chain_secret_0 : SHA256 hash of any negotiations prior to the handshake
 
     Client -> Server : C'
-    Client <- Server : noise_message(S', S, C', Sa, "h1", chain_secret_0)   # outputs chain_secret_1
-    Client -> Server : noise_message(C', C, S', Ca, "h2", chain_secret_1)   # outputs chain_secret_2
+    Client <- Server : noise_message(S', S, C', Sa, chain_secret_0)   # outputs chain_secret_1
+    Client -> Server : noise_message(C', C, S', Ca, chain_secret_1)   # outputs chain_secret_2
 }}}
 
 The server's message is chained from any pre-handshake negotiation that may have been performed, to prevent rollback or similar attacks (for example, a client may offer support for both Noise521 and Noise25519, and want to ensure a MITM has not stripped out its Noise521 offer).  The client's message is chained from the server's message.  The client's ephemeral public key can be omitted from the client's Noise message, as that public key was already sent in the first step.
@@ -34,22 +34,22 @@ chain_secret_server = HKDF_expand(chain_secret_2, "chain_secret_server", HASH_LE
 
 A client or server MAY choose to cache the value (chain_secret_client, chain_secret_server), to support zero-round-trip reconnects.
 
-To attempt a reconnect, a client sends a "pipe tag" identifying the pipe it is attempting to reconnect, and a "presumptive ciphertext" that is chained from the old chain_secret_client.  If the server accepts the presumptive ciphertext, then it responds with a ciphertext chained from the old chain_secret_server, and the handshake is skipped.  
+To attempt a reconnect, a client sends a "pipe label" identifying the pipe it is attempting to reconnect, and a "presumptive ciphertext" that is chained from the old chain_secret_client.  If the server accepts the presumptive ciphertext, then it responds with a ciphertext chained from the old chain_secret_server, and the handshake is skipped.  
 
 The client will try to decrypt the ciphertext to see if reconnection succeeded (thus, an eavesdropper cannot tell whether reconnection succeeded or not).
 
 {{{
-pipe_tag = HKDF_expand(chain_secret_client || chain_secret_server, "pipe_tag", 16)
+pipe_label = HKDF_expand(chain_secret_client || chain_secret_server, "pipe_label", 16)
 
 # Successful reconnect
-    Client -> Server : C', pipe_tag,
+    Client -> Server : C', pipe_label,
                        noise_ciphertext(data, pad, chain_secret_client_old)   # outputs new chain_secret_client
     Client <- Server : noise_ciphertext(data, pad, chain_secret_server_old)   # outputs new chain_secret_server
 
 # Failed reconnect
-    Client -> Server : C', pipe_tag,
+    Client -> Server : C', pipe_label,
                        noise_ciphertext(data, pad, chain_secret_client_old)
-    Client <- Server : noise_message(S', S, C', Sa)                           # outputs chain_secret_1
+    Client <- Server : noise_message(S', S, C', Sa, chain_secret_0)           # outputs chain_secret_1
 }}}
 
 === Confirmation
@@ -72,7 +72,7 @@ The handshake adds 1 round-trip before the client can send data.
 == Profiles
 
 === TCP
-When used with TCP, each public key, message, pipe tag, and ciphertext is prefixed with a bigendian uint32 specifying the following structure's length in bytes.
+When used with TCP, each public key, message, pipe label, and ciphertext is prefixed with a bigendian uint32 specifying the following structure's length in bytes.
 
 The high bit is set on the length field for the client's first structure (the ephemeral public key) to indicate reconnection is being attempted.
 === TLS
@@ -81,13 +81,13 @@ A client can advertise Noise support in a TLS handshake by sending either or bot
 {{{
 struct Noise521ClientExtension {
   opaque client_eph_pubkey[66];
-  opaque pipe_tag<0...16>;                     # may be empty
+  opaque pipe_label<0...16>;                     # may be empty
   opaque presumptive_ciphertext<0...16384>;    # may be empty
 };
 
 struct Noise25519ClientExtension {
   opaque client_eph_pubkey[32];
-  opaque pipe_tag<0...16>;                     # may be empty
+  opaque pipe_label<0...16>;                     # may be empty
   opaque presumptive_ciphertext<0...16384>;    # may be empty
 };
 }}}
