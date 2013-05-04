@@ -45,11 +45,11 @@ HKDF(salt, IKM, info, output_len):
   PRK = HMAC-HASH(salt, IKM)
   return HKDF_expand(PRK, info, output_len)
 
-noise_header(eph_key, sender_key, recvr_pubkey, label="", chain_secret_in=""):
+noise_header(eph_key, sender_key, recvr_pubkey, chain_secret_in=""):
   dh1 = ECDH-xcoord(eph_privkey, recvr_pubkey)
   dh2 = ECDH-xcoord(sender_privkey, recvr_pubkey)
-  mask[KEY_LEN], k[HASH_LEN] = HKDF(eph_pubkey, dh1, SUITE_NAME || label || chain_secret_in, KEY_LEN + HASH_LEN)
-  chain_secret_temp          = HKDF(eph_pubkey, dh2, SUITE_NAME || label || k, HASH_LEN)
+  mask[KEY_LEN], k[HASH_LEN] = HKDF(eph_pubkey, dh1, SUITE_NAME || chain_secret_in, KEY_LEN + HASH_LEN)
+  chain_secret_temp          = HKDF(eph_pubkey, dh2, SUITE_NAME || k, HASH_LEN)
   return eph_pubkey || (sender_pubkey XOR mask), chain_secret_temp
 
 noise_ciphertext(plaintext, padding_len, chain_secret_in, header=""):
@@ -59,8 +59,8 @@ noise_ciphertext(plaintext, padding_len, chain_secret_in, header=""):
   mac_out = MAC(mac_key, header || cipher_out)
   return cipher_out || mac_out, chain_secret_out
 
-noise_box(eph_key, sender_key, recvr_pubkey, plaintext, padding_len=0, label="", chain_secret_in=""):
-  header, chain_secret_temp = noise_header(eph_key, sender_key, recvr_pubkey, label, chain_secret_in)
+noise_box(eph_key, sender_key, recvr_pubkey, plaintext, padding_len=0, chain_secret_in=""):
+  header, chain_secret_temp = noise_header(eph_key, sender_key, recvr_pubkey, chain_secret_in)
   ciphertext, chain_secret_out = noise_ciphertext(plaintext, padding_len, chain_secret_temp, header)
   return header || ciphertext, chain_secret_out 
 }}}
@@ -68,7 +68,6 @@ noise_box(eph_key, sender_key, recvr_pubkey, plaintext, padding_len=0, label="",
 == Notes
  * **Box length**: The box length is not encoded, so must be determined by other means (e.g. file length).
  * **Padding bytes**: Noise boxes can be padded with up to 4 GB of random data.  The first 32 bits of the decrypted ciphertext encode the number of padding bytes.
-* **Label**: The label allows a Noise box to be bound to some particular application context.  It is used in Noise pipes to distinguish the client's box from the server's box.
  * **Segmented boxes**: A single Noise box MAY contain multiple following ciphertexts which are all chained together (i.e. the "chain_secret_out" from one "noise_ciphertext()" is the "chain_secret_in" for the next).  This could allow a large box to be broken into smaller pieces which can be authenticated and processed individually.  Determining the length and number of segments in the overall box is left to the application layer.  Chaining of ciphertexts is also used for Noise pipes (see next page).
  * **Chain secret input/output**: For a single, non-segmented message, the input/output chain secrets for "noise_message()" are not used.  Note that chain secrets are twice as long as the security level (in bits), to avoid collisions.
 
