@@ -25,6 +25,10 @@ chain_secret_server = HKDF_expand(chain_secret_2, "chain_secret_server", HASH_LE
   Client <- Server : noise_ciphertext(data, pad_len, chain_secret_server), ...  # updates chain_secret_server 
 }}}
 
+=== Confirmation
+
+The pipe is "confirmed" for the server after it verifies the client's handshake box.  The pipe is "confirmed" for the client after it verifies the first server-sent, post-handshake ciphertext.  Only once the pipe is confirmed for a party does that party receive a security guarantee that its partner has performed the other side of the pipe protocol.
+
 === Resumption
 
 Both parties may cache the chain secrets to support pipe resumption.
@@ -43,10 +47,6 @@ pipe_label = HKDF_expand(chain_secret_client || chain_secret_server, "pipe_label
   Client <- Server : noise_box(S', S, C', Sa)
   Client -> Server : noise_box(C', C, S', Ca, chain_secret_1)
 }}}
-
-=== Confirmation
-
-The pipe is "confirmed" for the server after it verifies the final handshake box.  The pipe is "confirmed" for the client after it verifies the first server-sent, post-handshake ciphertext.  Only once the pipe is confirmed for a party does that party know that its partner has executed the handshake succesfully.
 
 === Pipe close and errors
 
