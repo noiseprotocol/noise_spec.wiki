@@ -11,7 +11,7 @@ The ephemeral public keys can be viewed as "challenges" requiring the other part
 C, S   : Client or Server long-term key
 C', S' : Client or Server ephemeral key
 Ca, Sa : Authentication data for Client or Server key (certs, tacks, etc.)
-chain_secret_0 : SHA256 hash of any negotiations prior to the handshake
+chain_secret_0 : HASH("noise_pipe" || pre_handshake_negotiation_data)
 
     Client -> Server : C'
     Client <- Server : noise_box(S', S, C', Sa, chain_secret_0)   # outputs chain_secret_1
