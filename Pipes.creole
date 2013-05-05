@@ -8,9 +8,9 @@ Each pipe has a 3-step handshake:
 The ephemeral public keys can be viewed as "challenges" requiring the other party to prove knowledge of its private key.  The Noise boxes can contain ciphertext payloads of certificates, tacks, etc. pertaining to the long-term public keys.
 
 {{{
-C, S           : Client or Server long-term key
-C', S'         : Client or Server ephemeral key
-Ca, Sa         : Authentication data for Client or Server key (certs, tacks, etc.)
+C, S   : Client or Server long-term key
+C', S' : Client or Server ephemeral key
+Ca, Sa : Authentication data for Client or Server key (certs, tacks, etc.)
 
     Client -> Server : C'
     Client <- Server : noise_box(S', S, C', Sa)                   # outputs chain_secret_1
@@ -48,7 +48,7 @@ pipe_label = HKDF_expand(chain_secret_client || chain_secret_server, "pipe_label
 # Failed reconnect
     Client -> Server : C', pipe_label,
                        noise_ciphertext(data, pad, chain_secret_client_old)
-    Client <- Server : noise_box(S', S, C', Sa, chain_secret_0)               # outputs chain_secret_1
+    Client <- Server : noise_box(S', S, C', Sa)                               # outputs chain_secret_1
 }}}
 
 === Confirmation
