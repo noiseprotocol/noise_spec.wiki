@@ -29,30 +29,32 @@ chain_secret_server = HKDF_expand(chain_secret_2, "chain_secret_server", HASH_LE
 
 The pipe is "confirmed" for the server after it verifies the client's handshake box.  The pipe is "confirmed" for the client after it verifies the first server-sent, post-handshake ciphertext.  Only once the pipe is confirmed for a party does that party receive a security guarantee that its partner has performed the other side of the pipe protocol.
 
+=== Error handling
+
+If the underlying connection is closed (e.g. TCP connection close), a Noise party may cache or delete the chain secrets.
+
+If any other error is detected, the party should delete the chain secrets, send an error indication to the other party, then close the connection.
+
+Upon receiving an error indication, a party should delete its chain secrets, then close the connection.
+
 === Resumption
 
 Both parties may cache the chain secrets to support pipe resumption.
 
-To attempt a resumption, a client sends a "pipe label" identifying the pipe it is attempting to resume, and a "presumptive ciphertext" chained from the cached chain_secret_client.  If the server accepts the presumptive ciphertext, then it may respond with a ciphertext chained from the cached chain_secret_server, in which case the handshake is skipped.
+To attempt a resumption, a client sends a "pipe label" identifying the pipe it is attempting to resume, and a "presumptive ciphertext" chained from the cached chain_secret_client.  If the server accepts the presumptive ciphertext, then it responds with a ciphertext chained from the cached chain_secret_server, in which case the handshake is skipped.
 
 {{{
 pipe_label = HKDF_expand(chain_secret_client || chain_secret_server, "pipe_label", 16)
 
 # Successful resumption
-  Client -> Server : C', pipe_label, noise_ciphertext(data, pad, chain_secret_client)
+  Client -> Server : C', pipe_label, noise_ciphertext(data, pad_len, chain_secret_client)
   Client <- Server : noise_ciphertext(data, pad, chain_secret_server)
 
 # Failed resumption
-  Client -> Server : C', pipe_label, noise_ciphertext(data, pad, chain_secret_client)
+  Client -> Server : C', pipe_label, noise_ciphertext(data, pad_len, chain_secret_client)
   Client <- Server : noise_box(S', S, C', Sa)
   Client -> Server : noise_box(C', C, S', Ca, chain_secret_1)
 }}}
-
-=== Pipe close and errors
-
-There is no way to signal errors to the other party.  Upon detecting an error (e.g. MAC failure), a Noise endpoint SHOULD simply close the underlying pipe and delete all chain secrets.
-
-To cause the other party to also delete its chain secrets, a party MAY simply trigger an error (for example, send a zero-length box or ciphertext).
 
 === Performance notes
 If a successful reconnect is performed, then no ECDH operations and no round-trips are added.  Otherwise:
