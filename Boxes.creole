@@ -34,22 +34,23 @@ struct { opaque x[KEY_LEN]; } NoisePublicKey;
 == Box Creation Functions
 
 {{{
-HKDF_expand(prk, info, output_len):
+HKDF_expand(prk, extra_info, output_len):
   t = "", okm = ""
+  info = NOISE_SUITE || extra_info
   for i in 1 ... ceil(output_len / HASH_LEN):
     t = HMAC-HASH(PRK,  t || info || byte(i))
     okm = okm || t
   return okm[0 : output_len]
 
-HKDF(salt, ikm, info, output_len):
+HKDF(salt, ikm, extra_info, output_len):
   prk = HMAC-HASH(salt, ikm)
-  return HKDF_expand(prk, info, output_len)
+  return HKDF_expand(prk, SUITE_NAME || extra_info, output_len)
 
 noise_header(eph_key, sender_key, recvr_pubkey, chain_secret_in=""):
   dh1 = ECDH-xcoord(eph_privkey, recvr_pubkey)
   dh2 = ECDH-xcoord(sender_privkey, recvr_pubkey)
-  s1[HASH_LEN], mask[KEY_LEN] = HKDF(eph_pubkey, dh1, SUITE_NAME || chain_secret_in, HASH_LEN + KEY_LEN)
-  s2[HASH_LEN]                = HKDF(eph_pubkey, dh2, SUITE_NAME || s1, HASH_LEN)
+  s1[HASH_LEN], mask[KEY_LEN] = HKDF(eph_pubkey, dh1, chain_secret_in, HASH_LEN + KEY_LEN)
+  s2[HASH_LEN]                = HKDF(eph_pubkey, dh2, s1, HASH_LEN)
   return eph_pubkey || (sender_pubkey XOR mask), s2
 
 noise_ciphertext(plaintext, pad_len, chain_secret_in, header=""):
