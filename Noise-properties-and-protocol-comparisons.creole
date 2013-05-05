@@ -73,7 +73,7 @@ Noise pipes are built out of Noise boxes, so inherit the above properties and ad
 
 * **ZRTP**: ZRTP is complicated, lacks identity-hiding, lacks in-connection forward secrecy, lacks deniability when authenticating using signatures, and requires at least 3 round-trips for a handshake.
 
-* **OTR**:  OTR usually has a sub-128-bit security level, and uses constantly-updating Diffie-Hellman values for in-connection forward secrecy.  These updating DH values make data exchange quite inefficient, but they do give OTR a "break-in recovery" property whose value is debatable.  Finally, OTR has some subtle issues regarding deniability and forward secrecy:
+* **OTR**:  OTR usually has a sub-128-bit security level, and uses constantly-updating Diffie-Hellman values for in-connection forward secrecy.  These updating DH values make data exchange quite inefficient, but they do give OTR a "break-in recovery" property whose value is debatable.  OTR also has some subtle, though minor, issues regarding deniability and forward secrecy:
 **  OTR's use of signatures for key agreement makes deniability more complex and weaker than it should be (firstly: transcripts cannot be generated arbitrarily, but must be modified from an existing validly-signed transcript, necessitating malleable ciphertexts and publication of MAC keys; secondly: [[signatures bind signers to received Diffie-Hellman values|http://citeseerx.ist.psu.edu/viewdoc/summary?doi=10.1.1.107.2317]]).
 ** OTR's use of constantly-updating Diffie-Hellman values provides sub-optimal forward secrecy with regard to old ciphertexts.  Since older DH keys cannot be discarded until the new key is acknowledged, forward secrecy does not apply to any old ciphertext created by a party but not yet acknowledged.
 
