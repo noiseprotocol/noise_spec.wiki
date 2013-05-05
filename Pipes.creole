@@ -31,8 +31,6 @@ Either party MAY cache the chain secrets to support quick "reconnects".
 
 To attempt a reconnect, a client sends a "pipe label" identifying the pipe it is attempting to reconnect, and a "presumptive ciphertext" that is chained from the old chain_secret_client.  If the server accepts the presumptive ciphertext, then it responds with a ciphertext chained from the old chain_secret_server, and the handshake is skipped.  
 
-The client will try to decrypt the ciphertext to see if reconnection succeeded (thus, an eavesdropper cannot tell whether reconnection succeeded or not).
-
 {{{
 pipe_label = HKDF_expand(chain_secret_client || chain_secret_server, "pipe_label", 16)
 
