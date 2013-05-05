@@ -1,4 +1,4 @@
-== Core Protocol
+== Pipe Protocol
 
 A pipe starts with a 3-step handshake:
  * The client sends an ephemeral public key.
