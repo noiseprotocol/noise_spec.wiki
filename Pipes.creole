@@ -7,7 +7,7 @@ A pipe starts with a 3-step handshake:
 
 The Noise boxes can contain certificates, tacks, etc. pertaining to the long-term public keys.
 
-After the handshake the final chain secret is expanded into two, one for each direction.  After this, either side can send Noise ciphertexts.  The ciphertexts sent in each direction are chained sequentially:
+After the handshake the final chain secret is expanded into two, one for each direction.  After this, either side can send Noise ciphertexts.  The ciphertexts sent in each direction are chained sequentially.
 
 {{{
 C, S   : Client and Server long-term keys
