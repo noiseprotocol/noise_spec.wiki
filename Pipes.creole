@@ -27,7 +27,7 @@ chain_secret_server = HKDF_expand(chain_secret_2, "chain_secret_server", HASH_LE
 
 === Resumption
 
-Either party MAY cache the chain secrets to support pipe resumption.
+Both parties may cache the chain secrets to support pipe resumption.
 
 To attempt a resumption, a client sends a "pipe label" identifying the pipe it is attempting to resume, and a "presumptive ciphertext" that is chained from the old chain_secret_client.  If the server accepts the presumptive ciphertext, then it responds with a ciphertext chained from the old chain_secret_server, and the handshake is skipped.  
 
