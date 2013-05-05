@@ -2,10 +2,10 @@
 
 Each pipe has a 3-step handshake:
  * The client sends an ephemeral public key.
- * The server sends a Noise message encrypted to the client's ephemeral key.
- * The client sends a Noise message encrypted to the server's ephemeral key.  
+ * The server sends a Noise box encrypted to the client's ephemeral key.
+ * The client sends a Noise box encrypted to the server's ephemeral key.  
 
-The ephemeral public keys can be viewed as "challenges" requiring the other party to prove knowledge of its private key.  The Noise messages can contain ciphertext payloads of certificates, tacks, etc. pertaining to the long-term public keys.
+The ephemeral public keys can be viewed as "challenges" requiring the other party to prove knowledge of its private key.  The Noise boxes can contain ciphertext payloads of certificates, tacks, etc. pertaining to the long-term public keys.
 
 {{{
 C, S   : Client or Server long-term key
@@ -14,11 +14,11 @@ Ca, Sa : Authentication data for Client or Server key (certs, tacks, etc.)
 chain_secret_0 : SHA256 hash of any negotiations prior to the handshake
 
     Client -> Server : C'
-    Client <- Server : noise_message(S', S, C', Sa, chain_secret_0)   # outputs chain_secret_1
-    Client -> Server : noise_message(C', C, S', Ca, chain_secret_1)   # outputs chain_secret_2
+    Client <- Server : noise_box(S', S, C', Sa, chain_secret_0)   # outputs chain_secret_1
+    Client -> Server : noise_box(C', C, S', Ca, chain_secret_1)   # outputs chain_secret_2
 }}}
 
-The server's message is chained from any pre-handshake negotiation that may have been performed, to prevent rollback or similar attacks (for example, a client may offer support for both Noise521 and Noise25519, and want to ensure a MITM has not stripped out its Noise521 offer).  The client's message is chained from the server's message.  The client's ephemeral public key can be omitted from the client's Noise message, as that public key was already sent in the first step.
+The server's box is chained from any pre-handshake negotiation that may have been performed, to prevent rollback or similar attacks (for example, a client may offer support for both Noise521 and Noise25519, and want to ensure a MITM has not stripped out its Noise521 offer).  The client's box is chained from the server's box.  The client's ephemeral public key can be omitted from the client's Noise box, as that public key was already sent in the first step.
 
 After the handshake the final chain secret is expanded into two, one for each direction.  After this, either side can send Noise ciphertexts.  The ciphertexts sent in each direction are chained sequentially:
 
@@ -49,30 +49,30 @@ pipe_label = HKDF_expand(chain_secret_client || chain_secret_server, "pipe_label
 # Failed reconnect
     Client -> Server : C', pipe_label,
                        noise_ciphertext(data, pad, chain_secret_client_old)
-    Client <- Server : noise_message(S', S, C', Sa, chain_secret_0)           # outputs chain_secret_1
+    Client <- Server : noise_box(S', S, C', Sa, chain_secret_0)               # outputs chain_secret_1
 }}}
 
 === Confirmation
 
-The pipe is "confirmed" for the server after it verifies the final handshake message.  The pipe is "confirmed" for the client after it verifies the first server-sent, post-handshake ciphertext.  Only once the pipe is confirmed for a party does that party know that its partner has executed the handshake succesfully.
+The pipe is "confirmed" for the server after it verifies the final handshake box.  The pipe is "confirmed" for the client after it verifies the first server-sent, post-handshake ciphertext.  Only once the pipe is confirmed for a party does that party know that its partner has executed the handshake succesfully.
 
 === Pipe close and errors
 
 There is no way to signal errors to the other party.  Upon detecting an error (e.g. MAC failure), a Noise endpoint SHOULD simply close the underlying pipe and delete all chain secrets.
 
-To cause the other party to also delete its chain secrets, a party MAY simply trigger an error (for example, send a zero-length message or ciphertext).
+To cause the other party to also delete its chain secrets, a party MAY simply trigger an error (for example, send a zero-length box or ciphertext).
 
 === Performance notes
 If a successful reconnect is performed, then no ECDH operations and no round-trips are added.  Otherwise:
 
-Each party performs 3 ECDH operations (multiplies of a "random" point), assuming the ECDH between ephemeral keys is reused across the two messages.  This is the same number of public-key operations performed by CurveCP or SIGMA (SIGMA uses a DH op, and a sign and verify for each party).  Simpler protocols (such as MTI/AO or a 2-pass Unified Model) require 2 DH ops, but lack some of the properties of Noise (forward secrecy, resistance to key-compromise impersonation, and identity-hiding).  MQV is particularly efficient at 1.5 DH ops, but lacks identity-hiding and is patented.
+Each party performs 3 ECDH operations (multiplies of a "random" point), assuming the ECDH between ephemeral keys is reused across the two boxes.  This is the same number of public-key operations performed by CurveCP or SIGMA (SIGMA uses a DH op, and a sign and verify for each party).  Simpler protocols (such as MTI/AO or a 2-pass Unified Model) require 2 DH ops, but lack some of the properties of Noise (forward secrecy, resistance to key-compromise impersonation, and identity-hiding).  MQV is particularly efficient at 1.5 DH ops, but lacks identity-hiding and is patented.
 
 The handshake adds 1 round-trip before the client can send data.
 
 == Profiles
 
 === TCP
-When used with TCP, each public key, message, pipe label, and ciphertext is prefixed with a bigendian uint32 specifying the following structure's length in bytes.
+When used with TCP, each public key, box, pipe label, and ciphertext is prefixed with a bigendian uint32 specifying the following structure's length in bytes.
 
 The high bit is set on the length field for the client's first structure (the ephemeral public key) to indicate reconnection is being attempted.
 === TLS
