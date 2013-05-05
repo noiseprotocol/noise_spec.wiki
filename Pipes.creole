@@ -15,8 +15,8 @@ C', S' : Client and Server ephemeral keys
 Ca, Sa : Authentication data for Client and Server keys (certs, tacks, etc.)
 
   Client -> Server : C'
-  Client <- Server : noise_box(S', S, C', Sa)                   # outputs chain_secret_1
-  Client -> Server : noise_box(C', C, S', Ca, chain_secret_1)   # outputs chain_secret_2
+  Client <- Server : noise_box(S', S, C', Sa)                                   # outputs chain_secret_1
+  Client -> Server : noise_box(C', C, S', Ca, chain_secret_1)                   # outputs chain_secret_2
 
 chain_secret_client = HKDF_expand(chain_secret_2, "chain_secret_client", HASH_LEN)
 chain_secret_server = HKDF_expand(chain_secret_2, "chain_secret_server", HASH_LEN)
@@ -27,7 +27,7 @@ chain_secret_server = HKDF_expand(chain_secret_2, "chain_secret_server", HASH_LE
 
 === Reconnection
 
-A client or server MAY choose to cache the value (chain_secret_client, chain_secret_server), to support zero-round-trip reconnects.
+Either party MAY cache the chain secrets to support quick "reconnects".
 
 To attempt a reconnect, a client sends a "pipe label" identifying the pipe it is attempting to reconnect, and a "presumptive ciphertext" that is chained from the old chain_secret_client.  If the server accepts the presumptive ciphertext, then it responds with a ciphertext chained from the old chain_secret_server, and the handshake is skipped.  
 
@@ -38,13 +38,15 @@ pipe_label = HKDF_expand(chain_secret_client || chain_secret_server, "pipe_label
 
 # Successful reconnect
     Client -> Server : C', pipe_label,
-                       noise_ciphertext(data, pad, chain_secret_client_old)   # outputs new chain_secret_client
-    Client <- Server : noise_ciphertext(data, pad, chain_secret_server_old)   # outputs new chain_secret_server
+                       noise_ciphertext(data, pad, chain_secret_client_old)     # outputs new chain_secret_client
+    Client <- Server : noise_ciphertext(data, pad, chain_secret_server_old)     # outputs new chain_secret_server
 
 # Failed reconnect
     Client -> Server : C', pipe_label,
                        noise_ciphertext(data, pad, chain_secret_client_old)
-    Client <- Server : noise_box(S', S, C', Sa)                               # outputs chain_secret_1
+    Client <- Server : noise_box(S', S, C', Sa)                                 # outputs chain_secret_1
+  Client -> Server : noise_box(C', C, S', Ca, chain_secret_1)                   # outputs chain_secret_2
+
 }}}
 
 === Confirmation
