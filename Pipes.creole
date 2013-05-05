@@ -29,19 +29,17 @@ chain_secret_server = HKDF_expand(chain_secret_2, "chain_secret_server", HASH_LE
 
 Both parties may cache the chain secrets to support pipe resumption.
 
-To attempt a resumption, a client sends a "pipe label" identifying the pipe it is attempting to resume, and a "presumptive ciphertext" that is chained from the old chain_secret_client.  If the server accepts the presumptive ciphertext, then it responds with a ciphertext chained from the old chain_secret_server, and the handshake is skipped.  
+To attempt a resumption, a client sends a "pipe label" identifying the pipe it is attempting to resume, and a "presumptive ciphertext" chained from the cached chain_secret_client.  If the server accepts the presumptive ciphertext, then it may respond with a ciphertext chained from the cached chain_secret_server, in which case the handshake is skipped.
 
 {{{
 pipe_label = HKDF_expand(chain_secret_client || chain_secret_server, "pipe_label", 16)
 
 # Successful resumption
-  Client -> Server : C', pipe_label,
-                     noise_ciphertext(data, pad, chain_secret_client)
+  Client -> Server : C', pipe_label, noise_ciphertext(data, pad, chain_secret_client)
   Client <- Server : noise_ciphertext(data, pad, chain_secret_server)
 
 # Failed resumption
-  Client -> Server : C', pipe_label,
-                     noise_ciphertext(data, pad, chain_secret_client_old)
+  Client -> Server : C', pipe_label, noise_ciphertext(data, pad, chain_secret_client)
   Client <- Server : noise_box(S', S, C', Sa)
   Client -> Server : noise_box(C', C, S', Ca, chain_secret_1)
 }}}
