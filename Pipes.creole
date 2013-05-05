@@ -76,18 +76,18 @@ A client can advertise Noise support in a TLS handshake by sending either or bot
 {{{
 struct Noise521ClientExtension {
   opaque client_eph_pubkey[66];
-  opaque pipe_label<0...16>;                     # may be empty
+  opaque pipe_label<0...16>;                   # may be empty
   opaque presumptive_ciphertext<0...16384>;    # may be empty
 };
 
 struct Noise25519ClientExtension {
   opaque client_eph_pubkey[32];
-  opaque pipe_label<0...16>;                     # may be empty
+  opaque pipe_label<0...16>;                   # may be empty
   opaque presumptive_ciphertext<0...16384>;    # may be empty
 };
 }}}
 
-To accept the Noise pipe, the server responds with an empty "noise521" or "noise25519" ServerHello extension.  The client and server will then send syntactically-valid data to complete the TLS handshake, but will ignore the Finished messages.  Every subsequent TLS record will be a Noise box or ciphertext.  The chain_secret_0 is set to a hash of the ClientHello message.
+To accept the Noise pipe, the server responds with an empty "noise521" or "noise25519" ServerHello extension.  The client and server will then send syntactically-valid data to complete the TLS handshake, but will ignore the Finished messages.  Every subsequent TLS record will be a Noise box or ciphertext.
 
 The ciphertext payload of the handshake boxes will contain a list of TLS Extensions, allowing the server to present certificates, tacks, next_proto values, etc., and allowing the client to select a next_proto or other values.
 
