@@ -6,7 +6,7 @@ Noise is a family of two new crypto protocols:
 
 * Noise **pipes** could be used for protecting HTTPS or other interactive protocols in place of TLS, CurveCP, SSH, ZRTP, OTR, etc.
 
-Noise pipes use Noise boxes for an initial handshake.  Using the box protocol as a "building block" for the pipe protocol eases design and implementation.
+Noise pipes use Noise boxes as a "building block" to ease design and implementation.
 
 An immediate use-case is distributed backup of TACK private keys using Noise boxes.  A more ambitious goal is to replace SSL/TLS with Noise pipes.
 
