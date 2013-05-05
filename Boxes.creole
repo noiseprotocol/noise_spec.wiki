@@ -34,16 +34,16 @@ struct { opaque x[KEY_LEN]; } NoisePublicKey;
 == Box Creation Functions
 
 {{{
-HKDF_expand(PRK, info, output_len):
-  T = "", OKM = ""
+HKDF_expand(prk, info, output_len):
+  t = "", okm = ""
   for i in 1 ... ceil(output_len / HASH_LEN):
-    T = HMAC-HASH(PRK,  T || info || byte(i))
-    OKM = OKM || T
-  return OKM[0 : output_len]
+    t = HMAC-HASH(PRK,  t || info || byte(i))
+    okm = okm || t
+  return okm[0 : output_len]
 
-HKDF(salt, IKM, info, output_len):
-  PRK = HMAC-HASH(salt, IKM)
-  return HKDF_expand(PRK, info, output_len)
+HKDF(salt, ikm, info, output_len):
+  prk = HMAC-HASH(salt, ikm)
+  return HKDF_expand(prk, info, output_len)
 
 noise_header(eph_key, sender_key, recvr_pubkey, chain_secret_in=""):
   dh1 = ECDH-xcoord(eph_privkey, recvr_pubkey)
