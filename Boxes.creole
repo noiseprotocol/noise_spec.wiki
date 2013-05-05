@@ -48,9 +48,9 @@ HKDF(salt, IKM, info, output_len):
 noise_header(eph_key, sender_key, recvr_pubkey, chain_secret_in=""):
   dh1 = ECDH-xcoord(eph_privkey, recvr_pubkey)
   dh2 = ECDH-xcoord(sender_privkey, recvr_pubkey)
-  t1[HASH_LEN], mask[KEY_LEN] = HKDF(eph_pubkey, dh1, SUITE_NAME || chain_secret_in, HASH_LEN + KEY_LEN)
-  t2[HASH_LEN]                = HKDF(eph_pubkey, dh2, SUITE_NAME || t1, HASH_LEN)
-  return eph_pubkey || (sender_pubkey XOR mask), t2
+  s1[HASH_LEN], mask[KEY_LEN] = HKDF(eph_pubkey, dh1, SUITE_NAME || chain_secret_in, HASH_LEN + KEY_LEN)
+  s2[HASH_LEN]                = HKDF(eph_pubkey, dh2, SUITE_NAME || s1, HASH_LEN)
+  return eph_pubkey || (sender_pubkey XOR mask), s2
 
 noise_ciphertext(plaintext, padding_len, chain_secret_in, header=""):
   cipher_key[32], mac_key[32], chain_secret_out[HASH_LEN] = 
@@ -60,8 +60,8 @@ noise_ciphertext(plaintext, padding_len, chain_secret_in, header=""):
   return cipher_out || mac_out, chain_secret_out
 
 noise_box(eph_key, sender_key, recvr_pubkey, plaintext, padding_len=0, chain_secret_in=""):
-  header, t2 = noise_header(eph_key, sender_key, recvr_pubkey, chain_secret_in)
-  ciphertext, chain_secret_out = noise_ciphertext(plaintext, padding_len, t2, header)
+  header, s2 = noise_header(eph_key, sender_key, recvr_pubkey, chain_secret_in)
+  ciphertext, chain_secret_out = noise_ciphertext(plaintext, padding_len, s2, header)
   return header || ciphertext, chain_secret_out 
 }}}
 
@@ -72,7 +72,7 @@ noise_box(eph_key, sender_key, recvr_pubkey, plaintext, padding_len=0, chain_sec
  * **Chain secret input/output**: For a single, non-segmented message, the input/output chain secrets for "noise_message()" are not used.  Note that chain secrets are twice as long as the security level (in bits), to avoid collisions.
 
 == Code details
- * **t1 and t2**: These are temporary updates to the chain secret:  t1 consists of the input chain secret with dh1 mixed, and t2 consists of t1 with dh1 mixed in.
+ * **s1 and s2**: These are temporary updates to the chain secret:  s1 consists of the input chain secret with dh1 mixed, and s2 consists of s1 with dh1 mixed in.
 
 [[Home]]
 
