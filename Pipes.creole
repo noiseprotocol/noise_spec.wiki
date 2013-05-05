@@ -10,9 +10,10 @@ The Noise boxes can contain certificates, tacks, etc. pertaining to the long-ter
 After the handshake the chain secret is expanded into two, one for each direction.  After this, either side can send Noise ciphertexts.  The ciphertexts sent in each direction are chained sequentially.
 
 {{{
-C, S   : Client and Server long-term keys
-C', S' : Client and Server ephemeral keys
-Ca, Sa : Authentication data for Client and Server keys (certs, tacks, etc.)
+C, S           : Client and Server long-term keys
+C', S'         : Client and Server ephemeral keys
+Ca, Sa         : Authentication data for Client and Server keys (certs, tacks, etc.)
+chain_secret_0 : HASH(NOISE_SUITE || "chain_secret_0") 
 
   Client -> Server : C'
   Client <- Server : noise_box(S', S, C', Sa)                                   # outputs chain_secret_1
