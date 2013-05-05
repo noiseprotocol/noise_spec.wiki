@@ -11,14 +11,13 @@ The ephemeral public keys can be viewed as "challenges" requiring the other part
 C, S           : Client or Server long-term key
 C', S'         : Client or Server ephemeral key
 Ca, Sa         : Authentication data for Client or Server key (certs, tacks, etc.)
-chain_secret_0 : HASH("noise_pipe" || pre_handshake_negotiation_data)
 
     Client -> Server : C'
-    Client <- Server : noise_box(S', S, C', Sa, chain_secret_0)   # outputs chain_secret_1
+    Client <- Server : noise_box(S', S, C', Sa)                   # outputs chain_secret_1
     Client -> Server : noise_box(C', C, S', Ca, chain_secret_1)   # outputs chain_secret_2
 }}}
 
-The server's box is chained from any pre-handshake negotiation that may have been performed, to prevent rollback or similar attacks (for example, a client may offer support for both Noise521 and Noise25519, and want to ensure a MITM has not stripped out its Noise521 offer).  The client's box is chained from the server's box.  The client's ephemeral public key can be omitted from the client's Noise box, as that public key was already sent in the first step.
+The client's box is chained from the server's box.  The client's ephemeral public key can be omitted from the client's Noise box, as that public key was already sent in the first step.
 
 After the handshake the final chain secret is expanded into two, one for each direction.  After this, either side can send Noise ciphertexts.  The ciphertexts sent in each direction are chained sequentially:
 
