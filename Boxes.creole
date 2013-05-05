@@ -55,13 +55,13 @@ noise_header(eph_key, sender_key, recvr_pubkey, chain_secret_in=""):
 noise_ciphertext(plaintext, pad_len, chain_secret_in, header=""):
   cipher_key[32], mac_key[32], chain_secret_out[HASH_LEN] = 
       HKDF_expand(chain_secret_in, "ciphertext_kdf", 64 + HASH_LEN)
-  cipher_out = CIPHER(cipher_key, uint32(pad_len) || get_random_bytes(pad_len) || plaintext)
+  cipher_out = CIPHER(cipher_key, uint32(pad_len) || zeros[pad_len] || plaintext)
   mac_out = MAC(mac_key, header || cipher_out)
   return cipher_out || mac_out, chain_secret_out
 
-noise_box(eph_key, sender_key, recvr_pubkey, plaintext, padding_len=0, chain_secret_in=""):
+noise_box(eph_key, sender_key, recvr_pubkey, plaintext, pad_len=0, chain_secret_in=""):
   header, s2 = noise_header(eph_key, sender_key, recvr_pubkey, chain_secret_in)
-  ciphertext, chain_secret_out = noise_ciphertext(plaintext, padding_len, s2, header)
+  ciphertext, chain_secret_out = noise_ciphertext(plaintext, pad_len, s2, header)
   return header || ciphertext, chain_secret_out 
 }}}
 
