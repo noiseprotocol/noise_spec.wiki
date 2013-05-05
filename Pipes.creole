@@ -16,7 +16,7 @@ Ca, Sa         : Authentication data for Client and Server keys (certs, tacks, e
 chain_secret_0 : HASH(NOISE_SUITE || "chain_secret_0") 
 
   Client -> Server : C'
-  Client <- Server : noise_box(S', S, C', Sa)                                   # outputs chain_secret_1
+  Client <- Server : noise_box(S', S, C', Sa, chain_secret_0)                   # outputs chain_secret_1
   Client -> Server : noise_box(C', C, S', Ca, chain_secret_1)                   # outputs chain_secret_2
 
 chain_secret_client = HKDF_expand(chain_secret_2, "chain_secret_client", HASH_LEN)
