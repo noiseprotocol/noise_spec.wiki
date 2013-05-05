@@ -44,7 +44,7 @@ HKDF_expand(prk, extra_info, output_len):
 
 HKDF(salt, ikm, extra_info, output_len):
   prk = HMAC-HASH(salt, ikm)
-  return HKDF_expand(prk, SUITE_NAME || extra_info, output_len)
+  return HKDF_expand(prk, extra_info, output_len)
 
 noise_header(eph_key, sender_key, recvr_pubkey, chain_secret_in=""):
   dh1 = ECDH-xcoord(eph_privkey, recvr_pubkey)
