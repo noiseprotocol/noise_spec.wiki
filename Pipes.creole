@@ -21,8 +21,8 @@ Ca, Sa : Authentication data for Client and Server keys (certs, tacks, etc.)
 chain_secret_client = HKDF_expand(chain_secret_2, "chain_secret_client", HASH_LEN)
 chain_secret_server = HKDF_expand(chain_secret_2, "chain_secret_server", HASH_LEN)
 
-  Client -> Server : noise_ciphertext(data, pad_len, chain_secret_client), ...  # outputs new chain_secret_client
-  Client <- Server : noise_ciphertext(data, pad_len, chain_secret_server), ...  # outputs new chain_secret_server 
+  Client -> Server : noise_ciphertext(data, pad_len, chain_secret_client), ...  # updates chain_secret_client
+  Client <- Server : noise_ciphertext(data, pad_len, chain_secret_server), ...  # updates chain_secret_server 
 }}}
 
 === Reconnection
@@ -37,14 +37,14 @@ The client will try to decrypt the ciphertext to see if reconnection succeeded (
 pipe_label = HKDF_expand(chain_secret_client || chain_secret_server, "pipe_label", 16)
 
 # Successful reconnect
-    Client -> Server : C', pipe_label,
-                       noise_ciphertext(data, pad, chain_secret_client_old)     # outputs new chain_secret_client
-    Client <- Server : noise_ciphertext(data, pad, chain_secret_server_old)     # outputs new chain_secret_server
+  Client -> Server : C', pipe_label,
+                     noise_ciphertext(data, pad, chain_secret_client)           # updates chain_secret_client
+  Client <- Server : noise_ciphertext(data, pad, chain_secret_server)           # updates new chain_secret_server
 
 # Failed reconnect
-    Client -> Server : C', pipe_label,
-                       noise_ciphertext(data, pad, chain_secret_client_old)
-    Client <- Server : noise_box(S', S, C', Sa)                                 # outputs chain_secret_1
+  Client -> Server : C', pipe_label,
+                     noise_ciphertext(data, pad, chain_secret_client_old)
+  Client <- Server : noise_box(S', S, C', Sa)                                   # outputs chain_secret_1
   Client -> Server : noise_box(C', C, S', Ca, chain_secret_1)                   # outputs chain_secret_2
 
 }}}
