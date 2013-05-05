@@ -5,7 +5,7 @@ A pipe starts with a 3-step handshake:
  * The server sends a Noise box encrypted to the client's ephemeral key.
  * The client sends a Noise box encrypted to the server's ephemeral key, chained from the previous box.
 
-The ephemeral public keys can be viewed as "challenges" requiring the other party to prove knowledge of its private key.  The Noise boxes can contain certificates, tacks, etc. pertaining to the long-term public keys.
+The Noise boxes can contain certificates, tacks, etc. pertaining to the long-term public keys.
 
 After the handshake the final chain secret is expanded into two, one for each direction.  After this, either side can send Noise ciphertexts.  The ciphertexts sent in each direction are chained sequentially:
 
