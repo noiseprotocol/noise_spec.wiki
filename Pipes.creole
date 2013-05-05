@@ -57,7 +57,7 @@ pipe_label = HKDF_expand(chain_secret_client || chain_secret_server, "pipe_label
 }}}
 
 === Performance notes
-If a successful reconnect is performed, then no ECDH operations and no round-trips are added.  Otherwise:
+If a successful resumption is performed, then no ECDH operations and no round-trips are added.  Otherwise:
 
 Each party performs 3 ECDH operations (multiplies of a "random" point), assuming the ECDH between ephemeral keys is reused across the two boxes.  This is the same number of public-key operations performed by CurveCP or SIGMA (SIGMA uses a DH op, and a sign and verify for each party).  Simpler protocols (such as MTI/AO or a 2-pass Unified Model) require 2 DH ops, but lack some of the properties of Noise (forward secrecy, resistance to key-compromise impersonation, and identity-hiding).  MQV is particularly efficient at 1.5 DH ops, but lacks identity-hiding and is patented.
 
@@ -68,7 +68,7 @@ The handshake adds 1 round-trip before the client can send data.
 === TCP
 When used with TCP, each public key, box, pipe label, and ciphertext is prefixed with a bigendian uint32 specifying the following structure's length in bytes.
 
-The high bit is set on the length field for the client's first structure (the ephemeral public key) to indicate reconnection is being attempted.
+The high bit is set on the length field for the client's first structure (the ephemeral public key) to indicate resumption is being attempted.
 === TLS
 A client can advertise Noise support in a TLS handshake by sending either or both of a "noise521" or 
 "noise25519" ClientHello extension.  The corresponding extension data is:
