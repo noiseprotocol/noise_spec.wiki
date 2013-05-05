@@ -13,7 +13,7 @@ After the handshake the chain secret is expanded into two, one for each directio
 C, S           : Client and Server long-term keys
 C', S'         : Client and Server ephemeral keys
 Ca, Sa         : Authentication data for Client and Server keys (certs, tacks, etc.)
-chain_secret_0 : HASH(NOISE_SUITE || "chain_secret_0") 
+chain_secret_0 : "pipe"
 
   Client -> Server : C'
   Client <- Server : noise_box(S', S, C', Sa, chain_secret_0)                   # outputs chain_secret_1
