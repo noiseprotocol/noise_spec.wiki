@@ -8,9 +8,9 @@ Each pipe has a 3-step handshake:
 The ephemeral public keys can be viewed as "challenges" requiring the other party to prove knowledge of its private key.  The Noise boxes can contain ciphertext payloads of certificates, tacks, etc. pertaining to the long-term public keys.
 
 {{{
-C, S   : Client or Server long-term key
-C', S' : Client or Server ephemeral key
-Ca, Sa : Authentication data for Client or Server key (certs, tacks, etc.)
+C, S           : Client or Server long-term key
+C', S'         : Client or Server ephemeral key
+Ca, Sa         : Authentication data for Client or Server key (certs, tacks, etc.)
 chain_secret_0 : HASH("noise_pipe" || pre_handshake_negotiation_data)
 
     Client -> Server : C'
