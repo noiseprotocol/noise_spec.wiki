@@ -3,9 +3,11 @@
 A pipe starts with a 3-step handshake:
  * The client sends an ephemeral public key.
  * The server sends a Noise box encrypted to the client's ephemeral key.
- * The client sends a Noise box encrypted to the server's ephemeral key.  
+ * The client sends a Noise box encrypted to the server's ephemeral key, chained from the previous box.
 
 The ephemeral public keys can be viewed as "challenges" requiring the other party to prove knowledge of its private key.  The Noise boxes can contain ciphertext payloads of certificates, tacks, etc. pertaining to the long-term public keys.
+
+After the handshake the final chain secret is expanded into two, one for each direction.  After this, either side can send Noise ciphertexts.  The ciphertexts sent in each direction are chained sequentially:
 
 {{{
 C, S   : Client and Server long-term keys
@@ -15,11 +17,7 @@ Ca, Sa : Authentication data for Client and Server keys (certs, tacks, etc.)
     Client -> Server : C'
     Client <- Server : noise_box(S', S, C', Sa)                   # outputs chain_secret_1
     Client -> Server : noise_box(C', C, S', Ca, chain_secret_1)   # outputs chain_secret_2
-}}}
 
-After the handshake the final chain secret is expanded into two, one for each direction.  After this, either side can send Noise ciphertexts.  The ciphertexts sent in each direction are chained sequentially:
-
-{{{
 chain_secret_client = HKDF_expand(chain_secret_2, "chain_secret_client", HASH_LEN)
 chain_secret_server = HKDF_expand(chain_secret_2, "chain_secret_server", HASH_LEN)
 
