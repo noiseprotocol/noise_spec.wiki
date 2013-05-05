@@ -1,6 +1,6 @@
 == Core Protocol
 
-Each pipe has a 3-step handshake:
+A pipe starts with a 3-step handshake:
  * The client sends an ephemeral public key.
  * The server sends a Noise box encrypted to the client's ephemeral key.
  * The client sends a Noise box encrypted to the server's ephemeral key.  
@@ -8,16 +8,14 @@ Each pipe has a 3-step handshake:
 The ephemeral public keys can be viewed as "challenges" requiring the other party to prove knowledge of its private key.  The Noise boxes can contain ciphertext payloads of certificates, tacks, etc. pertaining to the long-term public keys.
 
 {{{
-C, S   : Client or Server long-term key
-C', S' : Client or Server ephemeral key
-Ca, Sa : Authentication data for Client or Server key (certs, tacks, etc.)
+C, S   : Client and Server long-term keys
+C', S' : Client and Server ephemeral keys
+Ca, Sa : Authentication data for Client and Server keys (certs, tacks, etc.)
 
     Client -> Server : C'
     Client <- Server : noise_box(S', S, C', Sa)                   # outputs chain_secret_1
     Client -> Server : noise_box(C', C, S', Ca, chain_secret_1)   # outputs chain_secret_2
 }}}
-
-The client's box is chained from the server's box.  The client's ephemeral public key can be omitted from the client's Noise box, as that public key was already sent in the first step.
 
 After the handshake the final chain secret is expanded into two, one for each direction.  After this, either side can send Noise ciphertexts.  The ciphertexts sent in each direction are chained sequentially:
 
