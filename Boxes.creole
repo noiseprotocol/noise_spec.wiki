@@ -26,9 +26,6 @@ struct {
     opaque sender_pubkey_encrypted[KEY_LEN];
     opaque ciphertext[4 + pad_len + plaintext_len + MAC_LEN];
 } NoiseBox;
-
-struct { opaque d[KEY_LEN]; } NoisePrivateKey;
-struct { opaque x[KEY_LEN]; } NoisePublicKey;
 }}}
 
 == Box Creation Functions
