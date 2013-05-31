@@ -22,9 +22,9 @@ HASH : SHA256
 
 {{{
 struct {
-    opaque eph_pubkey[KEY_LEN];
-    opaque sender_pubkey_encrypted[KEY_LEN];
-    opaque ciphertext[4 + pad_len + plaintext_len + MAC_LEN];
+    bytes eph_pubkey[KEY_LEN];
+    bytes sender_pubkey_encrypted[KEY_LEN];
+    bytes ciphertext[4 + pad_len + plaintext_len + MAC_LEN];
 } NoiseBox;
 }}}
 
