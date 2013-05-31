@@ -44,8 +44,8 @@ This is implemented via an exchange of Noise boxes, to simplify implementation a
 Ca, Sa   : Client and Server certificates
 
 Client -> Server : C'
-Client -> Server : noise_box(S',s' S,s, C', Sa) 
-Client <- Server : noise_box(C',c' C,c, S', Ca) 
+Client <- Server : noise_box(S',s' S,s, C', Sa) 
+Client -> Server : noise_box(C',c' C,c, S', Ca) 
 }}}
 
 == Crypto Overview
