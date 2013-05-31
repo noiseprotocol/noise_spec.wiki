@@ -1,6 +1,6 @@
-== High-level protocol overview
+== High-level protocols
 
-Below is a high-level overview of the Noise crypto protocols.  For details, and comparisons to other protocols, see following pages.
+Below is a sketch of the Noise crypto protocols.  For details, and comparisons to other protocols, see following pages.
 
 === Boxes
 
