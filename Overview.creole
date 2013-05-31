@@ -6,7 +6,7 @@ Below is a sketch of the Noise crypto protocols.  For details, and comparisons t
 
 Noise boxes contain an ephemeral public key in the clear, and the sender's public key encrypted using the ECDH between the ephemeral and receiver keys. 
 
-Following this, there's a payload ciphertext encrypted using both the (ephemeral, receiver) ECDH and a (sender, receiver) ECDH.  This is known as a a "one-pass unified model" key exchange.
+Following this, there's a payload ciphertext encrypted using both the (ephemeral, receiver) ECDH and the (sender, receiver) ECDH.
 
 {{{
 (A', a') : ephemeral public key (A') and private key (a')
