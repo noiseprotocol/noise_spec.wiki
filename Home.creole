@@ -8,7 +8,7 @@ Noise is a family of two new crypto protocols:
 
 Noise pipes use Noise boxes as a "building block" to ease design and implementation.
 
-An immediate use-case is distributed backup of TACK private keys using Noise boxes.  A more ambitious goal is to replace SSL/TLS with Noise pipes.
+The Noise protocols are designed to provide a "cryptographic core" or "skeleton" which can be fleshed out into protocols for encrypted email, etc.  A particularly ambitious goal is to replace SSL/TLS with Noise pipes.
 
 ==Table of Contents
 * [[Noise properties and protocol comparisons]]
