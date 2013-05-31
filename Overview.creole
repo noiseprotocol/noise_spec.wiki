@@ -14,8 +14,8 @@ Following this, there's a payload ciphertext encrypted using both the (ephemeral
 (B,  b)  : receiver's public key (B) and private key (b)
 
 noise_box(A',a', A,a, B, plaintext):
-  key1 = HASH(B*a')
-  key2 = HASH(B*a' || B*a)
+  key1 = HASH(a'*B)
+  key2 = HASH(a'*B || a*B)
   return A' || ENCRYPT(key1, A) || ENCRYPT(key2, plaintext)
 }}}
 
@@ -34,7 +34,7 @@ C', S'   : Client and Server ephemeral public keys (c', s' are private keys)
 
 Client -> Server : C'
 Client <- Server : S', S
-  key = HASH(S'*c' || S*c' || S'*c)
+  key = HASH(c'*S' || c'*S || c*S')
 Client -> Server : C || Encrypt(key, plaintext)
 }}}
 
