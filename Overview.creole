@@ -31,10 +31,10 @@ C, S     : Client and Server long-term public keys (c, s are private keys)
 C', S'   : Client and Server ephemeral public keys (c', s' are private keys)
 
 Client -> Server : C'
-  key1 = HASH(s'*C')
-  key2 = HASH(s*C' || key1)
+    Server:  key1 = HASH(s'*C')
+    Server:  key2 = HASH(s*C' || key1)
 Client <- Server : S' || Encrypt(key1, S) || Encrypt(key2, server_certificates || plaintext)
-  key3 = HASH(c*S' || key2)
+    Client:  key3 = HASH(c*S' || key2)
 Client -> Server : C' || Encrypt(key2, C) || Encrypt(key3, client_certificates || plaintext)
 }}}
 
@@ -48,8 +48,6 @@ Client -> Server : C'
 Client <- Server : noise_box(S',s' S,s, C', Sa) 
 Client -> Server : noise_box(C',c' C,c, S', Ca)
   key = chain secret output
-Client -> Server : ENCRYPT(key, plaintext)
-
 }}}
 
 == Crypto Overview
