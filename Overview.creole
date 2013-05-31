@@ -26,7 +26,7 @@ The ephemeral key adds several properties which would not be achieved if Noise b
 
 === Pipes
 
-Noises pipes are based on the following 2-pass key exchange:
+Noises pipes begin with a handshake based on the following 2-pass key exchange:
 
 {{{
 C, S     : Client and Server long-term public keys (c, s are private keys)
@@ -38,7 +38,7 @@ Client <- Server : S', S
 Client -> Server : C || Encrypt(key, plaintext)
 }}}
 
-This is implemented via an exchange of Noise boxes, to simplify implementation and provide encryption for the client and server long-term keys and certificates:
+In practice, this handshake is implemented via an exchange of Noise boxes.  This simplifies implementation and analysis, and also provides encryption for the client and server long-term keys and certificates:
 
 {{{
 Ca, Sa   : Client and Server certificates
