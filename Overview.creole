@@ -24,7 +24,7 @@ The NIST P-521 elliptic curve is used for Noise521.  This curve offers a 256-bit
 The Curve25519 elliptic curve is used for Noise25519.  This curve offers a 128-bit security level, but is faster than P-521.
 
 === Key generation
-Noise keypairs are normalized following [[draft-jivsov-ecc-compact|http://tools.ietf.org/html/draft-jivsov-ecc-compact]], so that the y-coordinate is the smaller of the 2 possible values for the given x-coordinate (this requires a simple point inversion, half of the time).  This means the public key can be uniquely identified by its x-coordinate.
+Noise boxes and pipes use ECDH operations based on elliptic curve x-coordinates, so y-coordinates can be ignored.  For Noise signatures, Noise keypairs are normalized following [[draft-jivsov-ecc-compact|http://tools.ietf.org/html/draft-jivsov-ecc-compact]], so that the y-coordinate is the smaller of the 2 possible values for the given x-coordinate (this requires a simple point inversion, half of the time).  This means the public key can be uniquely identified by its x-coordinate.
 
 === Key validation
 
