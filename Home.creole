@@ -16,7 +16,6 @@ The Noise protocols offer a "cryptographic core" which can be fleshed out into p
 * [[Boxes]]
 * [[Pipes]]
 * [[Signatures]]
-* [[Command-line tool]]
 
 
 == IPR
