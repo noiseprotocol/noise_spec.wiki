@@ -8,13 +8,14 @@ Noise boxes contain an ephemeral public key in the clear, and the sender's publi
 
 Following this, there's a payload ciphertext encrypted using both the aforementioned ECDH and the (sender, receiver) ECDH:
 {{{
-(A', a') : ephemeral public key (A') and private key (a')
-(A,  a)  : sender's public key (A) and private key (a)
-(B,  b)  : receiver's public key (B) and private key (b)
+A', a' : ephemeral public key (A') and private key (a')
+A,  a  : sender's public key (A) and private key (a)
+B,  b  : receiver's public key (B) and private key (b)
+G      : Elliptic curve generator point
 
 noise_box(A',a', A,a, B, plaintext):
-  key1 = HASH(a'*B)
-  key2 = HASH(a*B || key1)
+  key1 = HASH(a'b * G)
+  key2 = HASH(ab * G || key1)
   return A' || ENCRYPT(key1, A) || ENCRYPT(key2, plaintext)
 }}}
 
@@ -27,17 +28,17 @@ The ephemeral key adds several properties which would not be achieved if Noise b
 
 Noises pipes begin with a handshake based on the following 2-pass key exchange:
 {{{
-C, S     : Client and Server long-term public keys (c, s are private keys)
-C', S'   : Client and Server ephemeral public keys (c', s' are private keys)
+C, S   : Client and Server long-term public keys (c, s are private keys)
+C', S' : Client and Server ephemeral public keys (c', s' are private keys)
 
 Client -> Server : C'
 
-  key1 = HASH(s'*C')
-  key2 = HASH(s*C' || key1)
+  key1 = HASH(c's' * G)
+  key2 = HASH(c's * G || key1)
 
 Client <- Server : S' || Encrypt(key1, S) || Encrypt(key2, server_certificates || plaintext)
 
-  key3 = HASH(c*S' || key2)
+  key3 = HASH(cs' * G || key2)
 
 Client -> Server : C' || Encrypt(key2, C) || Encrypt(key3, client_certificates || plaintext)
 }}}
