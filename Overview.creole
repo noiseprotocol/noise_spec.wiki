@@ -38,7 +38,7 @@ Client <- Server : S', S
 Client -> Server : C || Encrypt(key, plaintext)
 }}}
 
-In practice, this handshake is implemented via an exchange of Noise boxes.  Noise boxes are modified to support a "chain secret" which hashes all previous secret keys, and is used to derive new secret keys.  The chain secret is an output from the first Noise box, and an input to the second one.
+In practice, this handshake is implemented via an exchange of Noise boxes.  Noise boxes are modified to support a "chain secret" which hashes all previous secret keys, and is used to derive new secret keys.  The chain secret output from the first Noise box is an input to the second one.
 
 Reusing Noise boxes like this simplifies implementation and analysis.  It also provides encryption for the client and server long-term keys and certificates
 
@@ -48,6 +48,9 @@ Ca, Sa   : Client and Server certificates
 Client -> Server : C'
 Client <- Server : noise_box(S',s' S,s, C', Sa) 
 Client -> Server : noise_box(C',c' C,c, S', Ca)
+  key = chain secret output
+Client -> Server : ENCRYPT(key, plaintext)
+
 }}}
 
 == Crypto Overview
