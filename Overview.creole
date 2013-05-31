@@ -32,8 +32,9 @@ C', S'   : Client and Server ephemeral public keys (c', s' are private keys)
 
 Client -> Server : C'
 Client <- Server : S', S
-  key = HASH(c'*S' || c'*S || c*S')
-Client -> Server : C || Encrypt(key, plaintext)
+  key1 = HASH(c'*S' || c'*S)
+  key2 = HASH(c'*S' || c'*S || c*S')
+Client -> Server : Encrypt(key1, C) || Encrypt(key2, plaintext)
 }}}
 
 In practice, this handshake is implemented via an exchange of Noise boxes.  Noise boxes are modified to support a "chain secret" which hashes all previous secret keys, and is used to derive new secret keys.  The chain secret output from the first Noise box is an input to the second one.
