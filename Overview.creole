@@ -6,8 +6,7 @@ Below is a sketch of the Noise crypto protocols.  For details, and comparisons t
 
 Noise boxes contain an ephemeral public key in the clear, and the sender's public key encrypted using the ECDH between the ephemeral and receiver keys. 
 
-Following this, there's a payload ciphertext encrypted using both the (ephemeral, receiver) ECDH and the (sender, receiver) ECDH.
-
+Following this, there's a payload ciphertext encrypted using both the aforementioned ECDH and the (sender, receiver) ECDH:
 {{{
 (A', a') : ephemeral public key (A') and private key (a')
 (A,  a)  : sender's public key (A) and private key (a)
@@ -27,7 +26,6 @@ The ephemeral key adds several properties which would not be achieved if Noise b
 === Pipes
 
 Noises pipes begin with a handshake based on the following 2-pass key exchange:
-
 {{{
 C, S     : Client and Server long-term public keys (c, s are private keys)
 C', S'   : Client and Server ephemeral public keys (c', s' are private keys)
@@ -40,8 +38,7 @@ Client -> Server : C || Encrypt(key, plaintext)
 
 In practice, this handshake is implemented via an exchange of Noise boxes.  Noise boxes are modified to support a "chain secret" which hashes all previous secret keys, and is used to derive new secret keys.  The chain secret output from the first Noise box is an input to the second one.
 
-Reusing Noise boxes for the handshake simplifies design and analysis.  It also provides encryption for the long-term keys and certificates.
-
+Reusing Noise boxes for the handshake simplifies design and analysis.  It also provides encryption for the long-term keys and certificates:
 {{{
 Ca, Sa   : Client and Server certificates
 
