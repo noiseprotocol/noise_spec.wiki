@@ -11,8 +11,8 @@ Noise pipes use Noise boxes as a "building block" to ease design and implementat
 The Noise protocols offer a "cryptographic core" which can be fleshed out into protocols for encrypted email, web connections, etc.  A particular goal is to replace SSL/TLS with Noise pipes.
 
 ==Table of Contents
-* [[Noise properties and protocol comparisons]]
 * [[Overview]]
+* [[Noise properties and protocol comparisons]]
 * [[Boxes]]
 * [[Pipes]]
 * [[Signatures]]
