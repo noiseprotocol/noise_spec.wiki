@@ -1,4 +1,4 @@
-This tool encrypts and decrypts Noise messages.
+This tool encrypts and decrypts Noise boxes.
 
 {{{
 # Password prompts not shown
