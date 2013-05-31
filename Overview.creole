@@ -8,7 +8,7 @@ Noise boxes contain an ephemeral public key in the clear, and the sender's publi
 
 Following this, there's a payload ciphertext encrypted using both the (ephemeral, receiver) ECDH and a (sender, receiver) ECDH.  This is known as a a "one-pass unified model" key exchange.
 
-[[[
+{{{
 (A', a') : ephemeral public key (A') and private key (a')
 (A,  a)  : sender's public key (A) and private key (a)
 (B,  b)  : receiver's public key (B) and private key (b)
@@ -17,7 +17,7 @@ noise_box(A',a', A,a, B, plaintext):
   key1 = HASH(B*a')
   key2 = HASH(B*a' || B*a)
   return A' || ENCRYPT(key1, A) || ENCRYPT(key2, plaintext)
-]]]
+}}}
 
 The ephemeral key adds several properties which would not be achieved if Noise boxes were based purely on the static (sender, receiver) ECDH:
 * sender forward-secrecy 
@@ -28,7 +28,7 @@ The ephemeral key adds several properties which would not be achieved if Noise b
 
 Noises pipes are based on the following 2-pass key exchange:
 
-[[[
+{{{
 C, S     : Client and Server long-term public keys (c, s are private keys)
 C', S'   : Client and Server ephemeral public keys (c', s' are private keys)
 
@@ -36,17 +36,17 @@ Client -> Server : C'
 Client <- Server : S', S
   key = HASH(S'*c' || S*c' || S'*c)
 Client -> Server : C || Encrypt(key, plaintext)
-]]]
+}}}
 
 This is implemented via an exchange of Noise boxes, to simplify implementation and provide encryption for the client and server long-term keys and certificates:
 
-[[[
+{{{
 Ca, Sa   : Client and Server certificates
 
 Client -> Server : C'
 Client -> Server : noise_box(S',s' S,s, C', Sa) 
 Client <- Server : noise_box(C',c' C,c, S', Ca) 
-]]]
+}}}
 
 == Crypto Overview
 
