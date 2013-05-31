@@ -40,7 +40,7 @@ Client -> Server : C || Encrypt(key, plaintext)
 
 In practice, this handshake is implemented via an exchange of Noise boxes.  Noise boxes are modified to support a "chain secret" which hashes all previous secret keys, and is used to derive new secret keys.  The chain secret output from the first Noise box is an input to the second one.
 
-Reusing Noise boxes like this simplifies implementation and analysis.  It also provides encryption for the client and server long-term keys and certificates
+Reusing Noise boxes for the handshake simplifies design, implementation, and analysis.  It also provides encryption for the client and server long-term keys and certificates.
 
 {{{
 Ca, Sa   : Client and Server certificates
