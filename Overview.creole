@@ -14,7 +14,7 @@ Following this, there's a payload ciphertext encrypted using both the aforementi
 
 noise_box(A',a', A,a, B, plaintext):
   key1 = HASH(a'*B)
-  key2 = HASH(a'*B || a*B)
+  key2 = HASH(a*B || key1)
   return A' || ENCRYPT(key1, A) || ENCRYPT(key2, plaintext)
 }}}
 
@@ -31,11 +31,11 @@ C, S     : Client and Server long-term public keys (c, s are private keys)
 C', S'   : Client and Server ephemeral public keys (c', s' are private keys)
 
 Client -> Server : C'
-  key1 = HASH(s'*C' || s'*C)
-  key2 = HASH(s'*C' || s'*C || s*C')
+  key1 = HASH(s'*C')
+  key2 = HASH(s*C' || key1)
 Client <- Server : S' || Encrypt(key1, S) || Encrypt(key2, server_certificates || plaintext)
-  key3 = HASH(c'*S' || c'*S || key2)
-  key4 = HASH(c'*S' || c'*S || c*S' || key2)
+  key3 = HASH(c'*S' || key2)
+  key4 = HASH(c*S' || key3)
 Client -> Server : C' || Encrypt(key3, C) || Encrypt(key4, client_certificates || plaintext)
 }}}
 
