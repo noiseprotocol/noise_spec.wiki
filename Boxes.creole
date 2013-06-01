@@ -43,36 +43,36 @@ HKDF(salt, ikm, extra_info, output_len):
   prk = HMAC-HASH(salt, ikm)
   return HKDF_expand(prk, extra_info, output_len)
 
-noise_header(eph_key, sender_key, recvr_pubkey, chain_secret_in=""):
+noise_header(eph_key, sender_key, recvr_pubkey, chain_in=""):
   dh1 = ECDH-xcoord(eph_privkey, recvr_pubkey)
   dh2 = ECDH-xcoord(sender_privkey, recvr_pubkey)
-  chain_secret_1[HASH_LEN], mask[KEY_LEN] = HKDF(eph_pubkey, dh1, chain_secret_in, CHAIN_LEN + KEY_LEN)
-  chain_secret_2[HASH_LEN]                = HKDF(eph_pubkey, dh2, chain_secret_1,  CHAIN_LEN)
-  return eph_pubkey || (sender_pubkey XOR mask), chain_secret_2
+  chain_temp_1[HASH_LEN], mask[KEY_LEN] = HKDF(eph_pubkey, dh1, chain_in, CHAIN_LEN + KEY_LEN)
+  chain_temp_2[HASH_LEN]                = HKDF(eph_pubkey, dh2, chain_temp_1,  CHAIN_LEN)
+  return eph_pubkey || (sender_pubkey XOR mask), chain_temp_2
 
-noise_ciphertext(plaintext, pad_len, chain_secret_in, header=""):
-  cipher_key[32], mac_key[32], chain_secret_out[HASH_LEN] = HKDF_expand(chain_secret_in, "kdf", 64 + CHAIN_LEN)
+noise_ciphertext(plaintext, pad_len, chain_ctext_in, header=""):
+  cipher_key[32], mac_key[32], chain_ctext_out[HASH_LEN] = HKDF_expand(chain_ctext_in, "kdf", 64 + CHAIN_LEN)
   cipher_out = CIPHER(cipher_key, uint32(pad_len) || arbitrary[pad_len] || plaintext)
   mac_out    = MAC(mac_key, header || cipher_out)
-  return cipher_out || mac_out, chain_secret_out
+  return cipher_out || mac_out, chain_ctext_out
 
-noise_box(eph_key, sender_key, recvr_pubkey, plaintext, pad_len=0, chain_secret_in=""):
-  header, chain_secret_2       = noise_header(eph_key, sender_key, recvr_pubkey, chain_secret_in)
-  ciphertext, chain_secret_out = noise_ciphertext(plaintext, pad_len, chain_secret_2, header)
-  return header || ciphertext, chain_secret_out 
+noise_box(eph_key, sender_key, recvr_pubkey, plaintext, pad_len=0, chain_in=""):
+  header, chain_temp_2       = noise_header(eph_key, sender_key, recvr_pubkey, chain_in)
+  ciphertext, chain_out = noise_ciphertext(plaintext, pad_len, chain_temp_2, header)
+  return header || ciphertext, chain_out 
 }}}
 
 == Notes
  * **Anonymous boxes**: If the sender doesn't have (or wish to use) a sender key, the ephemeral key can be reused as a sender key.  This allows the sender and recipient to skip the second ECDH calculation.
  * **Box length**: The box length is not encoded, so must be determined by other means (e.g. file length).
  * **Padding bytes**: Noise ciphertexts can be padded with up to 4 GB of random data.  The first 32 bits of the decrypted ciphertext encode the number of padding bytes.
- * **Segmented boxes**: A single Noise box MAY contain multiple following ciphertexts which are all chained together (i.e. the "chain_secret_out" from one "noise_ciphertext()" call is the "chain_secret_in" for the next).  This could allow a large box to be broken into smaller pieces which can be authenticated and processed individually.  Chaining of ciphertexts is also used for Noise pipes (see next page).
+ * **Segmented boxes**: A single Noise box MAY contain multiple following ciphertexts which are all chained together (i.e. the "chain_out" from one "noise_ciphertext()" call is the "chain_in" for the next).  This could allow a large box to be broken into smaller pieces which can be authenticated and processed individually.  Chaining of ciphertexts is also used for Noise pipes (see next page).
  * **Chain secret input/output**: For a single, non-segmented box, the input/output chain secrets are not used.
  * **Chain secret size**: Chain secrets are twice as long as the security level (in bits), to avoid collisions.
  * **Ephemeral key reuse**: Ephemeral keys SHALL NOT be reused for multiple Noise boxes, since the ephemeral key functions as a "nonce" to prevent ciphertexts from leaking information.
 
 == Code details
- * **chain_secret_1 and chain_secret_2**: These are temporary updates to the chain secret:  chain_secret_1 consists of the input chain secret with dh1 mixed in, and chain_secret_2 consists of chain_secret_1 with dh2 mixed in.
+ * **chain_temp_1 and chain_temp_2**: These are temporary updates to the chain secret:  chain_temp_1 consists of the input chain secret with dh1 mixed in, and chain_temp_2 consists of chain_temp_1 with dh2 mixed in.
 
 [[Home]]
 
