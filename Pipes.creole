@@ -49,7 +49,7 @@ pipe_label = HKDF_expand(chain_client || chain_server, "pipe_label", 16)
 
 # Successful resumption
   Client -> Server : C', pipe_label, noise_ciphertext(data, pad_len, chain_client)
-  Client <- Server : noise_ciphertext(data, pad, chain_server)
+  Client <- Server : noise_ciphertext(data, pad_len, chain_server)
 
 # Failed resumption
   Client -> Server : C', pipe_label, noise_ciphertext(data, pad_len, chain_client)
