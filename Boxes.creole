@@ -57,7 +57,7 @@ noise_ciphertext(plaintext, pad_len, chain_ctext_in, header=""):
   return cipher_out || mac_out, chain_ctext_out
 
 noise_box(eph_key, sender_key, recvr_pubkey, plaintext, pad_len=0, chain_in=""):
-  header, chain_temp_2       = noise_header(eph_key, sender_key, recvr_pubkey, chain_in)
+  header, chain_temp_2  = noise_header(eph_key, sender_key, recvr_pubkey, chain_in)
   ciphertext, chain_out = noise_ciphertext(plaintext, pad_len, chain_temp_2, header)
   return header || ciphertext, chain_out 
 }}}
