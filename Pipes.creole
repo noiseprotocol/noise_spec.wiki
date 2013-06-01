@@ -60,7 +60,7 @@ pipe_label = HKDF_expand(chain_client || chain_server, "pipe_label", 16)
 === Performance notes
 If a successful resumption is performed, then no ECDH operations and no round-trips are added.  Otherwise:
 
-For a mutually-authenticated pipe, each party performs 3 ECDH operations (multiplies of a "random" point), assuming the ECDH between ephemeral keys is reused across the two boxes.  If either side is "anonymous", then this count is reduced to 2 or even 1 ECDH ops (for a fully-anonymous pipe).  
+For a mutually-authenticated pipe, each party performs 3 ECDH operations (multiplies of a "random" point), assuming the ECDH between ephemeral keys is reused across the two boxes.  If either side is "anonymous", then this count is reduced to 2 or even 1.  
 
 For mutual authentication, this is the same number of public-key operations performed by CurveCP or SIGMA (SIGMA uses a DH op, and a sign and verify for each party).  Simpler protocols (such as MTI/AO or a 2-pass Unified Model) require 2 DH ops, but lack some of the properties of Noise (forward secrecy, resistance to key-compromise impersonation, and identity-hiding).  MQV is particularly efficient at 1.5 DH ops, but lacks identity-hiding and is patented.
 
