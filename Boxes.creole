@@ -29,8 +29,8 @@ struct {
 } NoiseCiphertext;
 
 struct {
-    bytes eph_pubkey[KEY_LEN];
-    bytes sender_pubkey_encrypted[KEY_LEN];
+    bytes ephemeral_pubkey[KEY_LEN];
+    bytes encrypted_sender_pubkey[KEY_LEN];
     NoiseCiphertext ciphertext;
 } NoiseBox;
 }}}
