@@ -17,7 +17,7 @@ noise_sign(X,x, msg):
   k = get_random_bytes(PUBKEY_SIZE + 8) % order(G)
   r = k * G
   m = HASH(r || y || msg)
-  s = (k -  mx) % order(G)
+  s = (k - mx) % order(G)
   return m || s
 
 noise_verify(X, msg, sig):
