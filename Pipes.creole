@@ -97,7 +97,7 @@ The client SHOULD use a different long-term key for each web origin, which webse
 
 === UDP
 
-?
+TBD - will need different handling of chain secrets due to out-of-order delivery.
 
 [[Home]]
 
