@@ -73,8 +73,8 @@ When used with TCP, each public key, box, pipe label, and ciphertext is prefixed
 
 The high bit is set on the length field for the client's first structure (the ephemeral public key) to indicate resumption is being attempted.
 === TLS
-A client can advertise Noise support in a TLS handshake by sending either or both of a "noise521" or 
-"noise25519" ClientHello extension.  The corresponding extension data is:
+A client can advertise Noise support in a TLS handshake by sending either or both of a "Noise521" or 
+"Noise25519" ClientHello extension.  The corresponding extension data is:
 {{{
 struct Noise521ClientExtension {
   bytes client_eph_pubkey[66];
@@ -89,7 +89,7 @@ struct Noise25519ClientExtension {
 };
 }}}
 
-To accept the Noise pipe, the server responds with an empty "noise521" or "noise25519" ServerHello extension.  The client and server will then send syntactically-valid data to complete the TLS handshake, but will ignore the Finished messages.  Every subsequent TLS record will be a Noise box or ciphertext.
+To accept the Noise pipe, the server responds with an empty "Noise521" or "Noise25519" ServerHello extension.  The client and server will then send syntactically-valid data to complete the TLS handshake, but will ignore the Finished messages.  Every subsequent TLS record will be a Noise box or ciphertext.
 
 The ciphertext payload of the handshake boxes will contain a list of TLS Extensions, allowing the server to present certificates, tacks, next_proto values, etc., and allowing the client to select a next_proto or other values.
 
