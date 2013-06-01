@@ -9,8 +9,8 @@ Noise boxes contain an ephemeral public key in the clear, and the sender's publi
 Following this, there's a payload ciphertext encrypted using both the aforementioned ECDH and the (sender, receiver) ECDH:
 {{{
 A', a' : ephemeral public key (A') and private key (a')
-A,  a  : sender's public key (A) and private key (a)
-B,  b  : receiver's public key (B) and private key (b)
+A, a   : sender's public key (A) and private key (a)
+B, b   : receiver's public key (B) and private key (b)
 G      : Elliptic curve generator point
 
 noise_box(A',a', A,a, B, plaintext):
