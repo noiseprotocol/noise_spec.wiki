@@ -4,7 +4,7 @@ Noise defines two ciphersuites: "Noise521" and "Noise25519":
 SUITE_NAME = "Noise521"
 KEY_LEN = 66
 MAC_LEN = 32
-HASH_LEN = 64
+HASH_LEN, CHAIN_LEN = 64
 CIPHER(key[32], plaintext) : AES256-CTR(key, plaintext, initial_counter = zeros[16]) 
 MAC(key, msg) : HMAC-SHA512(key, msg)
 HASH : SHA512
@@ -12,7 +12,7 @@ HASH : SHA512
 SUITE_NAME = "Noise25519"
 KEY_LEN = 32
 MAC_LEN = 16
-HASH_LEN = 32
+HASH_LEN, CHAIN_LEN = 32
 CIPHER(key[32], plaintext) : plaintext XOR Salsa20(key, zeros[8])
 MAC(key, msg) : Poly1305_key[0:16](msg, key[16:32])
 HASH : SHA256
@@ -46,12 +46,12 @@ HKDF(salt, ikm, extra_info, output_len):
 noise_header(eph_key, sender_key, recvr_pubkey, chain_secret_in=""):
   dh1 = ECDH-xcoord(eph_privkey, recvr_pubkey)
   dh2 = ECDH-xcoord(sender_privkey, recvr_pubkey)
-  chain_secret_1[HASH_LEN], mask[KEY_LEN] = HKDF(eph_pubkey, dh1, chain_secret_in, HASH_LEN + KEY_LEN)
-  chain_secret_2[HASH_LEN]                = HKDF(eph_pubkey, dh2, chain_secret_1,  HASH_LEN)
+  chain_secret_1[HASH_LEN], mask[KEY_LEN] = HKDF(eph_pubkey, dh1, chain_secret_in, CHAIN_LEN + KEY_LEN)
+  chain_secret_2[HASH_LEN]                = HKDF(eph_pubkey, dh2, chain_secret_1,  CHAIN_LEN)
   return eph_pubkey || (sender_pubkey XOR mask), chain_secret_2
 
 noise_ciphertext(plaintext, pad_len, chain_secret_in, header=""):
-  cipher_key[32], mac_key[32], chain_secret_out[HASH_LEN] = HKDF_expand(chain_secret_in, "kdf", 64 + HASH_LEN)
+  cipher_key[32], mac_key[32], chain_secret_out[HASH_LEN] = HKDF_expand(chain_secret_in, "kdf", 64 + CHAIN_LEN)
   cipher_out = CIPHER(cipher_key, uint32(pad_len) || arbitrary[pad_len] || plaintext)
   mac_out    = MAC(mac_key, header || cipher_out)
   return cipher_out || mac_out, chain_secret_out
