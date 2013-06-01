@@ -8,9 +8,10 @@ struct {
 
 == Signing / Verifying Functions
 {{{
-X, x   : signer's public key (X) and private key (x)
-msg    : the sequence of bytes to be signed or verified
-G      : Elliptic curve generator point
+X, x        : Signer's public key (X) and private key (x)
+msg         : The sequence of bytes to be signed or verified
+G           : Elliptic curve generator point
+EC_Point()  : Converts an x-coordinate to a full point, per [[draft-jivsov-ecc-compact|http://tools.ietf.org/html/draft-jivsov-ecc-compact]]
 
 noise_sign(X,x, msg):
   y = EC_Point(X)
