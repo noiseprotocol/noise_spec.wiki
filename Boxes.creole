@@ -22,9 +22,16 @@ HASH : SHA256
 
 {{{
 struct {
+    bytes encrypted_padding_len[4];
+    bytes encrypted_padding[padding_len];
+    bytes encrypted_plaintext[plaintext_len];
+    bytes mac[MAC_LEN];
+} NoiseCiphertext;
+
+struct {
     bytes eph_pubkey[KEY_LEN];
     bytes sender_pubkey_encrypted[KEY_LEN];
-    bytes ciphertext[4 + pad_len + plaintext_len + MAC_LEN];
+    NoiseCiphertext ciphertext;
 } NoiseBox;
 }}}
 
