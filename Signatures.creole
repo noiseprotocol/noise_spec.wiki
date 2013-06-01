@@ -6,14 +6,25 @@ struct {
 } NoiseSignature;
 }}}
 
-== Signing Function
+== Signing / Verifying Functions
 {{{
-noise_sign(signer_key, message):
-  k = get_random_bytes(PUBKEY_SIZE + 8) % group order
-  r = k * Base point
-  m = SHA256(r || signer_pubkey || message)
-  s = (k -  m * signer_privkey) % group order
+X, x   : signer's public key (X) and private key (x)
+msg    : the sequence of bytes to be signed or verified
+G      : Elliptic curve generator point
+
+noise_sign(X,x, msg):
+  y = EC_Point(X)
+  k = get_random_bytes(PUBKEY_SIZE + 8) % order(G)
+  r = k * G
+  m = HASH(r || y || msg)
+  s = (k -  mx) % order(G)
   return m || s
+
+noise_verify(X, msg, sig):
+  y = EC_Point(X)
+  m, s = sig
+  r = (s * G) + (m * y)
+  return m == HASH(r || y || msg)
 }}}
 
 == Notes
