@@ -21,10 +21,10 @@ HASH : SHA256
 == Box Format
 
 {{{
-struct NoiseHeader {
+struct {
     bytes ephemeral_pubkey[KEY_LEN];
     bytes encrypted_sender_pubkey[KEY_LEN];
-};
+} NoiseHeader;
 
 struct {
     bytes encrypted_padding_len[4];
