@@ -1,7 +1,7 @@
 == Signature Format
 {{{
 struct {
-    opaque m[32];
+    opaque m[HASH_SIZE];
     opaque s[PUBKEY_SIZE];   
 } NoiseSignature;
 }}}
