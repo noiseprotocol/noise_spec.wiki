@@ -10,20 +10,20 @@ The Noise boxes can contain certificates, tacks, etc. pertaining to the long-ter
 After the handshake the chain secret is expanded into two, one for each direction.  After this, either side can send Noise ciphertexts.  The ciphertexts sent in each direction are chained sequentially.
 
 {{{
-C, S            : Client and Server long-term keys
-C', S'          : Client and Server ephemeral keys
-Ca, Sa          : Authentication data for Client and Server keys (certs, tacks, etc.)
-chain_secret_iv : "pipe"
+C, S      : Client and Server long-term keys
+C', S'    : Client and Server ephemeral keys
+Ca, Sa    : Authentication data for Client and Server keys (certs, tacks, etc.)
+chain_iv  : "pipe"
 
   Client -> Server : C'
-  Client <- Server : noise_box(S', S, C', Sa, chain_secret_iv)                  # outputs chain_secret_1
-  Client -> Server : noise_box(C', C, S', Ca, chain_secret_1)                   # outputs chain_secret_2
+  Client <- Server : noise_box(S', S, C', Sa, chain_iv)                  # outputs chain_handshake_1
+  Client -> Server : noise_box(C', C, S', Ca, chain_handshake_1)         # outputs chain_handshake_2
 
-chain_secret_client = HKDF_expand(chain_secret_2, "chain_secret_client", CHAIN_LEN)
-chain_secret_server = HKDF_expand(chain_secret_2, "chain_secret_server", CHAIN_LEN)
+chain_client = HKDF_expand(chain_handshake_2, "chain_client", CHAIN_LEN)
+chain_server = HKDF_expand(chain_handshake_2, "chain_server", CHAIN_LEN)
 
-  Client -> Server : noise_ciphertext(data, pad_len, chain_secret_client), ...  # updates chain_secret_client
-  Client <- Server : noise_ciphertext(data, pad_len, chain_secret_server), ...  # updates chain_secret_server 
+  Client -> Server : noise_ciphertext(data, pad_len, chain_client), ...  # updates chain_client
+  Client <- Server : noise_ciphertext(data, pad_len, chain_server), ...  # updates chain_server 
 }}}
 
 === Confirmation
@@ -42,19 +42,19 @@ Upon receiving an error indication, a party should delete its chain secrets, the
 
 Both parties may cache the chain secrets to support pipe resumption.
 
-To attempt a resumption, a client sends a "pipe label" identifying the pipe it is attempting to resume, and a "presumptive ciphertext" chained from the cached chain_secret_client.  If the server accepts the presumptive ciphertext, then it responds with a ciphertext chained from the cached chain_secret_server, in which case the handshake is skipped.
+To attempt a resumption, a client sends a "pipe label" identifying the pipe it is attempting to resume, and a "presumptive ciphertext" chained from the cached chain_client.  If the server accepts the presumptive ciphertext, then it responds with a ciphertext chained from the cached chain_server, in which case the handshake is skipped.
 
 {{{
-pipe_label = HKDF_expand(chain_secret_client || chain_secret_server, "pipe_label", 16)
+pipe_label = HKDF_expand(chain_client || chain_server, "pipe_label", 16)
 
 # Successful resumption
-  Client -> Server : C', pipe_label, noise_ciphertext(data, pad_len, chain_secret_client)
-  Client <- Server : noise_ciphertext(data, pad, chain_secret_server)
+  Client -> Server : C', pipe_label, noise_ciphertext(data, pad_len, chain_client)
+  Client <- Server : noise_ciphertext(data, pad, chain_server)
 
 # Failed resumption
-  Client -> Server : C', pipe_label, noise_ciphertext(data, pad_len, chain_secret_client)
+  Client -> Server : C', pipe_label, noise_ciphertext(data, pad_len, chain_client)
   Client <- Server : noise_box(S', S, C', Sa)
-  Client -> Server : noise_box(C', C, S', Ca, chain_secret_1)
+  Client -> Server : noise_box(C', C, S', Ca, chain_handshake_1)
 }}}
 
 === Performance notes
@@ -75,15 +75,15 @@ A client can advertise Noise support in a TLS handshake by sending either or bot
 "noise25519" ClientHello extension.  The corresponding extension data is:
 {{{
 struct Noise521ClientExtension {
-  opaque client_eph_pubkey[66];
-  opaque pipe_label<0...16>;                   # may be empty
-  opaque presumptive_ciphertext<0...16384>;    # may be empty
+  bytes client_eph_pubkey[66];
+  bytes pipe_label<0...16>;                   # may be empty
+  bytes presumptive_ciphertext<0...16384>;    # may be empty
 };
 
 struct Noise25519ClientExtension {
-  opaque client_eph_pubkey[32];
-  opaque pipe_label<0...16>;                   # may be empty
-  opaque presumptive_ciphertext<0...16384>;    # may be empty
+  bytes client_eph_pubkey[32];
+  bytes pipe_label<0...16>;                   # may be empty
+  bytes presumptive_ciphertext<0...16384>;    # may be empty
 };
 }}}
 
