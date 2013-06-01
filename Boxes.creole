@@ -67,7 +67,9 @@ noise_box(eph_key, sender_key, recvr_pubkey, plaintext, pad_len=0, chain_secret_
  * **Box length**: The box length is not encoded, so must be determined by other means (e.g. file length).
  * **Padding bytes**: Noise ciphertexts can be padded with up to 4 GB of random data.  The first 32 bits of the decrypted ciphertext encode the number of padding bytes.
  * **Segmented boxes**: A single Noise box MAY contain multiple following ciphertexts which are all chained together (i.e. the "chain_secret_out" from one "noise_ciphertext()" call is the "chain_secret_in" for the next).  This could allow a large box to be broken into smaller pieces which can be authenticated and processed individually.  Chaining of ciphertexts is also used for Noise pipes (see next page).
- * **Chain secret input/output**: For a single, non-segmented box, the input/output chain secrets are not used.  Note that chain secrets are twice as long as the security level (in bits), to avoid collisions.
+ * **Chain secret input/output**: For a single, non-segmented box, the input/output chain secrets are not used.
+ * **Chain secret size**: Chain secrets are twice as long as the security level (in bits), to avoid collisions.
+ * **Ephemeral key reuse**: Ephemeral keys SHALL NOT be reused for multiple Noise boxes, since the ephemeral key functions as a "nonce" to ensure that ciphertext are randomized and do not leak information.
 
 == Code details
  * **chain_secret_1 and chain_secret_2**: These are temporary updates to the chain secret:  chain_secret_1 consists of the input chain secret with dh1 mixed in, and chain_secret_2 consists of chain_secret_1 with dh2 mixed in.
