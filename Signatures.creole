@@ -9,23 +9,26 @@ struct {
 == Signing / Verifying Functions
 {{{
 X, x        : Signer's public key (X) and private key (x)
-msg         : The sequence of bytes to be signed or verified
+m           : The sequence of bytes to be signed or verified
 G           : Elliptic curve generator point
 EC_Point()  : Converts an x-coordinate to a full point, per [[draft-jivsov-ecc-compact|http://tools.ietf.org/html/draft-jivsov-ecc-compact]]
 
-noise_sign(X,x, msg):
+noise_sign(X,x, m):
   y = EC_Point(X)
   k = get_random_bytes(PUBKEY_SIZE + 8) % order(G)
   r = k * G
-  m = HASH(r || y || msg)
-  s = (k - mx) % order(G)
-  return m || s
+  h' = HASH(r || y || msg)
+  h = parse_big_endian_unsigned(h')
+  s = (k - hx) % order(G)
+  return h' || big_endian(s)
 
-noise_verify(X, msg, sig):
+noise_verify(X, m, sig):
   y = EC_Point(X)
-  m, s = sig
-  r = (s * G) + (m * y)
-  return m == HASH(r || y || msg)
+  h', s' = sig
+  h = parse_big_endian_unsigned(h')
+  s = parse_big_endian_unsigned(s')
+  r = (s * G) + (h * y)
+  return h' == HASH(r || y || msg)
 }}}
 
 == Notes
