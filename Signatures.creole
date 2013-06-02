@@ -18,7 +18,7 @@ POINT_LEN   : KEY_LEN * 2
 
 noise_sign(X,x, m):
   y = ec_point(X)
-  k = num(get_random_bytes(PUBKEY_SIZE + 8)) % order(G)
+  k = num(get_random_bytes(KEY_LEN + 8)) % order(G)
   r = k * G
   h = HASH(bin(r, POINT_LEN) || bin(y, POINT_LEN) || m)
   s = (k - num(h)*x) % order(G)
