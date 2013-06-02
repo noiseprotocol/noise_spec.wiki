@@ -42,7 +42,8 @@ struct {
 == Box Creation Functions
 
 {{{
-bin(i, len) : Converts an integer or pair of integers (elliptic curve point) into a big-endian byte sequence of length len, adding zero-padding at the beginning of each integer if necessary
+bin(i, len) : Converts an integer into a big-endian byte sequence of length len, 
+              adding zero-padding at the beginning of each integer if necessary
 
 HKDF_expand(prk, extra_info, output_len):
   t = "", okm = ""
