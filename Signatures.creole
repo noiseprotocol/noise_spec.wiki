@@ -19,16 +19,16 @@ POINT_LEN   : KEY_LEN * 2
 
 noise_sign(X,x, m):
   y = ec_point(X)
-  k = num(get_random_bytes(KEY_LEN + 8)) % order(G)
+  k = int(get_random_bytes(KEY_LEN + 8)) % order(G)
   r = k * G
   h = HASH(bin(r, POINT_LEN) || bin(y, POINT_LEN) || m)
-  s = (k - num(h)*x) % order(G)
+  s = (k - int(h)*x) % order(G)
   return h || bin(s, POINT_LEN)
 
 noise_verify(X, m, sig):
   y = ec_point(X)
   h, s = sig
-  r = (num(s) * G) + (num(h) * y)
+  r = (int(s) * G) + (int(h) * y)
   return h == HASH(bin(r, POINT_LEN) || bin(y, POINT_LEN) || m)
 }}}
 
