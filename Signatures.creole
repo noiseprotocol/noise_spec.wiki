@@ -1,8 +1,8 @@
 == Signature Format
 {{{
 struct {
-    opaque m[HASH_SIZE];
-    opaque s[PUBKEY_SIZE];   
+    opaque m[HASH_LEN];
+    opaque s[KEY_LEN];   
 } NoiseSignature;
 }}}
 
@@ -12,22 +12,23 @@ X, x        : Signer's public key (X) and private key (x)
 m           : The sequence of bytes to be signed or verified
 G           : Elliptic curve generator point
 ec_point()  : Converts an x-coordinate to a full point, per [[draft-jivsov-ecc-compact|http://tools.ietf.org/html/draft-jivsov-ecc-compact]]
-bin()       : Converts an integer or pair of integers (elliptic curve point) into a big-endian byte sequence
-num()       : Converts a byte sequence into an integer, assuming big-endian representation
+bin(i, len) : Converts an integer or pair of integers (elliptic curve point) into a big-endian byte sequence of length len, adding zero-padding at the beginning of each integer if necessary
+int(b)      : Converts a byte sequence into an integer, assuming big-endian representation
+POINT_LEN   : KEY_LEN * 2
 
 noise_sign(X,x, m):
   y = ec_point(X)
   k = num(get_random_bytes(PUBKEY_SIZE + 8)) % order(G)
   r = k * G
-  h = HASH(bin(r) || bin(y) || m)
+  h = HASH(bin(r, POINT_LEN) || bin(y, POINT_LEN) || m)
   s = (k - num(h)*x) % order(G)
-  return h || bin(s)
+  return h || bin(s, POINT_LEN)
 
 noise_verify(X, m, sig):
   y = ec_point(X)
   h, s = sig
   r = (num(s) * G) + (num(h) * y)
-  return h == HASH(bin(r) || bin(y) || m)
+  return h == HASH(bin(r, POINT_LEN) || bin(y, POINT_LEN) || m)
 }}}
 
 == Notes
