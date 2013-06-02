@@ -42,11 +42,13 @@ struct {
 == Box Creation Functions
 
 {{{
+bin(i, len) : Converts an integer or pair of integers (elliptic curve point) into a big-endian byte sequence of length len, adding zero-padding at the beginning of each integer if necessary
+
 HKDF_expand(prk, extra_info, output_len):
   t = "", okm = ""
   info = SUITE_NAME || extra_info
   for i in 1 ... ceil(output_len / HASH_LEN):
-    t = HMAC-HASH(PRK,  t || info || byte(i))
+    t = HMAC-HASH(PRK,  t || info || bin(i, 1))
     okm = okm || t
   return okm[0 : output_len]
 
@@ -63,7 +65,7 @@ noise_header(eph_key, sender_key, recvr_pubkey, chain_in=""):
 
 noise_ciphertext(plaintext, pad_len, chain_ctext_in, header=""):
   cipher_key[32], mac_key[32], chain_ctext_out[HASH_LEN] = HKDF_expand(chain_ctext_in, "kdf", 64 + CHAIN_LEN)
-  cipher_out = CIPHER(cipher_key, big_endian_uint32(pad_len) || arbitrary[pad_len] || plaintext)
+  cipher_out = CIPHER(cipher_key, bin(pad_len, 4) || arbitrary[pad_len] || plaintext)
   mac_out    = MAC(mac_key, header || cipher_out)
   return cipher_out || mac_out, chain_ctext_out
 
