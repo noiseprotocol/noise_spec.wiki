@@ -11,24 +11,23 @@ struct {
 X, x        : Signer's public key (X) and private key (x)
 m           : The sequence of bytes to be signed or verified
 G           : Elliptic curve generator point
-EC_Point()  : Converts an x-coordinate to a full point, per [[draft-jivsov-ecc-compact|http://tools.ietf.org/html/draft-jivsov-ecc-compact]]
+ec_point()  : Converts an x-coordinate to a full point, per [[draft-jivsov-ecc-compact|http://tools.ietf.org/html/draft-jivsov-ecc-compact]]
+bin()       : Converts an integer or pair of integers (elliptic curve point) into a big-endian byte sequence.
+num()       : Converts a byte sequence into an integer, assuming big-endian representation.
 
 noise_sign(X,x, m):
-  y = EC_Point(X)
-  k = get_random_bytes(PUBKEY_SIZE + 8) % order(G)
+  y = ec_point(X)
+  k = num(get_random_bytes(PUBKEY_SIZE + 8)) % order(G)
   r = k * G
-  h' = HASH(r || y || msg)
-  h = parse_big_endian_unsigned(h')
-  s = (k - hx) % order(G)
-  return h' || big_endian(s)
+  h = HASH(bin(r) || bin(y) || m)
+  s = (k - num(h)*x) % order(G)
+  return h || bin(s)
 
 noise_verify(X, m, sig):
-  y = EC_Point(X)
-  h', s' = sig
-  h = parse_big_endian_unsigned(h')
-  s = parse_big_endian_unsigned(s')
-  r = (s * G) + (h * y)
-  return h' == HASH(r || y || msg)
+  y = ec_point(X)
+  h, s = sig
+  r = (num(s) * G) + (num(h) * y)
+  return h == HASH(bin(r) || bin(y) || m)
 }}}
 
 == Notes
