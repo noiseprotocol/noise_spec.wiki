@@ -1,8 +1,8 @@
 == Signature Format
 {{{
 struct {
-    opaque h[HASH_LEN];
-    opaque s[KEY_LEN];   
+    bytes h[HASH_LEN];
+    bytes s[KEY_LEN];   
 } NoiseSignature;
 }}}
 
