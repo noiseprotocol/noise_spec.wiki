@@ -40,7 +40,7 @@ Upon receiving an error indication, a party should delete its chain secrets, the
 
 === Resumption
 
-Both parties may cache the chain secrets to support pipe resumption.
+Both parties may cache the chain secrets (chain_client, chain_server) to support pipe resumption.
 
 To attempt a resumption, a client sends a "pipe label" identifying the pipe it is attempting to resume, and a "presumptive ciphertext" chained from the cached chain_client.  If the server accepts the presumptive ciphertext, then it responds with a ciphertext chained from the cached chain_server, in which case the handshake is skipped.
 
