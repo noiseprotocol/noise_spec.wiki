@@ -27,6 +27,8 @@ Each user can authenticate their counterparty by a few methods:
 
 == Conversation Protocol
 
+=== Conversation State
+
 Each party to a conversation tracks several values:
 
 *  Its "current" and "next" keys for a "Diffie-Hellman ratchet", similar to OTR or Pond.  Each party advertises its next ratchet key in each email it sends.  If a party receives an email encrypted to its "next" ratchet key, then that becomes the "current" key, a new "next" key is generated, and the old "current" key is deleted.  (NOTE: this requires in-order processing of received messages).
@@ -35,7 +37,7 @@ Each party to a conversation tracks several values:
 
 * Send and receive counters, tracking the number of messages sent and received in this conversation.  This allows the receiver to detect out-of-order or missing messages.
 
-=== Conversation State
+=== Protocol Details
 
 A conversation starts with a 3-step handshake:
  * The proposer sends an ephemeral public key.
