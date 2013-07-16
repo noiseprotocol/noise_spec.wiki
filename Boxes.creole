@@ -73,7 +73,7 @@ noise_ciphertext(plaintext, pad_len, chain_ctext_in, header=""):
 
 noise_box(eph_key, sender_key, recvr_pubkey, plaintext, pad_len=0, chain_in=""):
   header, chain_header_out = noise_header(eph_key, sender_key, recvr_pubkey, chain_in)
-  ciphertext, chain_out    = noise_ciphertext(plaintext, pad_len, chain_temp_2, header)
+  ciphertext, chain_out    = noise_ciphertext(plaintext, pad_len, chain_header_out, header)
   return header || ciphertext, chain_out 
 }}}
 
