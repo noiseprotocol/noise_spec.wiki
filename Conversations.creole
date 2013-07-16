@@ -10,22 +10,33 @@ The Noise boxes can contain certificates, tacks, etc. pertaining to the long-ter
 After the handshake the chain secret is expanded into two, one for each direction.  After this, either side can send Noise ciphertexts.  The ciphertexts sent in each direction are chained sequentially.
 
 {{{
-C, S      : Client and Server long-term keys
-C', S'    : Client and Server ephemeral keys
-Ca, Sa    : Authentication data for Client and Server keys (certs, tacks, etc.)
-chain_iv  : "pipe"
+P, A      : Proposer and Accepter long-term keys
+P', A'    : Proposer and Accepter ephemeral keys
+P[0], P[1], ..., A[0], A[1], ... : Proposer and Accepter ratchet public keys
+Pa, Aa    : Authentication data for Proposer and Accepter keys (certs, tacks, etc.)
+chain_iv  : "conversation"
 
-  Client -> Server : C'
-  Client <- Server : noise_box(chain_iv, S', S, C', Sa)   # outputs chain_h1
-  Client -> Server : noise_box(chain_h1, C', C, S', Ca)   # outputs chain_h2
+# PROPOSE
+Proposer -> Accepter : P'
 
-chain_client = HKDF_expand(chain_h2, "chain_client", CHAIN_LEN)
-chain_server = HKDF_expand(chain_h2, "chain_server", CHAIN_LEN)
+# ACCEPT
+Proposer <- Accepter : noise_box(chain_iv, A', A, P', Aa || A0])   # outputs chain_h1
 
-# After this, the following messages can be sent repeatedly in any order:
+# START
+Proposer -> Accepter : noise_box(chain_h1, P', P, A', Pa || P[0] || plaintext)   # outputs chain_h2
 
-  Client -> Server : noise_ciphertext(chain_client, pad_len, "", plaintext), ...   # updates chain_client
-  Client <- Server : noise_ciphertext(chain_server, pad_len, "", plaintext), ...   # updates chain_server 
+chain_proposer = HKDF_expand(chain_h2, "chain_proposer", CHAIN_LEN)
+chain_accepter = HKDF_expand(chain_h2, "chain_accepter", CHAIN_LEN)
+
+# POST-HANDSHAKE
+Proposer <- Accepter : noise_box(chain_accepter, A', A[0], P[0], A[1] || plaintext)
+
+Proposer -> Accepter : noise_box(chain_proposer, P', P[0], A[1], P[1] || plaintext)
+
+Proposer <- Accepter : noise_box(chain_accepter, A', A[1], P[1], A[2] || plaintext)
+
+Proposer -> Accepter : noise_box(chain_proposer, P', P[1], A[2], P[2] || plaintext)
+...
 }}}
 
 === Confirmation
