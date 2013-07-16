@@ -44,7 +44,7 @@ The handshake adds 1 round-trip before the client can send data, though the serv
 == Profiles
 
 === TCP
-When used with TCP, each public key, box, and ciphertext is prefixed with a big-endian uint32 specifying the following structure's length in bytes.
+When used with TCP, the client's first message, each noise_box, and each noise_ciphertext, are prefixed with a big-endian uint32 specifying the following structure's length in bytes.
 
 === UDP
 
