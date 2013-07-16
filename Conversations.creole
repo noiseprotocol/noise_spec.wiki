@@ -27,14 +27,24 @@ Each user can authenticate their counterparty by a few methods:
 
 == Conversation Protocol
 
+Each party to a conversation tracks several values:
+
+*  Its "current" and "next" keys for a "Diffie-Hellman ratchet", similar to OTR or Pond.  Each party advertises its next ratchet key in each email it sends.  If a party receives an email encrypted to its "next" ratchet key, then that becomes the "current" key, a new "next" key is generated, and the old "current" key is deleted.  (NOTE: this requires in-order processing of received messages).
+
+*  The "most-recently-observed" and "older" keys for the counterparty's ratchet.  Each party encrypts messages to the other's most-recently-observed ratchet key, but remembers the older key until it starts receiving messages from the most-recently-observed key.
+
+* Send and receive counters, tracking the number of messages sent and received in this conversation.  This allows the receiver to detect out-of-order or missing messages.
+
+=== Conversation State
+
 A conversation starts with a 3-step handshake:
- * The client sends an ephemeral public key.
- * The server sends a Noise box encrypted to the client's ephemeral key.
- * The client sends a Noise box encrypted to the server's ephemeral key, chained from the previous box.
+ * The proposer sends an ephemeral public key.
+ * The accepter sends a Noise box encrypted to the proposer's ephemeral key.
+ * The proposer sends a Noise box encrypted to the accepter's ephemeral key, chained from the previous box.
 
-The Noise boxes can contain certificates, tacks, etc. pertaining to the long-term public keys.
+The Noise boxes can contain certificates, PGP keys, etc. pertaining to the long-term public keys.
 
-After the handshake the chain secret is expanded into two, one for each direction.  After this, either side can send Noise ciphertexts.  The ciphertexts sent in each direction are chained sequentially.
+After the handshake the chain secret is expanded into two, one for each direction.  After this, either side can send additional Noise boxes.
 
 {{{
 P, A      : Proposer and Accepter long-term keys
