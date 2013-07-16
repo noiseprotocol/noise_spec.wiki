@@ -18,26 +18,26 @@ chain_iv  : "conversation"
 
   Proposer -> Accepter : P'
 
-plaintext = Aa || A0
+  plaintext = Aa || A0
   Proposer <- Accepter:  noise_box(chain_iv, A', A, P', pad_len, plaintext)   # outputs chain_h1
 
-plaintext = Pa || P[0] || message
+  plaintext = Pa || P[0] || message
   Proposer -> Accepter:  noise_box(chain_h1, P', P, A', pad_len, plaintext)   # outputs chain_h2
 
 chain_proposer = HKDF_expand(chain_h2, "chain_proposer", CHAIN_LEN)
 chain_accepter = HKDF_expand(chain_h2, "chain_accepter", CHAIN_LEN)
 
 # POST-HANDSHAKE
-Accepter:  plaintext = A[1] || message
+  plaintext = A[1] || message
   Proposer <- Accepter:  noise_box(chain_accepter, A', A[0], P[0], pad_len, plaintext)
 
-Proposer:  plaintext = P[1] || message
+  plaintext = P[1] || message
   Proposer -> Accepter:  noise_box(chain_proposer, P', P[0], A[1], pad_len, plaintext)
 
-Accepter:  plaintext = A[2] || message
+  plaintext = A[2] || message
   Proposer <- Accepter:  noise_box(chain_accepter, A', A[1], P[1], pad_len, plaintext)
 
-Proposer:  plaintext = P[2] || message
+  plaintext = P[2] || message
   Proposer -> Accepter:  noise_box(chain_proposer, P', P[1], A[2], pad_len, plaintext)
 ...
 }}}
