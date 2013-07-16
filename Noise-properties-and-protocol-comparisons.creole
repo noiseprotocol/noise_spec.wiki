@@ -71,7 +71,7 @@ Noise boxes, pipes, and conversations are built entirely without signatures, so 
 
 * **ZRTP**: ZRTP is complicated, lacks identity-hiding, lacks in-connection forward secrecy, lacks deniability when authenticating using signatures, and requires at least 3 round-trips for a handshake.
 
-* **QUIC**: QUIC is pretty good.
+* **QUIC**: QUIC has the innovative feature of allowing "zero-latency" initial connections if the client knows recent data about the server.  However, this features costs QUIC a small reduction in forward-secrecy for the initial RT of communication, and a bit more computation and complexity during the handshake.
 
 == "Conversation"-like protocols.
 
