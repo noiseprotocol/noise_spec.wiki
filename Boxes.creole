@@ -43,8 +43,9 @@ struct {
 == Box Creation Functions
 
 {{{
-bin(i, len) : Converts an integer into a big-endian byte sequence of length len, 
-              adding zero-padding at the beginning of each integer if necessary
+# NOTE: When integers are used as byte sequences, they are converted into 
+#       big-endian form and zero-padded at the leftmost bytes out to their
+#       maximum length        
 
 HKDF_expand(prk, extra_info, output_len):
   t = "", okm = ""
@@ -63,17 +64,17 @@ noise_header(eph_key, sender_key, recvr_pubkey, chain_in=""):
   dh2 = ECDH-xcoord(sender_privkey, recvr_pubkey)
   chain_temp[CHAIN_LEN], mask[EC_KEY_LEN] = HKDF(eph_pubkey, dh1, chain_in, CHAIN_LEN + EC_KEY_LEN)
   chain_header_out[CHAIN_LEN]             = HKDF(eph_pubkey, dh2, chain_temp, CHAIN_LEN)
-  return bin(eph_pubkey, EC_KEY_LEN) || (bin(sender_pubkey, EC_KEY_LEN) XOR mask), chain_header_out
+  return eph_pubkey || (sender_pubkey XOR mask), chain_header_out
 
-noise_ciphertext(plaintext, pad_len, chain_ctext_in, header=""):
+noise_ciphertext(plaintext, uint32 pad_len, chain_ctext_in, header=""):
   cipher_key[CIPHER_KEY_LEN], mac_key[MAC_KEY_LEN], chain_temp[CHAIN_LEN] = 
       HKDF_expand(chain_ctext_in, "kdf", CIPHER_KEY_LEN + MAC_KEY_LEN + CHAIN_LEN)
-  cipher_out = CIPHER(cipher_key, bin(pad_len, 4) || arbitrary[pad_len] || plaintext)
+  cipher_out = CIPHER(cipher_key, pad_len || arbitrary[pad_len] || plaintext)
   mac_out    = MAC(mac_key, header || cipher_out)
   chain_ctext_out[MAC_LEN] = chain_temp XOR (mac_out || zeros[CHAIN_LEN - MAC_LEN]) 
   return cipher_out || mac_out, chain_ctext_out
 
-noise_box(eph_key, sender_key, recvr_pubkey, plaintext, pad_len=0, chain_in=""):
+noise_box(eph_key, sender_key, recvr_pubkey, plaintext, uint32 pad_len=0, chain_in=""):
   header, chain_header_out = noise_header(eph_key, sender_key, recvr_pubkey, chain_in)
   ciphertext, chain_out    = noise_ciphertext(plaintext, pad_len, chain_header_out, header)
   return header || ciphertext, chain_out 
