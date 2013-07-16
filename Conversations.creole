@@ -59,11 +59,11 @@ chain_iv  : "conversation"
   P'
 
 # ACCEPT (Proposer <- Accepter)
-  # plaintext = Aa || A0
+# plaintext = Aa || A0
   noise_box(chain_iv, A', A, P', pad_len, plaintext)   # outputs chain_h1
 
 # START (Proposer -> Accepter)
-  # plaintext = Pa || P[0] || contents
+# plaintext = Pa || P[0] || contents
   noise_box(chain_h1, P', P, A', pad_len, plaintext)   # outputs chain_h2
 
 chain_proposer = HKDF_expand(chain_h2, "chain_proposer", CHAIN_LEN)
