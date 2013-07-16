@@ -49,8 +49,6 @@ Noise pipes are built out of Noise boxes, so inherit the above properties and ad
 
 === Additional properties
 
-* ** Built with "keybox" support for distributed private-key backup**: We want to ease private-key backup by allowing private keys to be split into shares and encrypted under trusted parties' public keys.  This is the "keybox" protocol, TBD separately.
-
 * ** Capable of signing**:  Signatures can allow 3rd-party verification of data, and strengthen sender authentication for boxed messages by adding resistance to key-compromise impersonation (at the expense of deniability).
 
 * ** Capable of signing and encrypting with the same keypair**: This is believed to be [[secure with elliptic curve cryptography|http://eprint.iacr.org/2011/615]], and simplifies key management compared to existing tools.
