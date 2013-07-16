@@ -1,6 +1,6 @@
 == Noise and TLS
 
-As an quick intro to Noise's design, consider Noise pipes compared to SSL / TLS:
+As a quick intro to Noise's design approach, consider Noise pipes compared to SSL / TLS:
 
  * **Encrypted handshake**: The TLS handshake is conducted in the clear, which leaks information about the parties' identities.  Aside from ephemeral public keys, the Noise handshake is fully encrypted.
 
