@@ -5,7 +5,7 @@ EC_KEY_LEN = 66
 CIPHER_KEY_LEN, MAC_KEY_LENGTH = 32
 MAC_LEN = 32
 HASH_LEN, CHAIN_LEN = 64
-CIPHER(key[32], plaintext) : AES256-CTR(key, plaintext, initial_counter = zeros[16]) 
+CIPHER(key[32], plaintext) : AES256-CTR(key, plaintext, ctr = zeros[16]) 
 MAC(key[32], msg) : HMAC-SHA512(key, msg)[0:32]
 HASH : SHA512
 
