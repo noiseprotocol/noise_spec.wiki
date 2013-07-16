@@ -39,18 +39,14 @@ If the underlying connection is closed (e.g. TCP connection close), a Noise part
 === Performance
 For a mutually-authenticated pipe, each party performs 3 ECDH operations (multiplies of a "random" point), assuming the ECDH between ephemeral keys is reused across the two boxes.  If either side is "anonymous", then this count is reduced to 2 or even 1.  
 
-For mutual authentication, this is the same number of public-key operations performed by CurveCP or SIGMA (SIGMA uses a DH op, and a sign and verify for each party).  Simpler protocols (such as MTI/AO or a 2-pass Unified Model) require 2 DH ops, but lack some of the properties of Noise (forward secrecy, resistance to key-compromise impersonation, and identity-hiding).  MQV is particularly efficient at 1.5 DH ops, but lacks identity-hiding and is patented.
+This is the same number of public-key operations performed by CurveCP or SIGMA (SIGMA uses a DH op, and a sign and verify for each party).  Simpler protocols (such as MTI/AO or a 2-pass Unified Model) require 2 DH ops, but lack some of the properties of Noise (forward secrecy, resistance to key-compromise impersonation, and identity-hiding).  MQV is particularly efficient at 1.5 DH ops, but lacks identity-hiding and is patented.
 
 The handshake adds 1 round-trip before the client can send data.
 
 == Profiles
 
 === TCP
-When used with TCP, the client's first message, each noise_box, and each noise_ciphertext, are prefixed with a big-endian uint32 specifying the following structure's length in bytes.
-
-=== UDP
-
-TBD - will need different handling of chain secrets due to out-of-order delivery.
+When used with TCP, the client's first message, each noise_box, and each noise_ciphertext, are prefixed with a big-endian uint32 specifying the structure's length in bytes.
 
 [[Home]]
 
