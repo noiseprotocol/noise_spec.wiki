@@ -18,12 +18,12 @@ The PROPOSE message doesn't contain the Proposer's long-term key, it just indica
 
 A user can run a Noise mail client that connects to her mail server and sends/receives Noise mails.  This lets the user keep her preferred mail client for routine email.  Noise mail can be handled within a separate application that automates the handshake, and handles keys and plaintext with high security.
 
-During a handshake, the user can authenticate counterparty by:
-  * Either party may have a long-term keypair.  The long-term keypairs are used in the handshake.  Public key fingerprints can be checked against trusted sources (public directories, other users, confirming over the phone, etc.)  Long-term private keys can be stored in hardware separate from the conversation secrets, and are only needed for the handshake (not each email).
+Each user can authenticate their counterparty by a few methods:
+ * Each email in a conversation is associated with a "Short Authentication String" which is short string of 2 or 3 bytes worth of hex data.  The parties can confirm they are seeing the same SAS for their latest emails by a phone call, or in-person check.  This could be done occassionally in a long conversation to ensure that a MITM hasn't broken in.
 
-(2) Each email in a conversation is associated with a "Short Authentication String" which is short string of 2 or 3 bytes worth of hex data.  The parties can confirm they are seeing the same SAS for their latest emails by a phone call, or in-person check.  This could be done occassionally in a long conversation to ensure that a MITM hasn't broken in.
+ * If the counterparty uses a long-term Noise key its public key fingerprint can be checked against trusted sources (public directories, other users, confirming over the phone, etc.)
 
-(3) Handshake messages can also contain "key evidence" for the long-term public key in the form of X.509 certificates, PGP signatures, etc.
+ * Handshake messages can also contain "key evidence" for the long-term public key in the form of X.509 certificates, PGP signatures, etc.
 
 == Conversation Protocol
 
