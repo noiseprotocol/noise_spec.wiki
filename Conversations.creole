@@ -10,7 +10,7 @@ While such parties could exchange individually-encrypted Noise boxes, conversati
 
 === Handshake Overview
 
-The Proposer sends a PROPOSE message to the Accepter, who may respond with an ACCEPT message.  The Proposer then starts the conversation by sending a START message (which can also contain encrypted contents).  After the Accepter receives this email, she can send encrypted mail to the Proposer as well.
+The Proposer sends a PROPOSE message to the Accepter, who may respond with an ACCEPT message.  The Proposer then starts the conversation by sending a START message (which can also contain encrypted contents).  After the Accepter receives this email, she can send encrypted messages to the Proposer as well.
 
 The PROPOSE message doesn't contain the Proposer's long-term key, it just indicates that "someone" wants a secure conversation.  The ACCEPT message does contain the Accepter's identity information, and the START message contains the Proposer's identity.
 
