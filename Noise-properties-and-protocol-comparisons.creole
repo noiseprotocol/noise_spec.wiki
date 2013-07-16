@@ -73,7 +73,7 @@ Noise boxes, pipes, and conversations are built entirely without signatures, so 
 
 * **QUIC**: QUIC has the innovative feature of allowing "zero-latency" initial connections if the client knows recent data about the server.  However, this features costs QUIC a small reduction in forward-secrecy for the initial RT of communication, and a bit more computation and complexity during the handshake.
 
-== "Conversation"-like protocols.
+=== "Conversation"-like protocols.
 
 * **OTR**:  OTR usually has a sub-128-bit security level.  OTR has some subtle, minor issues regarding deniability and forward secrecy:
 **  OTR's use of signatures for key agreement makes deniability more complex and weaker than it should be (firstly: transcripts cannot be generated arbitrarily, but must be modified from an existing validly-signed transcript, necessitating malleable ciphertexts and publication of MAC keys; secondly: [[signatures bind signers to received Diffie-Hellman values|http://citeseerx.ist.psu.edu/viewdoc/summary?doi=10.1.1.107.2317]]).
