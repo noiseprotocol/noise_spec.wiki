@@ -86,7 +86,7 @@ noise_box(eph_key, sender_key, recvr_pubkey, plaintext, pad_len=0, chain_in=""):
  * **Chain secret size**: Chain secrets are twice as long as the security level (in bits), to avoid collisions.
 
 == Code details
- * **chain_temp_1 and chain_temp_2**: These are temporary updates to the chain secret:  chain_temp_1 consists of the input chain secret with dh1 mixed in, and chain_temp_2 consists of chain_temp_1 with dh2 mixed in.
+ * **chain_temp and chain_header_out**: These are temporary updates to the chain secret:  chain_temp consists of the input chain secret with dh1 mixed in, and chain_header_out consists of chain_temp with dh2 mixed in.
 
 [[Home]]
 
