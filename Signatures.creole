@@ -34,7 +34,7 @@ noise_verify(X, m, sig):
 
 == Notes
  * **Key reuse**: A single Noise key may be safely used for boxes, pipes, and signatures (see [[Degabriele et al|http://eprint.iacr.org/2011/615]]).
- * **Comparison with EdDSA/Ed25519**:  This is Schnorr signature, similar to Bernstein's [[EdDSA / Ed25519|http://ed25519.cr.yp.to/ed25519-20110926.pdf]], except that the signatures are randomized, and don't contain a compressed point.
+ * **Comparison with EdDSA/Ed25519**:  This is a Schnorr signature, similar to Bernstein's [[EdDSA / Ed25519|http://ed25519.cr.yp.to/ed25519-20110926.pdf]], except that the signatures are randomized, and don't contain a compressed point.
  * **Random nonce generation**: The nonce k is generated following NIST's advice of choosing a value 64-bits larger then the group order, then reducing it, to eliminate any significant bias (though this is not strictly necessary with P-521 or Curve25519).
 * **Alternatives to random nonce generation**:  Implementations MAY choose alternatives to the specified nonce generation.  But be careful.  Expertise is required to avoid security flaws.
 
