@@ -4,7 +4,7 @@ Noise is a suite of related crypto protocols:
 
 * Noise **boxes** protect files (similar to PGP, NaCl, KeyCzar, etc.)
 
-* Noise **pipes** protect interactive protocols (similar to TLS, CurveCP, SSH, ZRTP, etc.)
+* Noise **pipes** protect interactive protocols (similar to SSL, SSH, CurveCP, ZRTP, etc.)
 
 * TBD: Noise **conversations** protect messaging protocols (similar to OTR or Pond).
 
