@@ -5,7 +5,8 @@ A pipe starts with a 3-step handshake:
  * The server sends a Noise box encrypted to the client's ephemeral key.
  * The client sends a Noise box encrypted to the server's ephemeral key, chained from the previous box.
 
-The Noise boxes can contain certificates, tacks, etc. pertaining to the long-term public keys.
+The Noise boxes can contain certificates, tacks, etc. pertaining to the long-term public keys.  The client can
+also send some initial data in its box.
 
 After the handshake the chain secret is expanded into two, one for each direction.  After this, either side can send Noise ciphertexts.  The ciphertexts sent in each direction are chained sequentially.
 
@@ -15,17 +16,17 @@ C', S'    : Client and Server ephemeral keys
 Ca, Sa    : Authentication data for Client and Server keys (certs, tacks, etc.)
 chain_iv  : "pipe"
 
-  Client -> Server : C'
-  Client <- Server : noise_box(chain_iv, S', S, C', Sa)   # outputs chain_h1
-  Client -> Server : noise_box(chain_h1, C', C, S', Ca)   # outputs chain_h2
+  Client -> Server: C'
+  Client <- Server: noise_box(chain_iv, S', S, C', Sa)                # outputs chain_h1
+  Client -> Server: noise_box(chain_h1, C', C, S', Ca || plaintext)   # outputs chain_h2
 
 chain_client = HKDF_expand(chain_h2, "chain_client", CHAIN_LEN)
 chain_server = HKDF_expand(chain_h2, "chain_server", CHAIN_LEN)
 
 # After this, the following messages can be sent repeatedly in any order:
 
-  Client -> Server : noise_ciphertext(chain_client, pad_len, "", plaintext), ...   # updates chain_client
-  Client <- Server : noise_ciphertext(chain_server, pad_len, "", plaintext), ...   # updates chain_server 
+  Client -> Server: noise_ciphertext(chain_client, pad_len, "", plaintext), ...   # updates chain_client
+  Client <- Server: noise_ciphertext(chain_server, pad_len, "", plaintext), ...   # updates chain_server 
 }}}
 
 === Confirmation
