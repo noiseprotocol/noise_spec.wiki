@@ -49,7 +49,7 @@ Noise pipes are built out of Noise boxes, so inherit the above properties and ad
 
 Noise boxes, pipes, and conversations are built entirely without signatures, so all communications are deniable by default.  But if digital signatures are needed, Noise provides a signing algorithm with excellent properties:
 
-* ** Capable of signing and encrypting with the same keypair**: This is believed to be [[secure with elliptic curve cryptography|http://eprint.iacr.org/2011/615]], and simplifies key management compared to existing tools.
+* ** Capable of signing and encrypting with the same keypair**: This is believed to be [[secure with elliptic curve cryptography|http://eprint.iacr.org/2011/615]], and simplifies key management, as the same keypair can be used with all Noise protocols.
 
 * ** Schnorr Signatures**: Noise uses EC-Schnorr signatures, which are more efficient and secure than ECDSA signatures.
 
