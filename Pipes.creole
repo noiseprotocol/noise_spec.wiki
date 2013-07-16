@@ -30,11 +30,11 @@ chain_server = HKDF_expand(chain_h2, "chain_server", CHAIN_LEN)
 
 === Confirmation
 
-Note that the first server-sent, post-handshake ciphertext confirms to the client that the server has accepted the client's handshake message.  The client may securely send ciphertext prior to this, but should not take any actions that assume the pipe has been confirmed until receiving a server ciphertext.
+Note that the first server-sent, post-handshake ciphertext confirms to the client that the server has accepted the client's handshake message.  The client may securely send ciphertext prior to this, but should not take any actions that assume the pipe has been confirmed.
 
 === Error handling
 
-If the underlying connection is closed (e.g. TCP connection close), a Noise party should delete its chain secrets.  If any other error is detected, the party should delete the chain secrets, then close the connection.
+If the underlying connection is closed (e.g. TCP connection close), a Noise party should delete its chain secrets.  If any error is detected, the party should delete its chain secrets and close the connection.
 
 === Performance
 For a mutually-authenticated pipe, each party performs 3 ECDH operations (multiplies of a "random" point), assuming the ECDH between ephemeral keys is reused across the two boxes.  If either side is "anonymous", then this count is reduced to 2 or even 1.  
