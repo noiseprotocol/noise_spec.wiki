@@ -1,3 +1,27 @@
+== Overview
+
+=== Goals
+
+Noise conversations can protect emails, text messages, or any other messages between parties who may not be online at the same time.  A conversation starts with an exchange of "handshake" messages.  Once the handshake is finished, both parties can exchange encrypted messages in the context of the Noise conversation.
+
+While such parties could exchange individually-encrypted Noise boxes, Noise conversations improve on this:
+ * Keys and optional authentication data (certs, PGP signatures, etc.) are exchanged during the handshake, so out-of-band key lookup is not needed.
+ * The handshake performs mutual challenge-response authentication, providing strong resistance against key-compromise impersonation without losing deniability (as compared to individual Noise boxes or signatures).
+ * The parties negotiate "short authentication strings", allowing easy out-of-band authentication checks.
+ * The messages are encrypted to "ratchet" keys that get replaced as the conversation proceeds, for forward secrecy.
+
+=== Handshake Overview
+
+The Proposer sends a PROPOSE message to the Accepter, who may respond with an ACCEPT message.
+
+The Proposer then starts the conversation by sending a START message (which can also contain encrypted contents).  
+
+After the Accepter receives this email, she can send encrypted mail to the Proposer as well.
+
+=== Example User Experience (email)
+
+A user can run an Noise mail client that connects to her mail server and sends/receives Noise mails.  This lets the user keep her preferred mail client for routine email.  Noise mail can be handled within a separate application that automates the handshake, and handles keys, plaintext, and untrusted input with high security.
+
 == Conversation Protocol
 
 A conversation starts with a 3-step handshake:
