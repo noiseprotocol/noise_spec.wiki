@@ -2,9 +2,11 @@
 
 Noise is a suite of related crypto protocols:
 
-* Noise **boxes** could be used for protecting files in place of OpenPGP, NaCl, KeyCzar, etc.
+* Noise **boxes** protect files (similar to PGP, NaCl, KeyCzar, etc.)
 
-* Noise **pipes** could be used for protecting interactive protocols in place of TLS, CurveCP, SSH, ZRTP, OTR, etc.
+* Noise **pipes** protect interactive protocols (similar to TLS, CurveCP, SSH, ZRTP, OTR, etc.)
+
+* Noise **signatures** provide digital signing
 
 Noise pipes use Noise boxes as a "building block" to ease design and implementation.
 
