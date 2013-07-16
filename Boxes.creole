@@ -1,5 +1,4 @@
 == Ciphersuites
-Noise defines two ciphersuites: "Noise521" and "Noise255":
 {{{
 SUITE_NAME = "Noise521"
 KEY_LEN = 66
