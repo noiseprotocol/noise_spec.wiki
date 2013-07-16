@@ -69,8 +69,8 @@ noise_header(chain_header_in, eph_key, sender_key, recvr_pubkey):
   return eph_pubkey || (sender_pubkey XOR mask), chain_header_out
 
 noise_ciphertext(chain_ctext_in, pad_len, header, plaintext):
-  mac_key[MAC_KEY_LEN], iv[IV_LEN], cipher_key[CIPHER_KEY_LEN], chain_temp2[CHAIN_LEN] = 
-      HKDF_expand(chain_ctext_in, "kdf", MAC_KEY_LEN + IV_LEN + CIPHER_KEY_LEN + CHAIN_LEN)
+  cipher_key[CIPHER_KEY_LEN], iv[IV_LEN], mac_key[MAC_KEY_LEN], chain_temp2[CHAIN_LEN] = 
+      HKDF_expand(chain_ctext_in, "kdf", CIPHER_KEY_LEN + IV_LEN + MAC_KEY_LEN + CHAIN_LEN)
   cipher_out = CIPHER(cipher_key, iv, (uint32)pad_len || arbitrary[pad_len] || plaintext)
   mac_out    = MAC(mac_key, header || cipher_out)
   chain_ctext_out[MAC_LEN] = chain_temp2 XOR (mac_out || zeros[CHAIN_LEN - MAC_LEN]) 
