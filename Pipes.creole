@@ -22,7 +22,7 @@ chain_iv  : "pipe"
 chain_client = HKDF_expand(chain_handshake_2, "chain_client", CHAIN_LEN)
 chain_server = HKDF_expand(chain_handshake_2, "chain_server", CHAIN_LEN)
 
-<After this, the following messages can be sent in any order at any time>
+# After this, the following messages can be sent in any order at any time:
 
   Client -> Server : noise_ciphertext(data, pad_len, chain_client), ...  # updates chain_client
   Client <- Server : noise_ciphertext(data, pad_len, chain_server), ...  # updates chain_server 
