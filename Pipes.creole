@@ -30,7 +30,7 @@ chain_server = HKDF_expand(chain_h2, "chain_server", CHAIN_LEN)
 
 === Confirmation
 
-Note that the first server-sent, post-handshake ciphertext confirms to the client that the server has accepted the client's identity.  If the client sends ciphertext prior to this, it doesn't know yet whether the server will agree to communicate with it.
+Note that the first server-sent, post-handshake ciphertext confirms to the client that the server has accepted the client's handshake message.  The client may securely send ciphertext prior to this, but should not take any actions that assume the pipe has been confirmed until receiving a server ciphertext.
 
 === Error handling
 
