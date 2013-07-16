@@ -23,7 +23,7 @@ noise_sign(X,x, m):
   r = k * G
   h = HASH(bin(r, POINT_LEN) || bin(y, POINT_LEN) || m)
   s = (k - int(h)*x) % order(G)
-  return h || bin(s, KEY_LEN)
+  return h || bin(s, EC_KEY_LEN)
 
 noise_verify(X, m, sig):
   y = ec_point(X)
