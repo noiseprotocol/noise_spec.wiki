@@ -51,7 +51,7 @@ Noise boxes, pipes, and conversations are built entirely without signatures, so 
 
 * ** Capable of signing and encrypting with the same keypair**: This is believed to be [[secure with elliptic curve cryptography|http://eprint.iacr.org/2011/615]], and simplifies key management compared to existing tools.
 
-* ** Noise uses EC-Schnorr signatures, which are more efficient and secure than ECDSA signatures.
+* ** Schnorr Signatures**: Noise uses EC-Schnorr signatures, which are more efficient and secure than ECDSA signatures.
 
 == Comparison to other protocols
 
