@@ -64,7 +64,7 @@ noise_header(eph_key, sender_key, recvr_pubkey, chain_in=""):
   dh1 = ECDH-xcoord(eph_privkey, recvr_pubkey)
   dh2 = ECDH-xcoord(sender_privkey, recvr_pubkey)
   chain_temp[HASH_LEN], mask[EC_KEY_LEN] = HKDF(eph_pubkey, dh1, chain_in, CHAIN_LEN + EC_KEY_LEN)
-  chain_header_out[HASH_LEN]          = HKDF(eph_pubkey, dh2, chain_header_out, CHAIN_LEN)
+  chain_header_out[HASH_LEN]             = HKDF(eph_pubkey, dh2, chain_header_out, CHAIN_LEN)
   return bin(eph_pubkey, EC_KEY_LEN) || (bin(sender_pubkey, EC_KEY_LEN) XOR mask), chain_header_out
 
 noise_ciphertext(plaintext, pad_len, chain_ctext_in, header=""):
