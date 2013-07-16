@@ -2,7 +2,7 @@
 {{{
 struct {
     bytes h[HASH_LEN];
-    bytes s[KEY_LEN];   
+    bytes s[EC_KEY_LEN];   
 } NoiseSignature;
 }}}
 
@@ -15,7 +15,7 @@ ec_point()  : Converts an x-coordinate to a full point, per [[draft-jivsov-ecc-c
 bin(i, len) : Converts an integer or pair of integers (elliptic curve point) into a big-endian 
               byte sequence of length len, adding zero-padding at the beginning of each integer if necessary
 int(b)      : Converts a byte sequence into an integer, assuming big-endian representation
-POINT_LEN   : KEY_LEN * 2
+POINT_LEN   : EC_KEY_LEN * 2
 
 noise_sign(X,x, m):
   y = ec_point(X)
