@@ -13,7 +13,7 @@ After the handshake the chain secret is expanded into two, one for each directio
 P, A      : Proposer and Accepter long-term keys
 P', A'    : Proposer and Accepter ephemeral keys
 P[0], P[1], ..., A[0], A[1], ... : Proposer and Accepter ratchet public keys
-Pa, Aa    : Authentication data for Proposer and Accepter keys (certs, tacks, etc.)
+Pa, Aa    : Authentication data for Proposer and Accepter keys (certs, PGP signatures, etc.)
 chain_iv  : "conversation"
 
 
