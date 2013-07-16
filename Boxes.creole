@@ -90,9 +90,6 @@ noise_box(eph_key, sender_key, recvr_pubkey, pad_len=0, plaintext, chain_in=""):
  * **Chain secret size**: Chain secrets are twice as long as the security level (in bits), to avoid collisions.
  * **Chain secret feedback**:  The output chain secret is XOR'd with the MAC as a lightweight way to add a bit of "forward-decryption resistance".  If a passive attacker compromises a chain secret at some point in time, but then fails to observe ciphertexts some time afterwards, the mixing of MACs into the chain secret *might* add sufficient entropy to re-establish security.
 
-== Code details
- * **chain_temp and chain_header_out**: These are temporary updates to the chain secret:  chain_temp consists of the input chain secret with dh1 mixed in, and chain_header_out consists of chain_temp with dh2 mixed in.
-
 [[Home]]
 
 [[Next (Pipes)|Pipes]]
