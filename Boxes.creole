@@ -51,7 +51,7 @@ HKDF_expand(prk, extra_info, output_len):
   t = "", okm = ""
   info = SUITE_NAME || extra_info
   for i in 1 ... ceil(output_len / HASH_LEN):
-    t = HMAC-HASH(PRK,  t || info || bin(i, 1))
+    t = HMAC-HASH(PRK,  t || info || (uint8)i
     okm = okm || t
   return okm[0 : output_len]
 
@@ -66,15 +66,15 @@ noise_header(eph_key, sender_key, recvr_pubkey, chain_in=""):
   chain_header_out[CHAIN_LEN]             = HKDF(eph_pubkey, dh2, chain_temp, CHAIN_LEN)
   return eph_pubkey || (sender_pubkey XOR mask), chain_header_out
 
-noise_ciphertext(plaintext, uint32 pad_len, chain_ctext_in, header=""):
+noise_ciphertext(plaintext, pad_len, chain_ctext_in, header=""):
   cipher_key[CIPHER_KEY_LEN], mac_key[MAC_KEY_LEN], chain_temp[CHAIN_LEN] = 
       HKDF_expand(chain_ctext_in, "kdf", CIPHER_KEY_LEN + MAC_KEY_LEN + CHAIN_LEN)
-  cipher_out = CIPHER(cipher_key, pad_len || arbitrary[pad_len] || plaintext)
+  cipher_out = CIPHER(cipher_key, (uint32)pad_len || arbitrary[pad_len] || plaintext)
   mac_out    = MAC(mac_key, header || cipher_out)
   chain_ctext_out[MAC_LEN] = chain_temp XOR (mac_out || zeros[CHAIN_LEN - MAC_LEN]) 
   return cipher_out || mac_out, chain_ctext_out
 
-noise_box(eph_key, sender_key, recvr_pubkey, plaintext, uint32 pad_len=0, chain_in=""):
+noise_box(eph_key, sender_key, recvr_pubkey, plaintext, pad_len=0, chain_in=""):
   header, chain_header_out = noise_header(eph_key, sender_key, recvr_pubkey, chain_in)
   ciphertext, chain_out    = noise_ciphertext(plaintext, pad_len, chain_header_out, header)
   return header || ciphertext, chain_out 
