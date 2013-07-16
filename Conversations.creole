@@ -50,7 +50,8 @@ After the handshake the chain secret is expanded into two, one for each directio
 
 {{{
 P, A      : Proposer and accepter long-term keys
-P', A'    : Proposer and accepter ephemeral keys (these take different values for every mail)
+P', A'    : Proposer and accepter handshake ephemeral keys 
+P", A"    : Proposer and accepter per-message ephemeral keys (these take different values for every message)
 P[0], P[1], ..., A[0], A[1], ... : Proposer and accepter ratchet public keys
 Pa, Aa    : Authentication data for Proposer and accepter keys (certs, PGP signatures, etc.)
 chain_iv  : "conversation"
@@ -71,16 +72,16 @@ chain_accepter = HKDF_expand(chain_h2, "chain_accepter", CHAIN_LEN)
 
 # POST-HANDSHAKE EXAMPLE MESSAGES
 # plaintext = A[1] || contents
-  Proposer <- Accepter:  noise_box(chain_accepter, A', A[0], P[0], pad_len, plaintext)
+  Proposer <- Accepter:  noise_box(chain_accepter, A", A[0], P[0], pad_len, plaintext)
 
 # plaintext = P[1] || contents
-  Proposer -> Accepter:  noise_box(chain_proposer, P', P[0], A[1], pad_len, plaintext)
+  Proposer -> Accepter:  noise_box(chain_proposer, P", P[0], A[1], pad_len, plaintext)
 
 # plaintext = A[2] || contents
-  Proposer <- Accepter:  noise_box(chain_accepter, A', A[1], P[1], pad_len, plaintext)
+  Proposer <- Accepter:  noise_box(chain_accepter, A", A[1], P[1], pad_len, plaintext)
 
 # plaintext = P[2] || contents
-  Proposer -> Accepter:  noise_box(chain_proposer, P', P[1], A[2], pad_len, plaintext)
+  Proposer -> Accepter:  noise_box(chain_proposer, P", P[1], A[2], pad_len, plaintext)
 }}}
 
 === Confirmation
