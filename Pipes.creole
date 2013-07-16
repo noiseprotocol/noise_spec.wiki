@@ -16,16 +16,16 @@ Ca, Sa    : Authentication data for Client and Server keys (certs, tacks, etc.)
 chain_iv  : "pipe"
 
   Client -> Server : C'
-  Client <- Server : noise_box(S', S, C', Sa, chain_iv)                  # outputs chain_handshake_1
-  Client -> Server : noise_box(C', C, S', Ca, chain_handshake_1)         # outputs chain_handshake_2
+  Client <- Server : noise_box(chain_iv, S', S, C', Sa)   # outputs chain_h1
+  Client -> Server : noise_box(chain_h1, C', C, S', Ca)   # outputs chain_h2
 
-chain_client = HKDF_expand(chain_handshake_2, "chain_client", CHAIN_LEN)
-chain_server = HKDF_expand(chain_handshake_2, "chain_server", CHAIN_LEN)
+chain_client = HKDF_expand(chain_h2, "chain_client", CHAIN_LEN)
+chain_server = HKDF_expand(chain_h2, "chain_server", CHAIN_LEN)
 
-# After this, the following messages can be sent in any order at any time:
+# After this, the following messages can be sent repeatedly in any order:
 
-  Client -> Server : noise_ciphertext(data, pad_len, chain_client), ...  # updates chain_client
-  Client <- Server : noise_ciphertext(data, pad_len, chain_server), ...  # updates chain_server 
+  Client -> Server : noise_ciphertext(chain_client, pad_len, "", plaintext), ...   # updates chain_client
+  Client <- Server : noise_ciphertext(chain_server, pad_len, "", plaintext), ...   # updates chain_server 
 }}}
 
 === Confirmation
