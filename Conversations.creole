@@ -23,7 +23,7 @@ Each user can authenticate their counterparty by a few methods:
 
  * If the counterparty uses a long-term Noise key its public key fingerprint can be checked against trusted sources (public directories, other users, confirming over the phone, etc.)
 
- * Handshake messages can also contain "key evidence" for the long-term public key in the form of X.509 certificates, PGP signatures, etc.
+ * Handshake messages can also contain "authentication data" for the long-term public key in the form of X.509 certificates, PGP signatures, etc.
 
 == Conversation Protocol
 
