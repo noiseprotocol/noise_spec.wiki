@@ -30,7 +30,7 @@ chain_iv  : "conversation"
 chain_proposer = HKDF_expand(chain_h2, "chain_proposer", CHAIN_LEN)
 chain_accepter = HKDF_expand(chain_h2, "chain_accepter", CHAIN_LEN)
 
-# POST-HANDSHAKE MESSAGES
+# POST-HANDSHAKE EXAMPLE MESSAGES
   plaintext = A[1] || contents
   Proposer <- Accepter:  noise_box(chain_accepter, A', A[0], P[0], pad_len, plaintext)
 
@@ -42,7 +42,6 @@ chain_accepter = HKDF_expand(chain_h2, "chain_accepter", CHAIN_LEN)
 
   plaintext = P[2] || contents
   Proposer -> Accepter:  noise_box(chain_proposer, P', P[1], A[2], pad_len, plaintext)
-...
 }}}
 
 === Confirmation
