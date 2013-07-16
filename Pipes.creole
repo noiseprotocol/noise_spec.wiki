@@ -30,7 +30,7 @@ chain_server = HKDF_expand(chain_h2, "chain_server", CHAIN_LEN)
 
 === Confirmation
 
-The pipe is "confirmed" for the server after it verifies the client's handshake box.  The pipe is "confirmed" for the client after it verifies the first server-sent, post-handshake ciphertext.  Only once the pipe is confirmed does a party receive a guarantee that its partner has performed the other side of the protocol.
+Note that the first server-sent, post-handshake ciphertext confirms to the client that the server has accepted the client's identity.  If the client sends ciphertext prior to this, it doesn't know yet whether the server will agree to communicate with it.
 
 === Error handling
 
@@ -41,7 +41,7 @@ For a mutually-authenticated pipe, each party performs 3 ECDH operations (multip
 
 For mutual authentication, this is the same number of public-key operations performed by CurveCP or SIGMA (SIGMA uses a DH op, and a sign and verify for each party).  Simpler protocols (such as MTI/AO or a 2-pass Unified Model) require 2 DH ops, but lack some of the properties of Noise (forward secrecy, resistance to key-compromise impersonation, and identity-hiding).  MQV is particularly efficient at 1.5 DH ops, but lacks identity-hiding and is patented.
 
-The handshake adds 1 round-trip before the client can send data, though the server could send data with its first response.
+The handshake adds 1 round-trip before the client can send data.
 
 == Profiles
 
