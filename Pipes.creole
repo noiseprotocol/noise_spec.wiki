@@ -38,28 +38,7 @@ If any other error is detected, the party should delete the chain secrets, send 
 
 Upon receiving an error indication, a party should delete its chain secrets, then close the connection.
 
-=== Resumption
-
-Both parties may cache the chain secrets (chain_client, chain_server) to support pipe resumption.
-
-To attempt a resumption, a client sends a "pipe label" identifying the pipe it is attempting to resume, and a "presumptive ciphertext" chained from the cached chain_client.  If the server accepts the presumptive ciphertext, then it responds with a ciphertext chained from the cached chain_server, in which case the handshake is skipped.
-
-{{{
-pipe_label = HKDF_expand(chain_client || chain_server, "pipe_label", 16)
-
-# Successful resumption
-  Client -> Server : C', pipe_label, noise_ciphertext(data, pad_len, chain_client)
-  Client <- Server : noise_ciphertext(data, pad_len, chain_server)
-
-# Failed resumption
-  Client -> Server : C', pipe_label, noise_ciphertext(data, pad_len, chain_client)
-  Client <- Server : noise_box(S', S, C', Sa, chain_iv)
-  Client -> Server : noise_box(C', C, S', Ca, chain_handshake_1)
-}}}
-
 === Performance notes
-If a successful resumption is performed, then no ECDH operations and no round-trips are added.  Otherwise:
-
 For a mutually-authenticated pipe, each party performs 3 ECDH operations (multiplies of a "random" point), assuming the ECDH between ephemeral keys is reused across the two boxes.  If either side is "anonymous", then this count is reduced to 2 or even 1.  
 
 For mutual authentication, this is the same number of public-key operations performed by CurveCP or SIGMA (SIGMA uses a DH op, and a sign and verify for each party).  Simpler protocols (such as MTI/AO or a 2-pass Unified Model) require 2 DH ops, but lack some of the properties of Noise (forward secrecy, resistance to key-compromise impersonation, and identity-hiding).  MQV is particularly efficient at 1.5 DH ops, but lacks identity-hiding and is patented.
@@ -70,8 +49,6 @@ The handshake adds 1 round-trip before the client can send data, though the serv
 
 === TCP
 When used with TCP, each public key, box, pipe label, and ciphertext is prefixed with a big-endian uint32 specifying the following structure's length in bytes.
-
-The high bit is set on the length field for the client's first structure (the ephemeral public key) to indicate resumption is being attempted.
 
 === UDP
 
