@@ -60,8 +60,8 @@ HKDF(salt, ikm, extra_info, output_len):
 noise_header(eph_key, sender_key, recvr_pubkey, chain_in=""):
   dh1 = ECDH-xcoord(eph_privkey, recvr_pubkey)
   dh2 = ECDH-xcoord(sender_privkey, recvr_pubkey)
-  chain_temp_1[HASH_LEN], mask[KEY_LEN] = HKDF(eph_pubkey, dh1, chain_in, CHAIN_LEN + KEY_LEN)
-  chain_temp_2[HASH_LEN]                = HKDF(eph_pubkey, dh2, chain_temp_1, CHAIN_LEN)
+  chain_temp[HASH_LEN], mask[KEY_LEN] = HKDF(eph_pubkey, dh1, chain_in, CHAIN_LEN + KEY_LEN)
+  chain_header_out[HASH_LEN]          = HKDF(eph_pubkey, dh2, chain_header_out, CHAIN_LEN)
   return bin(eph_pubkey, KEY_LEN) || (bin(sender_pubkey, KEY_LEN) XOR mask), chain_temp_2
 
 noise_ciphertext(plaintext, pad_len, chain_ctext_in, header=""):
@@ -71,8 +71,8 @@ noise_ciphertext(plaintext, pad_len, chain_ctext_in, header=""):
   return cipher_out || mac_out, chain_ctext_out
 
 noise_box(eph_key, sender_key, recvr_pubkey, plaintext, pad_len=0, chain_in=""):
-  header, chain_temp_2  = noise_header(eph_key, sender_key, recvr_pubkey, chain_in)
-  ciphertext, chain_out = noise_ciphertext(plaintext, pad_len, chain_temp_2, header)
+  header, chain_header_out = noise_header(eph_key, sender_key, recvr_pubkey, chain_in)
+  ciphertext, chain_out    = noise_ciphertext(plaintext, pad_len, chain_temp_2, header)
   return header || ciphertext, chain_out 
 }}}
 
