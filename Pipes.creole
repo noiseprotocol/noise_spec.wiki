@@ -36,7 +36,7 @@ The pipe is "confirmed" for the server after it verifies the client's handshake 
 
 If the underlying connection is closed (e.g. TCP connection close), a Noise party should delete its chain secrets.  If any other error is detected, the party should delete the chain secrets, then close the connection.
 
-=== Performance notes
+=== Performance
 For a mutually-authenticated pipe, each party performs 3 ECDH operations (multiplies of a "random" point), assuming the ECDH between ephemeral keys is reused across the two boxes.  If either side is "anonymous", then this count is reduced to 2 or even 1.  
 
 For mutual authentication, this is the same number of public-key operations performed by CurveCP or SIGMA (SIGMA uses a DH op, and a sign and verify for each party).  Simpler protocols (such as MTI/AO or a 2-pass Unified Model) require 2 DH ops, but lack some of the properties of Noise (forward secrecy, resistance to key-compromise impersonation, and identity-hiding).  MQV is particularly efficient at 1.5 DH ops, but lacks identity-hiding and is patented.
