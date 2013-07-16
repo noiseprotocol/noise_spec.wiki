@@ -16,26 +16,33 @@ P[0], P[1], ..., A[0], A[1], ... : Proposer and Accepter ratchet public keys
 Pa, Aa    : Authentication data for Proposer and Accepter keys (certs, tacks, etc.)
 chain_iv  : "conversation"
 
+
 # PROPOSE
 Proposer -> Accepter : P'
 
 # ACCEPT
-Proposer <- Accepter : noise_box(chain_iv, A', A, P', Aa || A0])   # outputs chain_h1
+Accepter:  plaintext = Aa || A0
+  Proposer <- Accepter:  noise_box(chain_iv, A', A, P', plaintext)   # outputs chain_h1
 
 # START
-Proposer -> Accepter : noise_box(chain_h1, P', P, A', Pa || P[0] || plaintext)   # outputs chain_h2
+Proposer:  plaintext = Pa || P[0] || message
+  Proposer -> Accepter:  noise_box(chain_h1, P', P, A', plaintext)   # outputs chain_h2
 
 chain_proposer = HKDF_expand(chain_h2, "chain_proposer", CHAIN_LEN)
 chain_accepter = HKDF_expand(chain_h2, "chain_accepter", CHAIN_LEN)
 
 # POST-HANDSHAKE
-Proposer <- Accepter : noise_box(chain_accepter, A', A[0], P[0], A[1] || plaintext)
+Accepter:  plaintext = A[1] || message
+  Proposer <- Accepter:  noise_box(chain_accepter, A', A[0], P[0], plaintext)
 
-Proposer -> Accepter : noise_box(chain_proposer, P', P[0], A[1], P[1] || plaintext)
+Proposer:  plaintext = P[1] || message
+  Proposer -> Accepter:  noise_box(chain_proposer, P', P[0], A[1], plaintext)
 
-Proposer <- Accepter : noise_box(chain_accepter, A', A[1], P[1], A[2] || plaintext)
+Accepter:  plaintext = A[2] || message
+  Proposer <- Accepter:  noise_box(chain_accepter, A', A[1], P[1], plaintext)
 
-Proposer -> Accepter : noise_box(chain_proposer, P', P[1], A[2], P[2] || plaintext)
+Proposer:  plaintext = P[2] || message
+  Proposer -> Accepter:  noise_box(chain_proposer, P', P[1], A[2], plaintext)
 ...
 }}}
 
