@@ -68,6 +68,7 @@ noise_ciphertext(plaintext, pad_len, chain_ctext_in, header=""):
   cipher_key[32], mac_key[32], chain_ctext_out[HASH_LEN] = HKDF_expand(chain_ctext_in, "kdf", 64 + CHAIN_LEN)
   cipher_out = CIPHER(cipher_key, bin(pad_len, 4) || arbitrary[pad_len] || plaintext)
   mac_out    = MAC(mac_key, header || cipher_out)
+  chain_ctext_out[0:MAC_LEN] = chain_ctext_out[0:MAC_LEN] XOR mac_out
   return cipher_out || mac_out, chain_ctext_out
 
 noise_box(eph_key, sender_key, recvr_pubkey, plaintext, pad_len=0, chain_in=""):
