@@ -1,4 +1,4 @@
-== Ciphersuites
+== Ciphersuite constants
 {{{
 SUITE_NAME = "Noise521"
 EC_KEY_LEN = 66
