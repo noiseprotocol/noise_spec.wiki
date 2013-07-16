@@ -1,7 +1,9 @@
 == Ciphersuites
 {{{
 SUITE_NAME = "Noise521"
-KEY_LEN = 66
+EC_KEY_LEN = 66
+CIPHER_KEY_LEN = 32
+MAC_KEY_LEN = 32
 MAC_LEN = 32
 HASH_LEN, CHAIN_LEN = 64
 CIPHER(key[32], plaintext) : AES256-CTR(key, plaintext, initial_counter = zeros[16]) 
@@ -9,7 +11,9 @@ MAC(key, msg) : HMAC-SHA512(key, msg)[0:32]
 HASH : SHA512
 
 SUITE_NAME = "Noise255"
-KEY_LEN = 32
+EC_KEY_LEN = 32
+CIPHER_KEY_LEN = 32
+MAC_KEY_LEN = 32
 MAC_LEN = 16
 HASH_LEN, CHAIN_LEN = 32
 CIPHER(key[32], plaintext) : plaintext XOR Salsa20(key, zeros[8])
@@ -21,8 +25,8 @@ HASH : SHA256
 
 {{{
 struct {
-    bytes ephemeral_pubkey[KEY_LEN];
-    bytes encrypted_sender_pubkey[KEY_LEN];
+    bytes ephemeral_pubkey[EC_KEY_LEN];
+    bytes encrypted_sender_pubkey[EC_KEY_LEN];
 } NoiseHeader;
 
 struct {
@@ -59,12 +63,13 @@ HKDF(salt, ikm, extra_info, output_len):
 noise_header(eph_key, sender_key, recvr_pubkey, chain_in=""):
   dh1 = ECDH-xcoord(eph_privkey, recvr_pubkey)
   dh2 = ECDH-xcoord(sender_privkey, recvr_pubkey)
-  chain_temp[HASH_LEN], mask[KEY_LEN] = HKDF(eph_pubkey, dh1, chain_in, CHAIN_LEN + KEY_LEN)
+  chain_temp[HASH_LEN], mask[EC_KEY_LEN] = HKDF(eph_pubkey, dh1, chain_in, CHAIN_LEN + EC_KEY_LEN)
   chain_header_out[HASH_LEN]          = HKDF(eph_pubkey, dh2, chain_header_out, CHAIN_LEN)
-  return bin(eph_pubkey, KEY_LEN) || (bin(sender_pubkey, KEY_LEN) XOR mask), chain_header_out
+  return bin(eph_pubkey, EC_KEY_LEN) || (bin(sender_pubkey, EC_KEY_LEN) XOR mask), chain_header_out
 
 noise_ciphertext(plaintext, pad_len, chain_ctext_in, header=""):
-  cipher_key[32], mac_key[32], chain_temp[HASH_LEN] = HKDF_expand(chain_ctext_in, "kdf", 64 + CHAIN_LEN)
+  cipher_key[CIPHER_KEY_LEN], mac_key[MAC_KEY_LEN], chain_temp[CHAIN_LEN] = 
+      HKDF_expand(chain_ctext_in, "kdf", CIPHER_KEY_LEN + MAC_KEY_LEN + CHAIN_LEN)
   cipher_out = CIPHER(cipher_key, bin(pad_len, 4) || arbitrary[pad_len] || plaintext)
   mac_out    = MAC(mac_key, header || cipher_out)
   chain_ctext_out[MAC_LEN] = chain_temp XOR (mac_out || zeros[CHAIN_LEN - MAC_LEN]) 
