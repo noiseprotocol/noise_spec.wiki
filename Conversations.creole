@@ -16,28 +16,31 @@ P[0], P[1], ..., A[0], A[1], ... : Proposer and Accepter ratchet public keys
 Pa, Aa    : Authentication data for Proposer and Accepter keys (certs, PGP signatures, etc.)
 chain_iv  : "conversation"
 
+# PROPOSE
   Proposer -> Accepter : P'
 
+# ACCEPT
   plaintext = Aa || A0
   Proposer <- Accepter:  noise_box(chain_iv, A', A, P', pad_len, plaintext)   # outputs chain_h1
 
-  plaintext = Pa || P[0] || message
+# START
+  plaintext = Pa || P[0] || contents
   Proposer -> Accepter:  noise_box(chain_h1, P', P, A', pad_len, plaintext)   # outputs chain_h2
 
 chain_proposer = HKDF_expand(chain_h2, "chain_proposer", CHAIN_LEN)
 chain_accepter = HKDF_expand(chain_h2, "chain_accepter", CHAIN_LEN)
 
-# POST-HANDSHAKE EXAMPLE
-  plaintext = A[1] || message
+# POST-HANDSHAKE MESSAGES
+  plaintext = A[1] || contents
   Proposer <- Accepter:  noise_box(chain_accepter, A', A[0], P[0], pad_len, plaintext)
 
-  plaintext = P[1] || message
+  plaintext = P[1] || contents
   Proposer -> Accepter:  noise_box(chain_proposer, P', P[0], A[1], pad_len, plaintext)
 
-  plaintext = A[2] || message
+  plaintext = A[2] || contents
   Proposer <- Accepter:  noise_box(chain_accepter, A', A[1], P[1], pad_len, plaintext)
 
-  plaintext = P[2] || message
+  plaintext = P[2] || contents
   Proposer -> Accepter:  noise_box(chain_proposer, P', P[1], A[2], pad_len, plaintext)
 ...
 }}}
