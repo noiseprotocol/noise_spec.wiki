@@ -6,7 +6,7 @@ Noise is a suite of related crypto protocols:
 
 * Noise **pipes** protect interactive protocols (similar to SSL, SSH, CurveCP, etc.)
 
-* TBD: Noise **conversations** protect messaging protocols (similar to OTR or Pond).
+* TBD: Noise **conversations** protect messaging protocols (similar to Pond).
 
 * Noise **signatures** provide digital signing.
 
