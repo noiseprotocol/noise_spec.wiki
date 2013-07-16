@@ -1,7 +1,5 @@
 == Overview
 
-=== Goals
-
 Noise conversations can protect emails, text messages, or any other messages between parties who may not be online at the same time.  A conversation starts with an exchange of "handshake" messages.  Once the handshake is finished, both parties can exchange encrypted messages in the context of the Noise conversation.
 
 While such parties could exchange individually-encrypted Noise boxes, Noise conversations improve on this:
