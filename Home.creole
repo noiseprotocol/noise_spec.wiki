@@ -8,7 +8,7 @@ Noise is a suite of related crypto protocols:
 
 * TBD: Noise **conversations** protect messaging protocols (similar to OTR or Pond).
 
-* Noise **signatures** provide digital signing
+* Noise **signatures** provide digital signing.
 
 Noise pipes and conversations use Noise boxes as a "building block" to ease design and implementation.
 
