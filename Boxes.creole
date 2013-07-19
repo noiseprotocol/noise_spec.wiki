@@ -5,7 +5,8 @@ EC_KEY_LEN = 66
 IV_LEN = 16
 CIPHER_KEY_LEN, MAC_KEY_LENGTH = 32
 MAC_LEN = 32
-HASH_LEN, CHAIN_LEN = 64
+HASH_LEN = 64
+CHAIN_LEN = 32
 CIPHER(key[32], counter[16], plaintext) : AES256-CTR(key, counter, plaintext)
 MAC(key[32], msg) : HMAC-SHA512(key, msg)[0:32]
 HASH : SHA512
@@ -15,7 +16,8 @@ EC_KEY_LEN = 32
 IV_LEN = 8
 CIPHER_KEY_LEN, MAC_KEY_LEN = 32
 MAC_LEN = 16
-HASH_LEN, CHAIN_LEN = 32
+HASH_LEN = 32
+CHAIN_LEN = 32
 CIPHER(key[32], nonce[8], plaintext) : plaintext XOR Salsa20(key, nonce)
 MAC(key[32], msg) : Poly1305_key[0:16](msg, key[16:32])
 HASH : SHA256
