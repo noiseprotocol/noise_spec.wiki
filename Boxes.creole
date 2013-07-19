@@ -64,19 +64,19 @@ HKDF(salt, ikm, extra_info, output_len):
 noise_header(chain_header_in, eph_key, sender_key, recvr_pubkey):
   dh1 = ECDH-xcoord(eph_privkey * recvr_pubkey)
   dh2 = ECDH-xcoord(sender_privkey * recvr_pubkey)
-  chain_temp1[CHAIN_LEN], mask[EC_KEY_LEN] = 
+  chain_header_temp[CHAIN_LEN], mask[EC_KEY_LEN] = 
       HKDF(eph_pubkey, dh1 || chain_header_in, "Box_Header_1", CHAIN_LEN + EC_KEY_LEN)
   chain_header_out[CHAIN_LEN] = 
-      HKDF(eph_pubkey, dh2 || chain_temp1, "Box_Header_2", CHAIN_LEN)
+      HKDF(eph_pubkey, dh2 || chain_header_temp, "Box_Header_2", CHAIN_LEN)
   return eph_pubkey || (sender_pubkey XOR mask), chain_header_out
 
 noise_ciphertext(chain_ctext_in, pad_len, header, plaintext):
-  mac_key[MAC_KEY_LEN], chain_temp2[CHAIN_LEN], cipher_out = 
+  mac_key[MAC_KEY_LEN], chain_text_temp[CHAIN_LEN], cipher_out = 
       CIPHER(chain_ctext_in, 
              zeros[IV_LEN], 
              zeros[MAC_KEY_LEN + CHAIN_LEN] || (uint32)pad_len || arbitrary[pad_len] || plaintext)
   mac_out = MAC(mac_key, header || cipher_out)
-  chain_ctext_out[MAC_LEN] = chain_temp2 XOR (mac_out || zeros[CHAIN_LEN - MAC_LEN]) 
+  chain_ctext_temp[MAC_LEN] = chain_ctext_temp XOR (mac_out || zeros[CHAIN_LEN - MAC_LEN]) 
   return cipher_out || mac_out, chain_ctext_out
 
 noise_box(chain_in, eph_key, sender_key, recvr_pubkey, pad_len, plaintext):
