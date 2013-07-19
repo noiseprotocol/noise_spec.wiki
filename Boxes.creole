@@ -5,11 +5,11 @@ EC_KEY_LEN = 66
 IV_LEN = 16
 CIPHER_KEY_LEN, MAC_KEY_LENGTH = 32
 MAC_LEN = 32
-HASH_LEN = 64
+HASH_LEN = 32
 CHAIN_LEN = 32
 CIPHER(key[32], counter[16], plaintext) : AES256-CTR(key, counter, plaintext)
 MAC(key[32], msg) : HMAC-SHA512(key, msg)[0:32]
-HASH : SHA512
+HASH : SHA256
 
 SUITE_NAME = "Noise255"
 EC_KEY_LEN = 32
