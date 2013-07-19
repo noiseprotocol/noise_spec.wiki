@@ -49,17 +49,14 @@ struct {
 #       big-endian form and zero-padded at the leftmost bytes out to their
 #       maximum length.
 
-HKDF_expand(prk, extra_info, output_len):
+HKDF(salt, ikm, extra_info, output_len):
+  prk = HMAC-HASH(salt, ikm)
   t = "", okm = ""
   info = SUITE_NAME || "_" || extra_info
   for i in 1 ... ceil(output_len / HASH_LEN):
     t = HMAC-HASH(PRK,  t || info || (uint8)i
     okm = okm || t
   return okm[0 : output_len]
-
-HKDF(salt, ikm, extra_info, output_len):
-  prk = HMAC-HASH(salt, ikm)
-  return HKDF_expand(prk, extra_info, output_len)
 
 noise_header(chain_header_in, eph_key, sender_key, recvr_pubkey):
   dh1 = ECDH-xcoord(eph_privkey * recvr_pubkey)
@@ -71,10 +68,9 @@ noise_header(chain_header_in, eph_key, sender_key, recvr_pubkey):
   return eph_pubkey || (sender_pubkey XOR mask), chain_header_out
 
 noise_ciphertext(chain_ctext_in, pad_len, header, plaintext):
-  mac_key[MAC_KEY_LEN], chain_ctext_temp[CHAIN_LEN], cipher_out = 
-      CIPHER(chain_ctext_in, 
-             zeros[IV_LEN], 
-             zeros[MAC_KEY_LEN + CHAIN_LEN] || (uint32)pad_len || arbitrary[pad_len] || plaintext)
+  cipher_key[CIPHER_KEY_LEN], iv[IV_LEN], mac_key[MAC_KEY_LEN], chain_ctext_temp[CHAIN_LEN] =
+      CIPHER(chain_ctext_in, zeros[IV_LEN], zeros[CIPHER_KEY_LEN + IV_LEN | MAC_KEY_LEN + CHAIN_LEN]
+  cipher_out = CIPHER(cipher_key, iv, (uint32)pad_len || arbitrary[pad_len] || plaintext)
   mac_out = MAC(mac_key, header || cipher_out)
   chain_ctext_temp[MAC_LEN] = chain_ctext_temp XOR (mac_out || zeros[CHAIN_LEN - MAC_LEN]) 
   return cipher_out || mac_out, chain_ctext_out
