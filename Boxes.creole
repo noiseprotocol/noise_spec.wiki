@@ -2,23 +2,21 @@
 {{{
 SUITE_NAME = "Noise521"
 EC_KEY_LEN = 66
-IV_LEN = 16
 CIPHER_KEY_LEN, MAC_KEY_LENGTH = 32
 MAC_LEN = 32
 HASH_LEN = 32
 CHAIN_LEN = 32
-CIPHER(key[32], counter[16], plaintext) : AES256-CTR(key, counter, plaintext)
+CIPHER(key[32], plaintext) : AES256-CTR(key, counter=0, plaintext)
 MAC(key[32], msg) : HMAC-SHA512(key, msg)[0:32]
 HASH : SHA256
 
 SUITE_NAME = "Noise255"
 EC_KEY_LEN = 32
-IV_LEN = 8
 CIPHER_KEY_LEN, MAC_KEY_LEN = 32
 MAC_LEN = 16
 HASH_LEN = 32
 CHAIN_LEN = 32
-CIPHER(key[32], nonce[8], plaintext) : plaintext XOR Salsa20(key, nonce)
+CIPHER(key[32], plaintext) : plaintext XOR Salsa20(key, zeros[8])
 MAC(key[32], msg) : Poly1305_key[0:16](msg, key[16:32])
 HASH : SHA256
 }}}
@@ -69,9 +67,9 @@ noise_header(chain_header_in, eph_key, sender_key, recvr_pubkey):
   return eph_pubkey || (sender_pubkey XOR mask), chain_header_out
 
 noise_ciphertext(chain_ctext_in, pad_len, header, plaintext):
-  cipher_key[CIPHER_KEY_LEN], iv[IV_LEN], mac_key[MAC_KEY_LEN], chain_ctext_temp[CHAIN_LEN] =
-      CIPHER(chain_ctext_in, zeros[IV_LEN], zeros[CIPHER_KEY_LEN + IV_LEN + MAC_KEY_LEN + CHAIN_LEN])
-  cipher_out = CIPHER(cipher_key, iv, (uint32)pad_len || arbitrary[pad_len] || plaintext)
+  cipher_key[CIPHER_KEY_LEN], mac_key[MAC_KEY_LEN], chain_ctext_temp[CHAIN_LEN] =
+      CIPHER(chain_ctext_in, zeros[CIPHER_KEY_LEN + MAC_KEY_LEN + CHAIN_LEN])
+  cipher_out = CIPHER(cipher_key, (uint32)pad_len || arbitrary[pad_len] || plaintext)
   mac_out = MAC(mac_key, header || cipher_out)
   chain_ctext_out = chain_ctext_temp XOR (mac_out || zeros[CHAIN_LEN - MAC_LEN])
   return cipher_out || mac_out, chain_ctext_out
