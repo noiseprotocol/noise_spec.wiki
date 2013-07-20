@@ -1,5 +1,7 @@
 == Signature Format
 {{{
+# For Noise521, HASH is SHA512 and HASH_LEN is 64.
+
 struct {
     bytes H[HASH_LEN];
     bytes S[EC_KEY_LEN];   
