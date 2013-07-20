@@ -20,8 +20,8 @@ chain_iv  : "pipe"
   Client <- Server: noise_box(chain_iv, S', S, C', pad_len, Sa)                   # outputs chain_h1
   Client -> Server: noise_box(chain_h1, C', C, S', pad_len, Ca || plaintext)      # outputs chain_h2
 
-chain_client = HKDF_expand(chain_h2, "Pipe_Chain_Client", CHAIN_LEN)
-chain_server = HKDF_expand(chain_h2, "Pine_Chain_Server", CHAIN_LEN)
+chain_client = HKDF(zeros[HASH_LEN], chain_h2, SUITE_NAME || "Pipe_Chain_Client", CHAIN_LEN)
+chain_server = HKDF(zeros[HASH_LEN], chain_h2, SUITE_NAME || "Pine_Chain_Server", CHAIN_LEN)
 
 # After this, the following messages can be sent repeatedly in any order:
 
