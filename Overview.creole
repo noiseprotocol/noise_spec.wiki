@@ -82,7 +82,7 @@ Stepping back, the Noise handshake can be viewed as combining the "implicitly au
 All key derivation is done using [[HKDF|http://tools.ietf.org/html/rfc5869]].
 
 === Hash algorithm
-SHA512 is used for Noise521, SHA256 for Noise255.  An alternative would have to been to use a truncated SHA512 for Noise255, but SHA512 is 2-3x slower on 32-bit systems.
+SHA256 is used for everything except Noise521 signatures, which require SHA512.  SHA256 is preferred for uniformity and because SHA512 is 2-3x slower on 32-bit systems.
 
 === Cipher
 AES256 is used for Noise521, Salsa20 for Noise255.  Both offer a 256-bit bit security level.
