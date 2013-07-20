@@ -79,7 +79,7 @@ Noise pipes begin with a "handshake" (similar to an SSL/TLS handshake) that is a
 Stepping back, the Noise handshake can be viewed as combining the "implicitly authenticated" key exchange approach that has led to "Protocol 1", and the "identity-hiding" idea that has previously only been realized for "explicitly-authenticated" key exchanges (i.e. SIGMA-I).
 
 === KDF
-All key derivation is done using [[HKDF|http://tools.ietf.org/html/rfc5869]].
+Key derivation from ECDH results is done with [[HKDF|http://tools.ietf.org/html/rfc5869]].  For faster key derivation from a secure key, the cipher is used as a PRF.
 
 === Hash algorithm
 SHA256 is used for everything except Noise521 signatures, which require SHA512.  SHA256 is preferred for uniformity and because SHA512 is 2-3x slower on 32-bit systems.
