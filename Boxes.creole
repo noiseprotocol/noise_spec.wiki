@@ -56,14 +56,14 @@ HKDF(salt, ikm, info, output_len):
 noise_header(chain_header_in, eph_key, sender_key, recvr_pubkey):
   dh1 = ECDH-xcoord(eph_privkey * recvr_pubkey)
   dh2 = ECDH-xcoord(sender_privkey * recvr_pubkey)
-  chain_header_temp[CHAIN_LEN], mask[EC_KEY_LEN] = 
+  chain_header_temp, mask = 
       HKDF(eph_pubkey, dh1 || chain_header_in, SUITE_NAME || "_Box_Header_1", CHAIN_LEN + EC_KEY_LEN)
-  chain_header_out[CHAIN_LEN] = 
+  chain_header_out =
       HKDF(eph_pubkey, dh2 || chain_header_temp, SUITE_NAME || "_Box_Header_2", CHAIN_LEN)
   return eph_pubkey || (sender_pubkey XOR mask), chain_header_out
 
 noise_ciphertext(chain_ctext_in, pad_len, header, plaintext):
-  cipher_key[CIPHER_KEY_LEN], mac_key[MAC_KEY_LEN], chain_ctext_temp[CHAIN_LEN] =
+  cipher_key, mac_key, chain_ctext_temp =
       CIPHER(chain_ctext_in, zeros[CIPHER_KEY_LEN + MAC_KEY_LEN + CHAIN_LEN])
   cipher_out = CIPHER(cipher_key, (uint32)pad_len || arbitrary[pad_len] || plaintext)
   mac_out = MAC(mac_key, header || cipher_out)
