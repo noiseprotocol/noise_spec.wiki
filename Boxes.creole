@@ -6,8 +6,7 @@ CIPHER_KEY_LEN, MAC_KEY_LEN, HASH_LEN, CHAIN_LEN = 32
 EC_KEY_LEN = 66
 MAC_LEN = 32
 CIPHER(key[32], plaintext) : AES256-CTR(key, counter=0, plaintext)
-MAC(key[32], msg) : HMAC-SHA512(key, msg)[0:32]
-HASH : SHA256
+MAC(key[32], msg) : HMAC-SHA256(key, msg)
 
 SUITE_NAME = "Noise255"
 HASH : SHA256
