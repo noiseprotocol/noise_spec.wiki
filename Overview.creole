@@ -79,7 +79,7 @@ Noise pipes begin with a "handshake" (similar to an SSL/TLS handshake) that is a
 Stepping back, the Noise handshake can be viewed as combining the "implicitly authenticated" key exchange approach that has led to "Protocol 1", and the "identity-hiding" idea that has previously only been realized for "explicitly-authenticated" key exchanges (i.e. SIGMA-I).
 
 === KDF
-Key derivation from ECDH results is done with [[HKDF|http://tools.ietf.org/html/rfc5869]].  For faster key derivation from a secure key, the cipher is used as a PRF.
+Extracting entropy from ECDH is done with HMAC.  Expanding a smaller key into more key material is done using the cipher as a PRF.
 
 === Hash algorithm
 SHA256 is used for everything except Noise521 signatures, which require SHA512.  SHA256 is preferred for uniformity and because SHA512 is 2-3x slower on 32-bit systems.
@@ -88,7 +88,7 @@ SHA256 is used for everything except Noise521 signatures, which require SHA512. 
 AES256 is used for Noise521, Salsa20 for Noise255.  Both offer a 256-bit bit security level.
 
 === AEAD
-For Noise521, authenticated encryption is accomplished with a composition of AES-CTR and HMAC-SHA512. There are more efficient options, such as OCB or GCM. However, OCB has a complicated licensing situation, and neither OCB nor GCM are as widely available as (AES, HMAC, SHA512).
+For Noise521, authenticated encryption is accomplished with a composition of AES-CTR and HMAC-SHA256. There are more efficient options, such as OCB or GCM. However, OCB has a complicated licensing situation, and neither OCB nor GCM are as widely available as (AES, HMAC, SHA256).
 
 For Noise255, Salsa20 and Poly1305 MAC are used.   Salsa20 is faster than AES and easy to implement on a wide variety of platforms, and Poly1305 can be implemented very efficiently as well.
 
