@@ -48,8 +48,8 @@ struct {
 noise_header(chain_header_in, eph_key, sender_key, recvr_pubkey):
   dh1 = ECDH-xcoord(eph_privkey * recvr_pubkey)
   dh2 = ECDH-xcoord(sender_privkey * recvr_pubkey)
-  chain_header_temp, mask = CIPHER(MAC(chain_header_in,   dh1), zeros[CHAIN_LEN + EC_KEY_LEN])
-  chain_header_out        = CIPHER(MAC(chain_header_temp, dh2), zeros[CHAIN_LEN]) 
+  chain_header_temp, mask = CIPHER(HMAC-HASH(chain_header_in,   dh1), zeros[CHAIN_LEN + EC_KEY_LEN])
+  chain_header_out        = CIPHER(HMAC-HASH(chain_header_temp, dh2), zeros[CHAIN_LEN]) 
   return eph_pubkey || (sender_pubkey XOR mask), chain_header_out
 
 noise_ciphertext(chain_ctext_in, pad_len, header, plaintext):
