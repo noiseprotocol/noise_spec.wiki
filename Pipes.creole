@@ -18,11 +18,11 @@ chain_iv  : SUITE_NAME || "_Pipe"
 x, y      : 32-byte "check value" secrets
 
   Client -> Server: C', HASH(x)
-  Client <- Server: noise_box(chain_iv, S', S, C', pad_len, y || Sa)                   # outputs chain_h1
-  Client -> Server: noise_box(chain_h1, C', C, S', pad_len, x || Ca || plaintext)      # outputs chain_h2
+  Client <- Server: noise_box(chain_iv, S', S, C', pad_len, Sa)                    # outputs chain_h1
+  Client -> Server: noise_box(chain_h1, C', C, S', pad_len, x || Ca || plaintext)  # outputs chain_h2
 
 chain_client, chain_server = CIPHER(chain_h2, zeros[CHAIN_LEN*2])
-check_value = HASH(x || y)
+check_value = HASH(x || S')
 
 # After this, the following messages can be sent repeatedly in any order:
 
