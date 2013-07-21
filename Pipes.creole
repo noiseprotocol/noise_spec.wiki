@@ -15,18 +15,26 @@ C, S      : Client and Server long-term keys
 C', S'    : Client and Server ephemeral keys
 Ca, Sa    : Authentication data for Client and Server keys (certs, tacks, etc.)
 chain_iv  : SUITE_NAME || "_Pipe"
+x, y      : 32-byte "check value" secrets
 
-  Client -> Server: C'
-  Client <- Server: noise_box(chain_iv, S', S, C', pad_len, Sa)                   # outputs chain_h1
-  Client -> Server: noise_box(chain_h1, C', C, S', pad_len, Ca || plaintext)      # outputs chain_h2
+  Client -> Server: C', HASH(x)
+  Client <- Server: noise_box(chain_iv, S', S, C', pad_len, y || Sa)                   # outputs chain_h1
+  Client -> Server: noise_box(chain_h1, C', C, S', pad_len, x || Ca || plaintext)      # outputs chain_h2
 
 chain_client, chain_server = CIPHER(chain_h2, zeros[CHAIN_LEN*2])
+check_value = HASH(x || y)
 
 # After this, the following messages can be sent repeatedly in any order:
 
   Client -> Server: noise_ciphertext(chain_client, pad_len, "", plaintext), ...   # updates chain_client
   Client <- Server: noise_ciphertext(chain_server, pad_len, "", plaintext), ...   # updates chain_server 
 }}}
+
+=== Authentication
+
+A party can verify its counterparty's public key by using the authentication data or checking the key fingerprint.  
+
+Alternatively, the first few bytes of the "check value" can be compared over a different channel, such as a phone call. 
 
 === Confirmation
 
