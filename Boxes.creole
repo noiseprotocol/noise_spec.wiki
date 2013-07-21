@@ -63,10 +63,9 @@ noise_header(chain_header_in, eph_key, sender_key, recvr_pubkey):
   return eph_pubkey || (sender_pubkey XOR mask), chain_header_out
 
 noise_ciphertext(chain_ctext_in, pad_len, header, plaintext):
-  mac_key, chain_ctext_temp, cipher_out = 
+  mac_key, chain_ctext_out, cipher_out = 
       CIPHER(chain_ctext_in, zeros[MAC_KEY_LEN + CHAIN_LEN] || (uint32)pad_len || random[pad_len] || plaintext)
   mac_out = MAC(mac_key, header || cipher_out)
-  chain_ctext_out = chain_ctext_temp XOR (mac_out || zeros[CHAIN_LEN - MAC_LEN])
   return cipher_out || mac_out, chain_ctext_out
 
 noise_box(chain_in, eph_key, sender_key, recvr_pubkey, pad_len, plaintext):
@@ -82,7 +81,6 @@ noise_box(chain_in, eph_key, sender_key, recvr_pubkey, pad_len, plaintext):
  * **Anonymous boxes**: If the sender doesn't have a sender key, the ephemeral key MAY be reused as a sender key.  This allows the sender and recipient to skip the second ECDH calculation.
  * **Segmented boxes**: A single Noise box MAY contain multiple ciphertexts chained together (i.e. the "chain_ctext_out" from one "noise_ciphertext()" call is the "chain_ctext_in" for the next).  This could allow a large box to be broken into smaller pieces which can be authenticated and processed individually.  Chaining of ciphertexts is also used for Noise pipes (see next page).
  * **Chain secret input/output**: For a single, non-segmented box, the output chain secret is not used, so doesn't need to be calculated.  The input chain secret may be left empty, or may be set to some constant to diversify the keys for this application.
- * **Chain secret feedback**:  The output chain secret is XOR'd with the MAC as a lightweight way to add a bit of "forward-decryption resistance".  If a passive attacker compromises a chain secret at some point in time, but then fails to observe ciphertexts some time afterwards, the mixing of MACs into the chain secret *might* add sufficient entropy to re-establish security.
 
 [[Home]]
 
