@@ -32,9 +32,9 @@ check_value = HASH(x || y)
 
 === Authentication
 
-A party can verify its counterparty's public key by using the authentication data or checking the key fingerprint.  
+A party can verify its counterparty's long-term key by using the authentication data or checking the key fingerprint.
 
-Alternatively, the first few bytes of the "check value" can be compared over a different channel, such as a phone call. 
+Instead of checking the key, a party can contact its counterparty over some authentic channel (such as a phone call or face-to-face meeting) and verify the first 20 bits of the "check value" ('3A5C4', '22F19', etc.)  Since neither party to a handshake can choose the check value, checking 20 bits give a man-in-the-middle only a 1/million chance to avoid detection per handshake.
 
 === Confirmation
 
