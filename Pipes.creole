@@ -15,7 +15,7 @@ C, S      : Client and Server long-term keys
 C', S'    : Client and Server ephemeral keys
 Ca, Sa    : Authentication data for Client and Server keys (certs, tacks, etc.)
 chain_iv  : SUITE_NAME || "_Pipe"
-x, y      : 32-byte "check value" secrets
+x         : 32-byte "check value" secret
 
   Client -> Server: C', HASH(x)
   Client <- Server: noise_box(chain_iv, S', S, C', pad_len, Sa)                    # outputs chain_h1
