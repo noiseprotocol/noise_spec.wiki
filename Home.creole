@@ -8,9 +8,9 @@ Noise is a suite of related crypto protocols:
 
 * Noise **signatures** provide digital signing.
 
-Noise pipes and conversations use Noise boxes as a "building block" to ease design and implementation.
+Noise pipes use Noise boxes as a "building block" to ease design and implementation.
 
-The Noise protocols offer a "cryptographic core" which can be fleshed out into protocols for encrypted email, web connections, etc.
+The Noise protocols offer a "cryptographic core" which can be fleshed out into protocols for encrypted email, interactive connections, etc.
 
 ==Table of Contents
 * [[Overview]]
