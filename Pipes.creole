@@ -15,28 +15,18 @@ C, S      : Client and Server long-term keys
 C', S'    : Client and Server ephemeral keys
 Ca, Sa    : Authentication data for Client and Server keys (certs, tacks, etc.)
 chain_iv  : SUITE_NAME || "_Pipe"
-x         : 32-byte "check value" secret
 
-  Client -> Server: C', HASH(x)
-  Client <- Server: noise_box(chain_iv, S', S, C', pad_len, Sa)                    # outputs chain_h1
-  Client -> Server: noise_box(chain_h1, C', C, S', pad_len, x || Ca || plaintext)  # outputs chain_h2
+  Client -> Server: C'
+  Client <- Server: noise_box(chain_iv, S', S, C', pad_len, Sa)                   # outputs chain_h1
+  Client -> Server: noise_box(chain_h1, C', C, S', pad_len, Ca || plaintext)      # outputs chain_h2
 
 chain_client, chain_server = CIPHER(chain_h2, zeros[CHAIN_LEN*2])
-check_value = HASH(x || S')
 
 # After this, the following messages can be sent repeatedly in any order:
 
   Client -> Server: noise_ciphertext(chain_client, pad_len, "", plaintext), ...   # updates chain_client
   Client <- Server: noise_ciphertext(chain_server, pad_len, "", plaintext), ...   # updates chain_server 
 }}}
-
-=== Check values
-
-Check values provide an alternative way for a party to verify the identity of its counterparty.  Instead of (or in addition to) checking the counterparty's long-term public key, the parties can communicate over some out-of-band, authenticated channel, such as a phone call or face-to-face meeting, and confirm that they computed the same check value.
-
-The check value is based on a "check value secret" which the client first sends a "hash commitment for".  When the client sends the actual secret, the server must check that it matches the commitment.
-
-Since neither party to a handshake can choose the check value, checking only the first 20 bits is sufficient for high security (as hex: '3A5C4', '22F19', etc.)  A man-in-the-middle attacker would only have a 1/million chance of computing the same check value with each party.
 
 === Confirmation
 
