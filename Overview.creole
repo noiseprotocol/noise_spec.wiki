@@ -1,7 +1,5 @@
 == High-level protocols
 
-Below is a sketch of the Noise crypto protocols.  For details, and comparisons to other protocols, see following pages.
-
 === Boxes
 
 Noise boxes contain an ephemeral public key in the clear, and the sender's public key encrypted using the ECDH between the ephemeral and receiver keys. 
