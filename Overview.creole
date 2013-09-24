@@ -12,8 +12,8 @@ B, b   : receiver's public key (B) and private key (b)
 G      : Elliptic curve generator point
 
 noise_box(A',a', A,a, B, plaintext):
-  key1 = HASH(a'b * G)
-  key2 = HASH(ab * G || key1)
+  key1 = HASH(a'b * G || A' || B)
+  key2 = HASH(ab * G || key1 || A || B)
   return A' || ENCRYPT(key1, A) || ENCRYPT(key2, plaintext)
 }}}
 
@@ -31,12 +31,12 @@ C', S' : Client and Server ephemeral public keys (c', s' are private keys)
 
 Client -> Server : C'
 
-  key1 = HASH(c's' * G)
-  key2 = HASH(c's * G || key1)
+  key1 = HASH(c's' * G || C' || S')
+  key2 = HASH(c's * G || key1 || C' || S)
 
 Client <- Server : S' || Encrypt(key1, S) || Encrypt(key2, server_certificate || plaintext)
 
-  key3 = HASH(cs' * G || key2)
+  key3 = HASH(cs' * G || key2 || C || S')
 
 Client -> Server : C' || Encrypt(key2, C) || Encrypt(key3, client_certificate || plaintext)
 }}}
