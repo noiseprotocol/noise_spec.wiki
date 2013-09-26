@@ -8,7 +8,7 @@ Noise is a pair of related crypto protocols:
 
 Noise pipes use Noise boxes as a "building block" to ease design and implementation.
 
-The Noise protocols offer a "cryptographic core" which can be incorporated into systems wherever these functions are needed.
+The Noise protocols offer a simple, efficient, and secure "cryptographic core" which can easily be incorporated into different applications.
 
 ==Table of Contents
 * [[Overview]]
