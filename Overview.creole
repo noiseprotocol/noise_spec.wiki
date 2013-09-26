@@ -2,7 +2,7 @@
 
 === Boxes
 
-Noise boxes contain an ephemeral public key in the clear, and the sender's public key encrypted using the ECDH between the ephemeral and receiver keys. 
+Noise boxes contain a sender-generated ephemeral public key in the clear, followed by the sender's public key encrypted using the ECDH between the ephemeral and receiver keys. 
 
 Following this, there's a payload ciphertext encrypted using both the aforementioned ECDH and the (sender, receiver) ECDH:
 {{{
@@ -24,7 +24,7 @@ The ephemeral key adds several properties which would not be achieved if Noise b
 
 === Pipes
 
-Noises pipes begin with a handshake based on the following 2-pass key exchange:
+Noises pipes begin with a handshake based on a "triple-DH" key agreement, with the client and server identities encrypted using intermediary results:
 {{{
 C, S   : Client and Server long-term public keys (c, s are private keys)
 C', S' : Client and Server ephemeral public keys (c', s' are private keys)
