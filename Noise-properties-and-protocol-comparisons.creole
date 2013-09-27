@@ -57,9 +57,9 @@ Noise pipes are built out of Noise boxes, so inherit the above properties and ad
 
 === "Pipe"-like protocols
 
-* **CurveCP**:  CurveCP lacks in-connection forward secrecy and [[resistance to key-compromise impersonation|http://codesinchaos.wordpress.com/2012/09/09/curvecp-1/]] for the server.  Also, a compromised ephemeral client key can be used permanently for [[impersonating the client|http://codesinchaos.wordpress.com/2012/09/09/curvecp-1/]].  CurveCP specifies a 2-round-trip handshake delay on an initial connection or re-connection.  Like NaCl, it only offers a 128-bit security level based on less-standard crypto.
+* **CurveCP**:  CurveCP lacks in-connection forward secrecy and [[resistance to key-compromise impersonation|http://codesinchaos.wordpress.com/2012/09/09/curvecp-1/]] for the server.  Also, a compromised ephemeral client key can be used permanently for [[impersonating the client|http://codesinchaos.wordpress.com/2012/09/09/curvecp-1/]].  CurveCP specifies a 2-round-trip handshake delay on an initial connection (assuming the client must look up the server's key first).  Like NaCl, it only offers a 128-bit security level based on less-standard crypto.
 
-* **SSH**: SSH is complicated, lacks deniability for the client when authenticating using signatures, lacks in-connection forward secrecy, and lacks efficient re-connection.
+* **SSH**: SSH is complicated, lacks deniability for the client when authenticating using signatures, and lacks in-connection forward secrecy.
 
 * **ZRTP**: ZRTP is complicated, lacks identity-hiding, lacks in-connection forward secrecy, lacks deniability when authenticating using signatures, and requires at least 3 round-trips for a handshake.
 
