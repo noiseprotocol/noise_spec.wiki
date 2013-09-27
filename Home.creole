@@ -15,8 +15,6 @@ The Noise protocols offer a simple, efficient, and secure "cryptographic core" w
 * [[Noise properties and protocol comparisons]]
 * [[Boxes]]
 * [[Pipes]]
-* [[Signatures]]
-
 
 == IPR
 The Noise specification (this wiki) is hereby placed in the public domain.
