@@ -72,7 +72,7 @@ noise_box(chain_in=zeros[32], eph_key, sender_key, recvr_pubkey, pad_len, plaint
  * **Ephemeral key reuse**: Ephemeral keys SHALL NOT be reused for multiple Noise boxes, since the ephemeral key functions as a "nonce" to prevent ciphertexts from leaking information.
  * **Anonymous boxes**: If the sender doesn't have a sender key, the ephemeral key MAY be reused as a sender key.  This allows the sender and recipient to skip the second ECDH calculation.
  * **Segmented boxes**: A single Noise box MAY contain multiple ciphertexts chained together (i.e. the "chain_ctext_out" from one "noise_ciphertext()" call is the "chain_ctext_in" for the next).  This could allow a large box to be broken into smaller pieces which can be authenticated and processed individually.  Chaining of ciphertexts is also used for Noise pipes (see next page).
- * **Chain secret input/output**: For a single, non-segmented box, the output chain secret is not used, so doesn't need to be calculated.  The input chain secret may be left empty, or may be set to some constant to diversify the keys for this application.
+ * **Chain secret input/output**: For a single, non-segmented box, the output chain secret is not used, so doesn't need to be calculated.  The input chain secret may be left to the default value (32 bytes of zeros), or may be set to some constant to diversify the keys for this application.
 
 [[Home]]
 
