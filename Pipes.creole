@@ -49,5 +49,3 @@ The handshake adds 1 round-trip before the client can send data.
 When used with TCP, the client's first message, each noise_box, and each noise_ciphertext, are prefixed with a big-endian uint32 specifying the structure's length in bytes.
 
 [[Home]]
-
-[[Next (Signatures)|Signatures]]
