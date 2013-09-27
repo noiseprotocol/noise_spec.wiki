@@ -17,7 +17,7 @@ noise_box(A',a', A,a, B, plaintext):
   return A' || ENCRYPT(key1, A) || ENCRYPT(key2, plaintext)
 }}}
 
-The ephemeral key adds several properties which would not be achieved if Noise boxes were based purely on the static (sender, receiver) ECDH:
+The ephemeral key adds several properties which would not be achieved if boxes were based purely on the static ECDH:
 * sender forward-secrecy 
 * sender identity-hiding
 * randomization of the ciphertext  
