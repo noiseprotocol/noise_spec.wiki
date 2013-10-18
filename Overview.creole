@@ -56,7 +56,7 @@ Client -> Server : noise_box(C',c', C,c, S', Ca)
 
 === Elliptic curve
 
-Noise uses Dan Bernstein's [[Curve3617|http://safecurves.cr.yp.to/twist.html]] elliptic curve.  This curve offers ~200-bit security level.  Noise public and private keys are 52 bytes in length.
+Noise uses Dan Bernstein's [[Curve3617|http://safecurves.cr.yp.to/twist.html]] elliptic curve.  This curve offers a 200-bit security level.  Noise public and private keys are 52 bytes in length.
 
 === Key generation
 Noise boxes and pipes use ECDH operations based on elliptic curve x-coordinates, so y-coordinates can be ignored.
