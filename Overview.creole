@@ -54,20 +54,16 @@ Client -> Server : noise_box(C',c', C,c, S', Ca)
 
 == Crypto Overview
 
-=== NIST P-521 and Curve25519
+=== Curve3617
 
-Noise has two ciphersuites: "Noise521" and "Noise255".
-
-The NIST P-521 elliptic curve is used for Noise521.  This curve offers a 256-bit security level and efficient reduction.  Noise521 public and private keys are 66 bytes in length.
-
-The Curve25519 elliptic curve is used for Noise255.  This curve offers a 128-bit security level, but is faster than P-521.  Noise255 public and private keys are 32 bytes in length.
+Noise uses Dan Bernstein's Curve3617 elliptic curve.  This curve offers ~200-bit security level.  Noise public and private keys are 52 bytes in length.
 
 === Key generation
 Noise boxes and pipes use ECDH operations based on elliptic curve x-coordinates, so y-coordinates can be ignored.
 
 === Key validation
 
-Since Curve25519 has a [[secure twist|http://cr.yp.to/ecdh/curve25519-20060209.pdf]], validating received Noise255 public keys is not necessary.  Noise521 public keys MUST be validated by checking that the x-coordinate lies on the P-521 curve.
+Since Curve3617 has a [[secure twist|http://safecurves.cr.yp.to/twist.html]], validating received Noise public keys is not necessary.
 
 === One-pass key exchange for boxes
 Noise boxes are a "KEM/DEM" encryption of a plaintext, where the "KEM" is supplied by a "one-pass key agreement" protocol.  The one-pass key exchange is performed via a [["one-pass unified model"|http://csrc.nist.gov/publications/nistpubs/800-56A/SP800-56A_Revision1_Mar08-2007.pdf]] ECDH, as sketched above.
@@ -84,12 +80,10 @@ Extracting entropy from ECDH is done with HMAC.  Expanding a smaller key into mo
 SHA256 is used for everything.  SHA256 is preferred for uniformity and because SHA512 is 2-3x slower on 32-bit systems.
 
 === Cipher
-AES256 is used for Noise521, Salsa20 for Noise255.  Both offer a 256-bit bit security level.
+Noise uses ChaCha20, which offers a 256-bit bit security level.
 
 === AEAD
-For Noise521, authenticated encryption is accomplished with a composition of AES-CTR and HMAC-SHA256. There are more efficient options, such as OCB or GCM. However, OCB has a complicated licensing situation, and neither OCB nor GCM are as widely available as (AES, HMAC, SHA256).
-
-For Noise255, Salsa20 and Poly1305 MAC are used.   Salsa20 is faster than AES and easy to implement on a wide variety of platforms, and Poly1305 can be implemented very efficiently as well.
+For authenticated encryption, Noise uses ChaCha20 with the Poly1305 MAC.  ChaCha20 is faster than AES and easy to implement on a wide variety of platforms, and Poly1305 can be implemented very efficiently as well.
 
 [[Home]]
 
