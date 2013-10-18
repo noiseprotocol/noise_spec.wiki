@@ -24,16 +24,13 @@ In addition to providing "handshaking" for Noise pipes and conversations, Noise 
 
  * **Identity hiding**: Noise boxes reveal no information about the sender or recipient to a 3rd-party observer.
 
- * **256-bit security**: Encrypted traffic may need to remain secure for decades, so Noise offers a ciphersuite designed for 256-bit security ("Noise521").
+ * **High security margin**: Encrypted traffic may need to remain secure for decades, so Noise uses curves and ciphers rated at 200+ bits of security.
 
- * **High speed**: For computationally limited devices (phones, embedded systems), Noise offers a high-speed ciphersuite with 128-bit security based on Dan Bernstein's cryptographic algorithms ("Noise255").
+ * **High speed**: Noise uses high-speed curves and ciphers designed by Dan Bernstein.
 
  * **Padded**: Noise ciphertext can be padded to avoid leaking plaintext lengths.
 
  * **Built on "Encrypt-then-MAC" authenticated encryption**: Any tampering with ciphertext will cause the recipient to reject the ciphertext prior to decryption.  (This rules out oracle attacks, malleability attacks, etc.)
-
- * **Built on standard crypto**: The Noise521 ciphersuite uses standard, widely-accepted crypto primitives such as AES, HMAC, SHA256, and NIST P-521.  (The Noise255 ciphersuite uses less-standard but faster crypto).
-
 
 === Noise pipe properties
 
@@ -49,15 +46,15 @@ Noise pipes are built out of Noise boxes, so inherit the above properties and ad
 
 === "Box"-like protocols
 
-* **NaCl**: NaCl crypto_boxes lack sender forward secrecy, don't convey the sender's identity, and only offer a 128-bit security level based on less-standard crypto.
+* **NaCl**: NaCl crypto_boxes lack sender forward secrecy, don't convey the sender's identity, and only offer a 128-bit security level.
 
-* **PGP**: PGP signed-then-encrypted messages are complicated, lack "Encrypt-then-MAC" encryption, lack deniability, allow [[surreptitious forwarding|http://world.std.com/~dtd/sign_encrypt/sign_encrypt7.html]], use less-standard crypto (ElGamal, DSA, CAST5, CFB, etc), can't use the same keypair for signing and encryption, and usually have a sub-128-bit security level.
+* **PGP**: PGP signed-then-encrypted messages are complicated, lack "Encrypt-then-MAC" encryption, lack deniability, allow [[surreptitious forwarding|http://world.std.com/~dtd/sign_encrypt/sign_encrypt7.html]], use outdated crypto (ElGamal, DSA, CAST5, CFB, etc), can't use the same keypair for signing and encryption, and usually have a sub-128-bit security level.
 
 * **KeyCzar**:  KeyCzar doesn't have public-key authenticated and encrypted messages, nor does it offer elliptic-curve encryption.
 
 === "Pipe"-like protocols
 
-* **CurveCP**:  CurveCP lacks in-connection forward secrecy and [[resistance to key-compromise impersonation|http://codesinchaos.wordpress.com/2012/09/09/curvecp-1/]] for the server.  Also, a compromised ephemeral client key can be used permanently for [[impersonating the client|http://codesinchaos.wordpress.com/2012/09/09/curvecp-1/]].  CurveCP specifies a 2-round-trip handshake delay on an initial connection (assuming the client must look up the server's key first).  Like NaCl, it only offers a 128-bit security level based on less-standard crypto.
+* **CurveCP**:  CurveCP lacks in-connection forward secrecy and [[resistance to key-compromise impersonation|http://codesinchaos.wordpress.com/2012/09/09/curvecp-1/]] for the server.  Also, a compromised ephemeral client key can be used permanently for [[impersonating the client|http://codesinchaos.wordpress.com/2012/09/09/curvecp-1/]].  CurveCP specifies a 2-round-trip handshake delay on an initial connection (assuming the client must look up the server's key first).  Like NaCl, it only offers a 128-bit security level.
 
 * **SSH**: SSH is complicated, lacks deniability for the client when authenticating using signatures, and lacks in-connection forward secrecy.
 
