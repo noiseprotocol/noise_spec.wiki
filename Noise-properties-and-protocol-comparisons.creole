@@ -8,7 +8,7 @@ As a quick intro to Noise's design, consider Noise pipes compared to SSL / TLS:
 
 * **Forward secrecy**: Even when TLS is used with ephemeral Diffie-Hellman, its forward secrecy is limited: compromise of an endpoint to an active connection will compromise all previous traffic sent or received by that endpoint.  In contrast, whenever a Noise pipe endpoint sends or receives ciphertext it destroys the keys for that ciphertext.
 
- * **Simplicity**: Noise is much simpler than TLS.  Noise only has 2 ciphersuites, and omits many features that have resulted in TLS security flaws (version and ciphersuite negotiation, compression, resumption, renegotiation, chaining CBC IVs, MAC-then-encrypt, error alerts, etc.). 
+ * **Simplicity**: Noise is much simpler than TLS.  Noise only has 1 ciphersuite, and omits many features that have resulted in TLS security flaws (version and ciphersuite negotiation, compression, resumption, renegotiation, chaining CBC IVs, MAC-then-encrypt, error alerts, etc.). 
 
  * **All Diffie-Hellman (no signatures)**: Using TLS with ephemeral Diffie-Hellman (or ECDH) requires authentication via signatures.  Noise pipes rely entirely on ECDH operations (no signatures).  This simplifies analysis, reduces bandwidth, and avoids creating hard-to-deny evidence of who has communicated with who.
 
