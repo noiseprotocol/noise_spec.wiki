@@ -48,7 +48,7 @@ Noise pipes are built out of Noise boxes, so inherit the above properties and ad
 
 * **NaCl**: NaCl crypto_boxes lack sender forward secrecy, don't convey the sender's identity, and only offer a 128-bit security level.
 
-* **PGP**: PGP signed-then-encrypted messages are complicated, lack "Encrypt-then-MAC" encryption, lack deniability, allow [[surreptitious forwarding|http://world.std.com/~dtd/sign_encrypt/sign_encrypt7.html]], use outdated crypto (ElGamal, DSA, CAST5, CFB, etc), can't use the same keypair for signing and encryption, and usually have a sub-128-bit security level.
+* **PGP**: PGP signed-then-encrypted messages are complicated, lack "Encrypt-then-MAC" encryption, lack deniability, allow [[surreptitious forwarding|http://world.std.com/~dtd/sign_encrypt/sign_encrypt7.html]], use outdated crypto (ElGamal, DSA, CAST5, CFB, etc), and usually have a sub-128-bit security level.
 
 * **KeyCzar**:  KeyCzar doesn't have public-key authenticated and encrypted messages, nor does it offer elliptic-curve encryption.
 
