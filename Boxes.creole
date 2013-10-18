@@ -1,18 +1,10 @@
 == Ciphersuite Constants
 {{{
-SUITE_NAME = "Noise521"
-CIPHER(key[32], plaintext) : AES256-CTR(key, counter=0, plaintext)
-MAC(key[32], msg) : HMAC-SHA256(key, msg)
-HASH : SHA256
-EC_KEY_LEN = 66
-MAC_LEN = 32
-CIPHER_KEY_LEN, MAC_KEY_LEN, HASH_LEN, CHAIN_LEN = 32
-
-SUITE_NAME = "Noise255"
-CIPHER(key[32], plaintext) : plaintext XOR Salsa20(key, zeros[8])
+SUITE_NAME = "Noise"
+CIPHER(key[32], plaintext) : plaintext XOR ChaCha20(key, zeros[8])
 MAC(key[32], msg) : Poly1305_key[0:16](msg, key[16:32])
-HASH : SHA256
-EC_KEY_LEN = 32
+HASH : SHA512
+EC_KEY_LEN = 52
 MAC_LEN = 16
 CIPHER_KEY_LEN, MAC_KEY_LEN, HASH_LEN, CHAIN_LEN = 32
 }}}
