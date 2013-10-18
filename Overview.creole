@@ -54,7 +54,7 @@ Client -> Server : noise_box(C',c', C,c, S', Ca)
 
 == Crypto Overview
 
-=== Curve3617
+=== Elliptic curve
 
 Noise uses Dan Bernstein's Curve3617 elliptic curve.  This curve offers ~200-bit security level.  Noise public and private keys are 52 bytes in length.
 
