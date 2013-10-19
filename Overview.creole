@@ -10,7 +10,7 @@ A', a' : ephemeral public key (A') and private key (a')
 A, a   : sender's public key (A) and private key (a)
 B, b   : receiver's public key (B) and private key (b)
 
-noise_box(A',a', A,a, B, plaintext):
+noise_box((A',a'), (A,a), B, plaintext):
   key1 = HASH(a' * B || A' || B)
   key2 = HASH(a * B || A || B || key1)
   return A' || ENCRYPT(key1, A) || ENCRYPT(key2, plaintext)
@@ -22,10 +22,10 @@ The ephemeral ECDH adds forward-secrecy and identity-hiding for the sender, and 
 
 Noise pipes begin with a handshake based on a "triple-DH" key agreement.  The client and server identities (their public keys) are encrypted using intermediate results:
 {{{
-C, S   : Client and Server long-term public keys (c, s are private keys)
-C', S' : Client and Server ephemeral public keys (c', s' are private keys)
-
-Client -> Server : C'
+C, c   : client's long-term public key (C) and private key (c)
+C', c' : client's ephemeral public key (C') and private key (c')
+S, s   : server's long-term public key (S) and private key (s)
+S', s' : server's ephemeral public key (S') and private key (s')
 
   key1 = HASH(c' * S' || C' || S')
   key2 = HASH(c' * S || C' || S || key1)
@@ -41,8 +41,8 @@ This handshake can be implemented as an exchange of Noise boxes.  The boxes supp
 {{{
 
 Client -> Server : C'
-Client <- Server : noise_box(S',s', S,s, C', plaintext) 
-Client -> Server : noise_box(C',c', C,c, S', plaintext)
+Client <- Server : noise_box((S',s'), (S,s), C', plaintext) 
+Client -> Server : noise_box((C',c'), (C,c), S', plaintext)
 
   session key = chain secret output
 }}}
