@@ -62,7 +62,7 @@ Noise pipes are built out of Noise boxes, so inherit the above properties and ad
 
 * **QUIC**: QUIC has the innovative feature of allowing "zero-latency" initial connections if the client knows recent data about the server.  However, this feature costs QUIC a small reduction in forward-secrecy for the initial RT of communication, and a bit more computation and complexity during the handshake.
 
-* **OTR**:  OTR usually has a sub-128-bit security level.  OTR has some minor issues regarding deniability and forward secrecy:
+* **OTR**:  OTR usually has a sub-128-bit security level, and has 1.5 round-trips of latency for the handshake.  OTR has some minor issues regarding deniability and forward secrecy:
 **  OTR's use of signatures for key agreement makes deniability more complex and weaker than it should be (firstly: transcripts cannot be generated arbitrarily, but must be modified from an existing validly-signed transcript, necessitating malleable ciphertexts and publication of MAC keys; secondly: [[signatures bind signers to received Diffie-Hellman values|http://citeseerx.ist.psu.edu/viewdoc/summary?doi=10.1.1.107.2317]]).
 ** OTR's use of constantly-updating Diffie-Hellman values provides sub-optimal forward secrecy with regard to old ciphertexts.  Since older DH keys cannot be discarded until the new key is acknowledged, forward secrecy does not apply to any old ciphertext created by a party but not yet acknowledged.
 
