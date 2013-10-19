@@ -43,8 +43,8 @@ noise_header(chain_header_in, eph_key, sender_key, recvr_pubkey):
   dh2 = ECDH-xcoord(sender_privkey * recvr_pubkey)
   info1 = SUITE_NAME || "_Box_KDF:" || eph_pubkey || recvr_pubkey
   info2 = SUITE_NAME || "_Box_KDF:" || sender_pubkey || recvr_pubkey
-  chain_header_temp, mask = CIPHER(HMAC-HASH(chain_header_in,   dh1 || info), zeros[CHAIN_LEN + EC_KEY_LEN])
-  chain_header_out        = HMAC-HASH(chain_header_temp, dh2 || info) 
+  chain_header_temp, mask = CIPHER(HASH(dh1 || info1 || chain_header_in), zeros[CHAIN_LEN + EC_KEY_LEN])
+  chain_header_out        = HASH(dh2 || info2 || chain_header_temp) 
   return eph_pubkey || (sender_pubkey XOR mask), chain_header_out
 
 noise_ciphertext(chain_ctext_in, pad_len, header, plaintext):
