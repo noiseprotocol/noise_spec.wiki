@@ -1,6 +1,6 @@
 ==Introduction
 
-Noise is a pair of related crypto protocols:
+Noise is a pair of crypto protocols:
 
 * Noise **boxes** protect stand-alone messages (similar to PGP, NaCl, KeyCzar, etc.)
 
