@@ -37,7 +37,7 @@ Client <- Server : S' || Encrypt(key1, S) || Encrypt(key2, plaintext)
 Client -> Server : C' || Encrypt(key2, C) || Encrypt(key3, plaintext)
 }}}
 
-This handshake can be implemented as an exchange of Noise boxes.  The boxes support a "chain secret" input which is used in deriving secret keys, and a chain secret output which is based on the box's secret keys.  The chain secret output from the first box is an input to the second one:
+This handshake can be implemented as an exchange of Noise boxes.  The boxes support a "chain secret" input which is used in deriving secret keys, and a chain secret output which is based on the box's secret keys.  The chain secret output from the first box is an input to the second box:
 {{{
 
 Client -> Server : C'
@@ -69,10 +69,10 @@ Stepping back, the Noise handshake can be viewed as combining the "implicitly au
 Extracting entropy from ECDH results is done with SHA256.  Expanding a smaller key into more key material is done using the cipher as a PRF.
 
 === Cipher
-Noise uses ChaCha20, which offers a 256-bit bit security level, is faster than AES, and is easy to implement on a wide variety of platforms in constant-time and with good key agility.
+Noise uses Dan Bernstein's ChaCha20, which offers a 256-bit bit security level, is faster than AES, and is easy to implement in constant-time and with good key agility.
 
 === MAC
-Noise uses the Poly1305 MAC, which can be implemented very efficiently.
+Noise uses Dan Bernstein's fast Poly1305 MAC.
 
 [[Home]]
 
