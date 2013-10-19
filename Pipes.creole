@@ -12,7 +12,7 @@ After the handshake the chain secret is expanded into two, one for each directio
 {{{
 C, S      : Client and Server long-term keys
 C', S'    : Client and Server ephemeral keys
-chain_iv  : SUITE_NAME || "_Pipe_IV" || zeros[pad_to_32_bytes]
+chain_iv  : "Noise_Pipe_IV" || zeros[pad_to_32_bytes]
 
   Client -> Server: C'
   Client <- Server: noise_box(chain_iv, S', S, C', pad_len, plaintext)            # outputs chain_h1
