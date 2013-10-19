@@ -15,8 +15,8 @@ C', S'    : Client and Server ephemeral keys
 chain_iv  : "Noise_Pipe_IV" || zeros[pad_to_32_bytes]
 
   Client -> Server: C'
-  Client <- Server: noise_box(chain_iv, S', S, C', pad_len, plaintext)            # outputs chain_h1
-  Client -> Server: noise_box(chain_h1, C', C, S', pad_len, plaintext)            # outputs chain_h2
+  Client <- Server: noise_box(chain_iv, S', S, C', pad_len, plaintext)                   # outputs chain_h1
+  Client -> Server: noise_box(chain_h1, C', C, S', pad_len, plaintext)                   # outputs chain_h2
 
 chain_client, chain_server = CIPHER(chain_h2, zeros[CHAIN_LEN*2])
 
