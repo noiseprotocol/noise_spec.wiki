@@ -1,4 +1,4 @@
-== Ciphersuite Constants
+== Definitions
 {{{
 CIPHER(key[32], plaintext) : plaintext XOR ChaCha20(key, zeros[8])
 MAC(key[32], msg) : Poly1305_key[0:16](msg, key[16:32])
