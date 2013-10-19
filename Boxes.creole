@@ -3,10 +3,11 @@
 SUITE_NAME = "Noise"
 CIPHER(key[32], plaintext) : plaintext XOR ChaCha20(key, zeros[8])
 MAC(key[32], msg) : Poly1305_key[0:16](msg, key[16:32])
-HASH : SHA512
+HASH : SHA256
 EC_KEY_LEN = 52
 MAC_LEN = 16
-CIPHER_KEY_LEN, MAC_KEY_LEN, HASH_LEN, CHAIN_LEN = 32
+HASH_LEN = 32
+CIPHER_KEY_LEN, MAC_KEY_LEN, CHAIN_LEN = 32
 }}}
 
 == Box Format
@@ -40,10 +41,10 @@ struct {
 noise_header(chain_header_in, eph_key, sender_key, recvr_pubkey):
   dh1 = ECDH-xcoord(eph_privkey * recvr_pubkey)
   dh2 = ECDH-xcoord(sender_privkey * recvr_pubkey)
-  info1 = SUITE_NAME || "_Box_KDF_" || eph_pubkey || recvr_pubkey
-  info2 = SUITE_NAME || "_Box_KDF_" || sender_pubkey || recvr_pubkey
+  info1 = SUITE_NAME || "_Box_KDF:" || eph_pubkey || recvr_pubkey
+  info2 = SUITE_NAME || "_Box_KDF:" || sender_pubkey || recvr_pubkey
   chain_header_temp, mask = CIPHER(HMAC-HASH(chain_header_in,   dh1 || info), zeros[CHAIN_LEN + EC_KEY_LEN])
-  chain_header_out        = CIPHER(HMAC-HASH(chain_header_temp, dh2 || info), zeros[CHAIN_LEN]) 
+  chain_header_out        = HMAC-HASH(chain_header_temp, dh2 || info) 
   return eph_pubkey || (sender_pubkey XOR mask), chain_header_out
 
 noise_ciphertext(chain_ctext_in, pad_len, header, plaintext):
