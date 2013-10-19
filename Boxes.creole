@@ -16,6 +16,7 @@ CIPHER_KEY_LEN, MAC_KEY_LEN, CHAIN_LEN = 32
 struct {
     bytes ephemeral_pubkey[EC_KEY_LEN];
     bytes encrypted_sender_pubkey[EC_KEY_LEN];
+    bytes mac[MAC_LEN];
 } NoiseHeader;
 
 struct {
@@ -41,17 +42,18 @@ struct {
 noise_header(chain_header_in, eph_key, sender_key, recvr_pubkey):
   dh1 = ECDH-xcoord(eph_privkey * recvr_pubkey)
   dh2 = ECDH-xcoord(sender_privkey * recvr_pubkey)
-  info1 = SUITE_NAME || "_Box_KDF:" || eph_pubkey || recvr_pubkey
-  info2 = SUITE_NAME || "_Box_KDF:" || sender_pubkey || recvr_pubkey
-  chain_header_temp, mask = CIPHER(HASH(dh1 || info1 || chain_header_in), zeros[CHAIN_LEN + EC_KEY_LEN])
-  chain_header_out        = HASH(dh2 || info2 || chain_header_temp) 
-  return eph_pubkey || (sender_pubkey XOR mask), chain_header_out
+  temp1 = HASH(dh1 || "Noise_Box_KDF" || eph_pubkey || recvr_pubkey || chain_header_in)
+  mac_key, temp2, encrypted_sender_pubkey = 
+      CIPHER(temp1, zeros[MAC_KEY_LEN + CHAIN_LEN] || sender_pubkey)
+  mac = MAC(mac_key, eph_pubkey || encrypted_sender_pubkey)
+  chain_header_out  = HASH(dh2 || "Noise_Box_KDF" || sender_pubkey || recvr_pubkey || temp2) 
+  return eph_pubkey || encrypted_sender_pubkey || mac, chain_header_out
 
 noise_ciphertext(chain_ctext_in, pad_len, header, plaintext):
-  mac_key, chain_ctext_out, cipher_out = 
+  mac_key, chain_ctext_out, encrypted_plaintext = 
       CIPHER(chain_ctext_in, zeros[MAC_KEY_LEN + CHAIN_LEN] || (uint32)pad_len || random[pad_len] || plaintext)
-  mac_out = MAC(mac_key, header || cipher_out)
-  return cipher_out || mac_out, chain_ctext_out
+  mac = MAC(mac_key, header || encrypted_plaintext)
+  return encrypted_plaintext || mac, chain_ctext_out
 
 noise_box(chain_in=None, eph_key, sender_key, recvr_pubkey, pad_len, plaintext):
   if chain_in == None:
