@@ -36,11 +36,11 @@ When used for file or record encryption, Noise boxes have the following properti
 
 Noise pipes are built out of Noise boxes, so inherit the above properties and add some additional ones: 
 
- * **Full forward secrecy**: Even compromise of both party's private keys does not compromise old pipes.  In addition, compromise of one endpoint to an ongoing Noise pipe does not compromise prior ciphertexts which have been sent or received by that party ("in-connection forward secrecy").
+ * **Full forward secrecy**: Compromise of long-term private keys does not compromise old pipes.  In addition, compromise of one endpoint to an ongoing Noise pipe does not compromise prior ciphertexts which have been sent or received by that party ("in-connection forward secrecy").
 
  * **Resistant to key-compromise impersonation**: Even if one party's private key is compromised, the compromised party is still capable of verifying other parties' identities in a Noise pipe (which is not the case when authentication relies on a static Diffie-Hellman shared secret, such as in CurveCP).
 
- * **Efficient connections**: Handshake computation cost is similar to protocols with similar properties (e.g. SIGMA-I).  Clients are able to send data after the first round-trip.
+ * **Efficient handshakes**: Handshake computation cost is similar to protocols with similar properties (e.g. SIGMA-I).  Clients are able to send data after the first round-trip.
 
 == Comparison to other protocols
 
