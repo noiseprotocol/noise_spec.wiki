@@ -1,6 +1,5 @@
 == Ciphersuite Constants
 {{{
-SUITE_NAME = "Noise"
 CIPHER(key[32], plaintext) : plaintext XOR ChaCha20(key, zeros[8])
 MAC(key[32], msg) : Poly1305_key[0:16](msg, key[16:32])
 HASH : SHA256
@@ -57,7 +56,7 @@ noise_ciphertext(chain_ctext_in, pad_len, header, plaintext):
 
 noise_box(chain_in=None, eph_key, sender_key, recvr_pubkey, pad_len, plaintext):
   if chain_in == None:
-    chain_in = SUITE_NAME || "_Box_IV:" || zeros[pad_to_32_bytes]
+    chain_in = "Noise_Box_IV" || zeros[pad_to_32_bytes]
   header, chain_header_out = noise_header(chain_in, eph_key, sender_key, recvr_pubkey)
   ciphertext, chain_out    = noise_ciphertext(chain_header_out, pad_len, header, plaintext)
   return header || ciphertext, chain_out 
