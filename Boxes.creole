@@ -50,10 +50,10 @@ noise_header(chain_header_in, eph_key, sender_key, recvr_pubkey):
   return eph_pubkey || encrypted_sender_pubkey || mac, chain_header_out
 
 noise_ciphertext(chain_ctext_in, pad_len, header, plaintext):
-  mac_key, chain_ctext_out, encrypted_plaintext = 
+  mac_key, chain_ctext_out, encrypted_text = 
       CIPHER(chain_ctext_in, zeros[MAC_KEY_LEN + CHAIN_LEN] || (uint32)pad_len || random[pad_len] || plaintext)
-  mac = MAC(mac_key, header || encrypted_plaintext)
-  return encrypted_plaintext || mac, chain_ctext_out
+  mac = MAC(mac_key, header || encrypted_text)
+  return encrypted_text || mac, chain_ctext_out
 
 noise_box(chain_in=None, eph_key, sender_key, recvr_pubkey, pad_len, plaintext):
   if chain_in == None:
