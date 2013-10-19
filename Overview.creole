@@ -51,11 +51,7 @@ Client -> Server : noise_box(C',c', C,c, S', plaintext)
 
 === Elliptic curve
 
-Noise uses Dan Bernstein's [[Curve3617|http://safecurves.cr.yp.to/twist.html]] elliptic curve.  This curve offers a 200-bit security level.  Noise public and private keys are 52 bytes in length.  Noise uses ECDH operations based on elliptic curve x-coordinates, so y-coordinates can be ignored.
-
-=== Key validation
-
-Since Curve3617 has a [[secure twist|http://safecurves.cr.yp.to/twist.html]], validating received Noise public keys is not necessary.
+Noise uses Dan Bernstein's [[Curve3617|http://safecurves.cr.yp.to/twist.html]] elliptic curve.  This curve is fast and provides a high security margin (200-bit security level).  Noise public and private keys are 52 bytes in length.  Noise uses ECDH operations based on elliptic curve x-coordinates, so y-coordinates can be ignored.
 
 === One-pass key exchange for boxes
 Noise boxes are a "KEM/DEM" encryption of a plaintext, where the "KEM" is supplied by a "one-pass key agreement" protocol.  The one-pass key agreement is a [["one-pass unified model"|http://csrc.nist.gov/publications/nistpubs/800-56A/SP800-56A_Revision1_Mar08-2007.pdf]] ECDH, as sketched above.
