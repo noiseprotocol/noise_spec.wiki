@@ -30,19 +30,19 @@ Noise pipes begin with a handshake based on a "triple-DH" key agreement.  The cl
   key1 = HASH(c' * S' || C' || S')
   key2 = HASH(c' * S || C' || S || key1)
 
-Client <- Server : S' || Encrypt(key1, S) || Encrypt(key2, plaintext)
+Client <- Server : S' || Encrypt(key1, S) || Encrypt(key2, optional_plaintext)
 
   key3 = HASH(c * S' || C || S' || key2)
 
-Client -> Server : C' || Encrypt(key2, C) || Encrypt(key3, plaintext)
+Client -> Server : C' || Encrypt(key2, C) || Encrypt(key3, optional_plaintext)
 }}}
 
 This handshake can be implemented as an exchange of Noise boxes.  The boxes support a "chain secret" input which is used in deriving secret keys, and a chain secret output which is based on the box's secret keys.  The chain secret output from the first box is an input to the second box:
 {{{
 
 Client -> Server : C'
-Client <- Server : noise_box((S',s'), (S,s), C', plaintext) 
-Client -> Server : noise_box((C',c'), (C,c), S', plaintext)
+Client <- Server : noise_box((S',s'), (S,s), C', optional_plaintext) 
+Client -> Server : noise_box((C',c'), (C,c), S', optional_plaintext)
 
   session key = chain secret output
 }}}
