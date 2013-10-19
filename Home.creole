@@ -2,7 +2,7 @@
 
 Noise is a pair of crypto protocols:
 
-* Noise **boxes** protect stand-alone messages (similar to PGP, NaCl, KeyCzar, etc.)
+* Noise **boxes** protect stand-alone messages (similar to PGP, NaCl, etc.)
 
 * Noise **pipes** protect interactive sessions (similar to SSL, SSH, CurveCP, etc.)
 
