@@ -41,8 +41,8 @@ This handshake can be implemented as an exchange of Noise boxes.  The boxes supp
 {{{
 
 Client -> Server : C'
-Client <- Server : noise_box(S',s', S,s, C', Sa) 
-Client -> Server : noise_box(C',c', C,c, S', Ca)
+Client <- Server : noise_box(S',s', S,s, C', plaintext) 
+Client -> Server : noise_box(C',c', C,c, S', plaintext)
 
   session key = chain secret output
 }}}
