@@ -10,7 +10,7 @@ As a quick intro to Noise's design, consider Noise pipes compared to TLS:
 
  * **Simplicity**: Noise is much simpler than TLS.  Noise only has 1 ciphersuite, and omits many features that have resulted in TLS security flaws (version and ciphersuite negotiation, compression, resumption, renegotiation, chaining CBC IVs, MAC-then-encrypt, error alerts, etc.). 
 
- * **All Diffie-Hellman (no signatures)**: Using TLS with ephemeral Diffie-Hellman (or ECDH) requires authentication via signatures.  Noise pipes rely entirely on ECDH operations (no signatures).  This simplifies analysis, reduces bandwidth, and avoids hard-to-deny evidence of who has communicated with who.
+ * **All Diffie-Hellman (no signatures)**: Using TLS with ephemeral Diffie-Hellman (or ECDH) requires signatures.  Noise relies only on ECDH (no signatures).  This simplifies analysis, reduces bandwidth, and avoids creating hard-to-deny evidence of who has communicated with who.
 
 == Noise properties in more detail
 
