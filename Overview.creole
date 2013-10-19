@@ -6,9 +6,9 @@ Noise boxes consist of an ephemeral public key, followed by the sender's public 
 
 Following this, there's a payload encrypted using both the (ephemeral, receiver) ECDH and the (sender, receiver) ECDH:
 {{{
-A', a' : ephemeral public key (A') and private key (a')
-A, a   : sender's public key (A) and private key (a)
-B, b   : receiver's public key (B) and private key (b)
+(A',a') : ephemeral public key A' and private key a'
+(A,a)   : sender's public key A and private key a
+(B,b)   : receiver's public key B and private key b
 
 noise_box((A',a'), (A,a), B, plaintext):
   key1 = HASH(a' * B || A' || B)
@@ -22,10 +22,10 @@ The ephemeral ECDH adds forward-secrecy and identity-hiding for the sender, and 
 
 Noise pipes begin with a handshake based on a "triple-DH" key agreement.  The client and server identities (their public keys) are encrypted using intermediate results:
 {{{
-C, c   : client's long-term public key (C) and private key (c)
-C', c' : client's ephemeral public key (C') and private key (c')
-S, s   : server's long-term public key (S) and private key (s)
-S', s' : server's ephemeral public key (S') and private key (s')
+(C,c)   : client's long-term public key C and private key c
+(C',c') : client's ephemeral public key C' and private key c'
+(S,s)   : server's long-term public key S and private key s
+(S',s') : server's ephemeral public key S' and private key s'
 
   key1 = HASH(c' * S' || C' || S')
   key2 = HASH(c' * S || C' || S || key1)
