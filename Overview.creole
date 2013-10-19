@@ -46,7 +46,7 @@ Client -> Server : C'
 Client <- Server : noise_box(S',s', S,s, C', Sa) 
 Client -> Server : noise_box(C',c', C,c, S', Ca)
 
-  key = chain secret output
+  session key = chain secret output
 }}}
 
 == Crypto Overview
