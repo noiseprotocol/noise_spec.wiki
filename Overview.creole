@@ -21,7 +21,7 @@ The ephemeral ECDH adds forward-secrecy and identity-hiding for the sender, and 
 
 === Pipes
 
-Noises pipes begin with a handshake based on a "triple-DH" key agreement.  The client and server identities (their public keys) are encrypted using intermediate results:
+Noise pipes begin with a handshake based on a "triple-DH" key agreement.  The client and server identities (their public keys) are encrypted using intermediate results:
 {{{
 C, S   : Client and Server long-term public keys (c, s are private keys)
 C', S' : Client and Server ephemeral public keys (c', s' are private keys)
