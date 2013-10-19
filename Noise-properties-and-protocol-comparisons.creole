@@ -16,7 +16,7 @@ As a quick intro to Noise's design, consider Noise pipes compared to TLS:
 
 === Noise box properties
 
-In addition to providing "handshaking" for Noise pipes and conversations, Noise boxes can be used directly for file or record encryption.  Noise boxes have the following properties:
+When used for file or record encryption, Noise boxes have the following properties:
 
  * **Sender forward secrecy**: After encryption of a Noise box, only the recipient's private key can decrypt (the sender's private key cannot).
 
