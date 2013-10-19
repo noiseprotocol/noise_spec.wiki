@@ -31,7 +31,7 @@ chain_client, chain_server = CIPHER(chain_h2, zeros[CHAIN_LEN*2])
 If the underlying connection is closed (e.g. TCP connection close), a Noise party should delete its chain secrets.  If any error is detected, the party should delete its chain secrets and close the connection.
 
 === Performance
-For a mutually-authenticated pipe, each party performs 3 ECDH operations (multiplies of a "random" point), assuming the ECDH between ephemeral keys is reused across the two boxes.  If either side is "anonymous", then this count is reduced to 2 or even 1.  
+For a mutually-authenticated pipe, each party performs 3 ECDH operations, assuming the ECDH between ephemeral keys is reused across the two boxes.  If either side is "anonymous", then this count is reduced to 2 or even 1.  
 
 This is the same number of public-key operations performed by CurveCP or SIGMA.  Simpler protocols (such as MTI/AO) require 2 DH ops, but lack some of the properties of Noise.  MQV is particularly efficient at 1.5 DH ops, but lacks identity-hiding and is patented.
 
