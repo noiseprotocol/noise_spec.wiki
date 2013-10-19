@@ -66,7 +66,7 @@ Noise pipes begin with a "handshake" (similar to an SSL/TLS handshake) using a [
 Stepping back, the Noise handshake can be viewed as combining the "implicitly authenticated" key exchange approach that has led to Kudla and Paterson's "Protocol 1", and the "identity-hiding" idea from SIGMA-I.
 
 === KDF
-Extracting entropy from ECDH is done with HMAC-SHA256.  Expanding a smaller key into more key material is done using the cipher as a PRF.
+Extracting entropy from ECDH results is done with SHA256.  Expanding a smaller key into more key material is done using the cipher as a PRF.
 
 === Cipher
 Noise uses ChaCha20, which offers a 256-bit bit security level, is faster than AES, and is easy to implement on a wide variety of platforms in constant-time and with good key agility.
