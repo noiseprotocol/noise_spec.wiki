@@ -14,7 +14,7 @@ As a quick intro to Noise's design, consider Noise pipes compared to TLS:
 
 == Noise properties in more detail
 
-=== Noise box properties
+=== Box properties
 
 When used for file or record encryption, Noise boxes have the following properties:
 
@@ -32,7 +32,7 @@ When used for file or record encryption, Noise boxes have the following properti
 
  * **Built on "Encrypt-then-MAC" authenticated encryption**: Any tampering with ciphertext will cause the recipient to reject the ciphertext prior to decryption.
 
-=== Noise pipe properties
+=== Pipe properties
 
 Noise pipes are built out of Noise boxes, so inherit the above properties and add some additional ones: 
 
