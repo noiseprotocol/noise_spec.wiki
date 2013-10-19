@@ -24,7 +24,7 @@ Noise pipes begin with a handshake based on a "triple-DH" key agreement.  The cl
 {{{
 C, S   : Client and Server long-term public keys (c, s are private keys)
 C', S' : Client and Server ephemeral public keys (c', s' are private keys)
-Ca, Sa   : Client and Server certificates
+Ca, Sa : Client and Server certificates
 
 Client -> Server : C'
 
