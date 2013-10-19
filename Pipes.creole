@@ -10,13 +10,15 @@ The Noise boxes can contain an initial exchange of plaintext (which could be use
 After the handshake the chain secret is expanded into two, one for each direction.  After this, either side can send Noise ciphertexts.  The ciphertexts sent in each direction are chained sequentially.
 
 {{{
-C, S      : Client and Server long-term keys
-C', S'    : Client and Server ephemeral keys
+(C,c)     : client's public key C and private key c
+(S,s)     : server's public key S and private key s
+(C',c')   : client's ephemeral public key C' and private key c'
+(S',s')   : server's ephemeral public key S' and private key s'
 chain_iv  : "Noise_Pipe_IV" || zeros[pad_to_32_bytes]
 
   Client -> Server: C'
-  Client <- Server: noise_box(chain_iv, S', S, C', pad_len, plaintext)                   # outputs chain_h1
-  Client -> Server: noise_box(chain_h1, C', C, S', pad_len, plaintext)                   # outputs chain_h2
+  Client <- Server: noise_box(chain_iv, (S',s'), (S,s), C', pad_len, plaintext)          # outputs chain_h1
+  Client -> Server: noise_box(chain_h1, (C',c'), (C,c), S', pad_len, plaintext)          # outputs chain_h2
 
 chain_client, chain_server = CIPHER(chain_h2, zeros[CHAIN_LEN*2])
 
