@@ -4,7 +4,7 @@
 
 Noise boxes consist of an ephemeral public key, followed by the sender's public key encrypted using the ECDH between the ephemeral and receiver keys. 
 
-Following this, there's a payload encrypted using both the aforementioned ECDH and the (sender, receiver) ECDH:
+Following this, there's a payload encrypted using both the (ephemeral, receiver) ECDH and the (sender, receiver) ECDH:
 {{{
 A', a' : ephemeral public key (A') and private key (a')
 A, a   : sender's public key (A) and private key (a)
