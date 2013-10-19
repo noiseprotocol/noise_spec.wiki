@@ -1,4 +1,4 @@
-== Noise and TLS
+== Comparison to TLS
 
 As a quick intro to Noise's design, consider Noise pipes compared to TLS:
 
