@@ -3,7 +3,7 @@
 EC_KEY_LEN = 52
 MAC_LEN = 16
 KEY_LEN = 32
-HASH : SHA256
+HASH(msg) : SHA512(msg)[0:32]
 CIPHER(key[KEY_LEN], plaintext) : plaintext XOR ChaCha20(key, zeros[8])
 MAC(key[KEY_LEN], msg) : Poly1305_key[0:16](msg, key[16:32])
 }}}
