@@ -71,6 +71,6 @@ Noise uses Dan Bernstein's [[ChaCha20|http://cr.yp.to/chacha.html]], which offer
 === MAC
 Noise uses Dan Bernstein's fast [[Poly1305|http://cr.yp.to/mac.html]] MAC.
 
-==[[Home]]==
+**[[Home]]**
 
-==[[Next (Noise properties and protocol comparisons)|Noise properties and protocol comparisons]]==
+**[[Next (Noise properties and protocol comparisons)|Noise properties and protocol comparisons]]**
