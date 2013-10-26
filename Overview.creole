@@ -43,10 +43,10 @@ This handshake can be implemented as an exchange of Noise boxes.  The boxes supp
 {{{
 
 Client -> Server : C'
-Client <- Server : noise_box((S',s'), (S,s), C', optional_plaintext) 
-Client -> Server : noise_box((C',c'), (C,c), S', optional_plaintext)
+Client <- Server : noise_box(chain_iv, (S',s'), (S,s), C', optional_plaintext)    # outputs chain_h1 
+Client -> Server : noise_box(chain_h1, (C',c'), (C,c), S', optional_plaintext)    # outputs chain_h2
 
-  session key = chain secret output
+  session key = chain_h2
 }}}
 
 == Crypto Overview
