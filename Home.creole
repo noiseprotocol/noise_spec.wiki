@@ -11,10 +11,10 @@ Noise pipes are built from Noise boxes for easy implementation.
 Noise offers a simple and efficient cryptographic core which can be used in different applications.
 
 ==Table of Contents
-* [[Overview]]
-* [[Noise properties and protocol comparisons]]
-* [[Boxes]]
-* [[Pipes]]
+* **[[Overview]]**
+* **[[Noise properties and protocol comparisons]]**
+* **[[Boxes]]**
+* **[[Pipes]]**
 
 == IPR
 The Noise specification (this wiki) is hereby placed in the public domain.
