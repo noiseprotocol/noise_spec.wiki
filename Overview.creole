@@ -39,7 +39,7 @@ Client <- Server : S' || Encrypt(key1, S) || Encrypt(key2, optional_plaintext)
 Client -> Server : C' || Encrypt(key2, C) || Encrypt(key3, optional_plaintext)
 }}}
 
-This handshake can be implemented as an exchange of Noise boxes.  The boxes are extended to support a "chain secret" input which is used in deriving secret keys, and a chain secret output which is based on the box's secret keys.  The chain secret output from the first box is an input to the second box:
+This handshake can be implemented as an exchange of Noise boxes.  The boxes are extended to support a "chain secret" input which is used in deriving secret keys, and a chain secret output which is based on the box's secret keys.  Chain secrets are used to connect the boxes into a pipe handshake.  The chain secret output from the first box is an input to the second box:
 {{{
 
 Client -> Server : C'
