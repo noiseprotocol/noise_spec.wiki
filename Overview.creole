@@ -65,10 +65,10 @@ Noise pipes begin with a [[Triple Diffie-Hellman|https://whispersystems.org/blog
 Key derivation from ECDH results is done with SHA512 in a form similar to NIST's [[Concat KDF|http://csrc.nist.gov/publications/nistpubs/800-56A/SP800-56A_Revision1_Mar08-2007.pdf]].  Expanding a 32-byte key into more key material is done using the cipher as a PRF.
 
 === Cipher
-Noise uses Dan Bernstein's ChaCha20, which offers a 256-bit bit security level, is faster than AES, and is easy to implement in constant-time and with good key agility.
+Noise uses Dan Bernstein's [[ChaCha20|http://cr.yp.to/chacha.html]], which offers a 256-bit bit security level, is faster than AES, and is easy to implement in constant-time and with good key agility.
 
 === MAC
-Noise uses Dan Bernstein's fast Poly1305 MAC.
+Noise uses Dan Bernstein's fast [[Poly1305|http://cr.yp.to/mac.html]] MAC.
 
 [[Home]]
 
