@@ -40,11 +40,11 @@ struct {
 noise_header(chain_header_in, eph_key, sender_key, recvr_pubkey):
   dh1 = ECDH-xcoord(eph_privkey * recvr_pubkey)
   dh2 = ECDH-xcoord(sender_privkey * recvr_pubkey)
-  temp1 = HASH("Noise_Box_KDF1" || dh1 || eph_pubkey || recvr_pubkey || chain_header_in)
+  temp1 = HASH("Noise_Box_KDF1" || dh1 || chain_header_in)
   mac_key[KEY_LEN], temp2[KEY_LEN], encrypted_sender_pubkey[EC_KEY_LEN] = 
       CIPHER(temp1, zeros[2 * KEY_LEN] || sender_pubkey)
   mac = MAC(mac_key, eph_pubkey || encrypted_sender_pubkey)
-  chain_header_out = HASH("Noise_Box_KDF2" || dh2 || sender_pubkey || recvr_pubkey || temp2) 
+  chain_header_out = HASH("Noise_Box_KDF2" || dh2 || temp2) 
   return eph_pubkey || encrypted_sender_pubkey || mac, chain_header_out
 
 noise_ciphertext(chain_ctext_in, pad_len, header, plaintext):
