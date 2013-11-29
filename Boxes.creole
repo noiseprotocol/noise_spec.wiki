@@ -33,10 +33,6 @@ struct {
 == Box Creation Functions
 
 {{{
-# NOTE: When integers are used as byte sequences, they are converted into 
-#       big-endian form and zero-padded at the leftmost bytes out to their
-#       maximum length.
-
 noise_header(chain_header_in, eph_key, sender_key, recvr_pubkey):
   dh1 = ECDH-xcoord(eph_privkey * recvr_pubkey)
   dh2 = ECDH-xcoord(sender_privkey * recvr_pubkey)
