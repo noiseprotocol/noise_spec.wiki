@@ -45,7 +45,7 @@ noise_header(chain_header_in, eph_key, sender_key, recvr_pubkey):
 
 noise_ciphertext(chain_ctext_in, pad_len, header, plaintext):
   mac_key[KEY_LEN], chain_ctext_out[KEY_LEN], encrypted_text = 
-      CIPHER(chain_ctext_in, zeros[2 * KEY_LEN] || (uint32)pad_len || random[pad_len] || plaintext)
+      CIPHER(chain_ctext_in, zeros[2 * KEY_LEN] || (bigend_uint32)pad_len || random[pad_len] || plaintext)
   mac = MAC(mac_key, header || encrypted_text)
   return encrypted_text || mac, chain_ctext_out
 
