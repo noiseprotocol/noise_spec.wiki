@@ -1,8 +1,8 @@
 == Definitions
 {{{
 EC_KEY_LEN = 52
-MAC_LEN = 16
 KEY_LEN = 32
+MAC_LEN = 16
 HASH(msg) : SHA512(msg)[0:32]
 CIPHER(key[KEY_LEN], plaintext) : plaintext XOR ChaCha20(key, zeros[8])
 MAC(key[KEY_LEN], msg) : Poly1305_key[0:16](msg, key[16:32])
@@ -36,12 +36,12 @@ struct {
 noise_header(chain_header_in, eph_key, sender_key, recvr_pubkey):
   dh1 = ECDH-xcoord(eph_privkey * recvr_pubkey)
   dh2 = ECDH-xcoord(sender_privkey * recvr_pubkey)
-  temp1 = HASH("Noise_Box_KDF1" || dh1 || chain_header_in)
-  mac_key[KEY_LEN], temp2[KEY_LEN], encrypted_sender_pubkey[EC_KEY_LEN] = 
-      CIPHER(temp1, zeros[2 * KEY_LEN] || sender_pubkey)
+  key1 = HASH("Noise_Box_KDF1" || dh1 || chain_header_in)
+  mac_key[KEY_LEN], chain_temp[KEY_LEN], encrypted_sender_pubkey[EC_KEY_LEN] = 
+      CIPHER(key1, zeros[2 * KEY_LEN] || sender_pubkey)
   mac = MAC(mac_key, eph_pubkey || encrypted_sender_pubkey)
-  chain_header_out = HASH("Noise_Box_KDF2" || dh2 || temp2) 
-  return eph_pubkey || encrypted_sender_pubkey || mac, chain_header_out
+  key2 = HASH("Noise_Box_KDF2" || dh2 || chain_temp) 
+  return eph_pubkey || encrypted_sender_pubkey || mac, key2
 
 noise_ciphertext(chain_ctext_in, pad_len, header, plaintext):
   mac_key[KEY_LEN], chain_ctext_out[KEY_LEN], encrypted_text = 
@@ -52,8 +52,8 @@ noise_ciphertext(chain_ctext_in, pad_len, header, plaintext):
 noise_box(chain_in=None, eph_key, sender_key, recvr_pubkey, pad_len, plaintext):
   if chain_in == None:
     chain_in = "Noise_Box_IV" || zeros[pad_to_32_bytes]
-  header, chain_header_out = noise_header(chain_in, eph_key, sender_key, recvr_pubkey)
-  ciphertext, chain_out    = noise_ciphertext(chain_header_out, pad_len, header, plaintext)
+  header, key2 = noise_header(chain_in, eph_key, sender_key, recvr_pubkey)
+  ciphertext, chain_out    = noise_ciphertext(key2, pad_len, header, plaintext)
   return header || ciphertext, chain_out 
 }}}
 
