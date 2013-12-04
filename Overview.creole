@@ -19,7 +19,7 @@ noise_box((A',a'), (A,a), B, plaintext):
   return A' || ENCRYPT(key1, A) || ENCRYPT(key2, plaintext)
 }}}
 
-The ephemeral ECDH adds forward-secrecy and identity-hiding for the sender, and also serves as a nonce to randomize the ciphertext.
+The ephemeral ECDH adds forward-secrecy and identity-hiding for the sender, and also serves as a nonce to randomize the ciphertexts.
 
 === Pipes
 
