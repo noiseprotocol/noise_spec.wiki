@@ -10,6 +10,9 @@ Following this, there's a payload encrypted using both the (ephemeral, receiver)
 (A,a)   : sender's public key A and private key a
 (B,b)   : receiver's public key B and private key b
 
+'*' signifies an EC point-scalar multiply
+'||' signifies concatenation of byte sequences
+
 noise_box((A',a'), (A,a), B, plaintext):
   key1 = HASH(a' * B)
   key2 = HASH(a * B || key1)
@@ -26,9 +29,6 @@ Noise pipes begin with a handshake based on a "triple-DH" key agreement.  The cl
 (S,s)   : server's public key S and private key s
 (C',c') : client's ephemeral public key C' and private key c'
 (S',s') : server's ephemeral public key S' and private key s'
-
-'*' signifies an EC point-scalar multiply
-'||' signifies concatenation of byte sequences
 
 Client -> Server : C'
 
