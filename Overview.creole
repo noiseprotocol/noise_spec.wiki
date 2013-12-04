@@ -27,6 +27,9 @@ Noise pipes begin with a handshake based on a "triple-DH" key agreement.  The cl
 (C',c') : client's ephemeral public key C' and private key c'
 (S',s') : server's ephemeral public key S' and private key s'
 
+'*' signifies an EC point-scalar multiply
+'||' signifies concatenation of byte sequences
+
 Client -> Server : C'
 
   key1 = HASH(c' * S')
