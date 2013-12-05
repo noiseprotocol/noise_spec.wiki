@@ -15,7 +15,7 @@ Following this, there's a payload encrypted using both the (ephemeral, receiver)
 
 noise_box((A',a'), (A,a), B, plaintext):
   key1 = HASH(a' * B)
-  key2 = HASH(a * B || key1)
+  key2 = HASH((a * B) || key1)
   return A' || ENCRYPT(key1, A) || ENCRYPT(key2, plaintext)
 }}}
 
@@ -33,11 +33,11 @@ Noise pipes begin with a handshake based on a "triple-DH" key agreement.  The cl
 Client -> Server : C'
 
   key1 = HASH(c' * S')
-  key2 = HASH(c' * S || key1)
+  key2 = HASH((c' * S) || key1)
 
 Client <- Server : S' || Encrypt(key1, S) || Encrypt(key2, optional_plaintext)
 
-  key3 = HASH(c * S' || key2)
+  key3 = HASH((c * S') || key2)
 
 Client -> Server : C' || Encrypt(key2, C) || Encrypt(key3, optional_plaintext)
 }}}
