@@ -25,4 +25,4 @@ Thanks to Christian Winnerlein for helping design the key derivation steps.
 
 Thanks to Jeremy Clark and Thomas Ristenpart for helpful feedback.
 
-Noise is inspired by Dan Bernstein's [[NaCl|http://nacl.cr.yp.to/]].  Noise uses several crypto algorithms from Dan Bernstein.
+Noise is inspired by Dan Bernstein's [[NaCl|http://nacl.cr.yp.to/]] and [[CurveCP|http://curvecp.org/].  Noise uses several crypto algorithms from Dan Bernstein.
