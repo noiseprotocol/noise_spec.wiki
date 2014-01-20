@@ -10,8 +10,9 @@ Following this, there's a payload encrypted using both the (ephemeral, receiver)
 (A,a)   : sender's public key A and private key a
 (B,b)   : receiver's public key B and private key b
 
-'*' signifies an EC point-scalar multiply
-'||' signifies concatenation of byte sequences
+'*'           : EC point-scalar multiply
+'||'          : concatenation of byte sequences
+ENCRYPT(k, m) : authenticated encryption of m with symmetric key k
 
 noise_box((A',a'), (A,a), B, plaintext):
   key1 = HASH(a' * B)
