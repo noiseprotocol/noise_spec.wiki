@@ -24,7 +24,7 @@ When used for file or record encryption, Noise boxes have the following properti
 
  * **Identity hiding**: Noise boxes reveal no information about the sender or recipient to a 3rd-party observer.
 
- * **High security margin**: Encrypted traffic may need to remain secure for decades, so Noise uses curves and ciphers rated at 200+ bits of security.
+ * **High security margin**: Encrypted traffic may need to remain secure for a long time, so Noise uses curves and ciphers with high security margins (200+ bits of strength) to hedge against future cryptanalytic breakthroughs.
 
  * **High speed**: Noise uses high-speed curves and ciphers designed by Dan Bernstein.
 
