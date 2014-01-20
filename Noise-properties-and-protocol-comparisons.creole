@@ -24,7 +24,7 @@ When used for file or record encryption, Noise boxes have the following properti
 
  * **Identity hiding**: Noise boxes reveal no information about the sender or recipient to a 3rd-party observer.
 
- * **High security margin**: Encrypted traffic may need to remain secure for a long time, so Noise uses curves and ciphers with high security margins (200+ bits of strength) to hedge against future cryptanalytic breakthroughs.
+ * **High security margin**: Encrypted data may need to remain secure for a long time, so Noise uses curves and ciphers with high security margins (security level > 200 bits) to defend against future cryptanalytic advances.
 
  * **High speed**: Noise uses high-speed curves and ciphers designed by Dan Bernstein.
 
@@ -46,7 +46,7 @@ Noise pipes are built out of Noise boxes, so inherit the above properties and ad
 
 === "Box"-like protocols
 
-* **NaCl**: NaCl crypto_boxes lack sender forward secrecy, don't convey the sender's identity, and only offer a 128-bit security level.
+* **NaCl**: NaCl crypto_boxes lack sender forward secrecy, don't convey the sender's identity, and have a 128-bit security level.
 
 * **PGP**: PGP signed-then-encrypted messages are complicated, lack "Encrypt-then-MAC" encryption, lack deniability, allow [[surreptitious forwarding|http://world.std.com/~dtd/sign_encrypt/sign_encrypt7.html]], use outdated crypto (ElGamal, DSA, CAST5, CFB, etc), and usually have a sub-128-bit security level.
 
