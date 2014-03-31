@@ -1,6 +1,6 @@
 == Protocols Overview
 
-(This is an informal overview; for a full description, see following pages.)
+(This is an informal overview.  For a full description, see following pages.)
 
 === Boxes
 Noise boxes are an authenticated encryption from the sender's ECDH key to the receiver's ECDH key.  The sender's public key is transmitted to the intended receiver but is hidden from an eavesdropper by an ephemeral ECDH key.  Noise boxes are "one-way" - they can be decrypted by the receiver, but not the sender.
