@@ -56,8 +56,9 @@ noise_header(chain_header_in, eph_key, sender_key, recvr_pubkey):
   return eph_pubkey || ENCRYPT("", sender_pubkey, keystream, mac_key), chain_header_out
 
 noise_ciphertext(chain_ctext_in, pad_len, header, plaintext):
-  chain_ctext_out[CHAIN_KEY_LEN], mac_key[MAC_KEY_LEN], keystream[4 + pad_len + len(plaintext)] = 
-      CIPHER(chain_ctext_in, CHAIN_KEY_LEN + MAC_KEY_LEN + 4 + pad_len + plaintext_len)
+  to_be_encrypted_len = 4 + pad_len + len(plaintext)
+  chain_ctext_out[CHAIN_KEY_LEN], mac_key[MAC_KEY_LEN], keystream[to_be_encrypted_len] = 
+      CIPHER(chain_ctext_in, CHAIN_KEY_LEN + MAC_KEY_LEN + to_be_encrypted_len)
   to_be_encrypted = (uint32_bigendian)pad_len || random[pad_len] || plaintext
   return ENCRYPT(header, to_be_encrypted, keystream, mac_key), chain_ctext_out
 
