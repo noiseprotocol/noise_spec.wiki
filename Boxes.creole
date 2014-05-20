@@ -55,7 +55,7 @@ noise_header(chain_header_in, eph_key, sender_key, recvr_pubkey):
   chain_temp[CHAIN_KEY_LEN], mac_key[MAC_KEY_LEN], keystream[EC_KEY_LEN] = 
       KDF(KDF_TAG_1, chain_header_in || dh1, CHAIN_KEY_LEN + MAC_KEY_LEN + EC_KEY_LEN)
   chain_header_out = KDF(KDF_TAG_2, chain_temp || dh2, CHAIN_KEY_LEN) 
-  return eph_pubkey || ENCRYPT("", sender_pubkey, keystream, mac_key), chain_header_out
+  return eph_pubkey || ENCRYPT(None, sender_pubkey, keystream, mac_key), chain_header_out
 
 noise_ciphertext(chain_ctext_in, pad_len, header, plaintext):
   to_be_encrypted_len = 4 + pad_len + len(plaintext)
