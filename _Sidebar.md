@@ -1,1 +1,1 @@
-no sidebar
+-
