@@ -47,6 +47,6 @@ This is the same number of public-key operations performed by CurveCP or SIGMA. 
 The handshake adds 1 round-trip before the client can send data.
 
 === TCP profile
-When used with TCP, the client's first message, each noise_box, and each noise_ciphertext, are prefixed with a big-endian uint32 specifying the structure's length in bytes.
+When used with TCP, each message is prefixed with a big-endian uint32 specifying its length in bytes.
 
 **[[Home]]**
