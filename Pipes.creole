@@ -46,6 +46,23 @@ This is the same number of public-key operations performed by CurveCP or SIGMA. 
 
 The handshake adds 1 round-trip before the client can send data.
 
+== Resumption
+To support a zero-round-trip resumption, the client and server can derive an additional chain secret during the initial handshake.  On a subsequent connection, the client can send an identifier for the resumption secret, and some encrypted data.
+
+The server will have to maintain a database of resumption IDs and corresponding secrets, and delete each entry once it's been used (to prevent replay).  However, if a resumption is successful, the client and server can derive a new secret for a subsequent resumption.
+
+{{{
+RESUMPTION_ID_LENGTH = 16
+
+# Initial connection:
+chain_client, chain_server, chain_resumption = CIPHER(chain_h2, 3 * CHAIN_KEY_LEN)
+
+# Resumed connection:
+chain_client, chain_server, chain_resumption_next, resumption_id = 
+    CIPHER(chain_resumption, 3 * CHAIN_KEY_LEN + RESUMPTION_ID_LENGTH)
+
+  Client -> Server: resumption_id || noise_ciphertext(...)
+
 === TCP profile
 When used with TCP, each message is prefixed with a big-endian uint32 specifying its length in bytes.
 
