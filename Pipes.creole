@@ -20,7 +20,7 @@ chain_iv  : "Noise_Pipe_IV" || zeros[pad_to_32_bytes]
   Client <- Server: noise_box(chain_iv, (S',s'), (S,s), C', pad_len, plaintext)          # outputs chain_h1
   Client -> Server: noise_box(chain_h1, (C',c'), (C,c), S', pad_len, plaintext)          # outputs chain_h2
 
-chain_client, chain_server = CIPHER(chain_h2, zeros[2 * KEY_LEN])
+chain_client, chain_server = CIPHER(chain_h2, 2 * CHAIN_KEY_LEN)
 
 # After this, the following messages can be sent repeatedly in any order:
 
