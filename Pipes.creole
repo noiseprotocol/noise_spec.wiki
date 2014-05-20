@@ -46,7 +46,7 @@ This is the same number of public-key operations performed by CurveCP or SIGMA. 
 
 The handshake adds 1 round-trip before the client can send data.
 
-== Resumption
+=== Resumption
 To support a zero-round-trip resumption, the client and server can derive an additional chain secret during the initial handshake.  On a subsequent connection, the client can send an identifier for the resumption secret, and some encrypted data.
 
 The server will have to maintain a database of resumption IDs and corresponding secrets, and delete each entry once it's been used (to prevent replay).  However, if a resumption is successful, the client and server can derive a new secret for a subsequent resumption.
