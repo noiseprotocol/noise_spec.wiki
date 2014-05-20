@@ -40,7 +40,7 @@ KDF(tag, input_data, output_len):
   if output_len <= HASH_LEN:
     return hash[0...output_len]
   else:
-    return CIPHER(hash, output_len)
+    return CIPHER(hash[0...CIPHER_KEY_LEN], output_len)
 
 ENCRYPT(header, plaintext, keystream, mac_key):
   ciphertext = plaintext XOR keystream
