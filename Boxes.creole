@@ -1,11 +1,13 @@
 == Definitions
 {{{
 EC_KEY_LEN = 52
-KEY_LEN = 32
+CHAIN_KEY_LEN = 32
+MAC_KEY_LEN = 32
+CIPHER_KEY_LEN = 32
 MAC_LEN = 16
-HASH(msg) : SHA512(msg)[0:32]
-CIPHER(key[KEY_LEN], plaintext) : plaintext XOR ChaCha20(key, zeros[8])
-MAC(key[KEY_LEN], msg) : Poly1305_key[0:16](msg, key[16:32])
+HASH(msg) : SHA512(msg)
+CIPHER(key, output_len) : ChaCha20(key, zeros[8])[0...output_len]
+MAC(key, msg) : Poly1305_key[0:16](msg, key[16:32])
 }}}
 
 == Box Format
@@ -33,27 +35,37 @@ struct {
 == Box Creation Functions
 
 {{{
+KDF(tag, input_data, output_len):
+  hash = HASH(tag || input_data)
+  if output_len <= HASH_LEN:
+    return hash[0...output_len]
+  else:
+    return CIPHER(hash, output_len)
+
+ENCRYPT(header, plaintext, keystream, mac_key):
+  ciphertext = plaintext XOR keystream
+  mac = MAC(mac_key, header || ciphertext)
+  return ciphertext || mac
+
 noise_header(chain_header_in, eph_key, sender_key, recvr_pubkey):
   dh1 = ECDH-xcoord(eph_privkey * recvr_pubkey)
   dh2 = ECDH-xcoord(sender_privkey * recvr_pubkey)
-  key1 = HASH("Noise_Box_KDF1" || dh1 || chain_header_in)
-  chain_temp[KEY_LEN], mac_key[KEY_LEN], encrypted_sender_pubkey[EC_KEY_LEN] = 
-      CIPHER(key1, zeros[2 * KEY_LEN] || sender_pubkey)
-  mac = MAC(mac_key, eph_pubkey || encrypted_sender_pubkey)
-  key2 = HASH("Noise_Box_KDF2" || dh2 || chain_temp) 
-  return eph_pubkey || encrypted_sender_pubkey || mac, key2
+  chain_temp[CHAIN_KEY_LEN], mac_key[MAC_KEY_LEN], keystream[EC_KEY_LEN] = 
+      KDF(KDF_TAG_1, dh1 || chain_header_in, CHAIN_KEY_LEN + MAC_KEY_LEN + EC_KEY_LEN)
+  chain_header_out = KDF(KDF_TAG_2, dh2 || chain_temp, CHAIN_KEY_LEN) 
+  return eph_pubkey || ENCRYPT("", sender_pubkey, keystream, mac_key), chain_header_out
 
 noise_ciphertext(chain_ctext_in, pad_len, header, plaintext):
-  chain_ctext_out[KEY_LEN], mac_key[KEY_LEN], encrypted_text = 
-      CIPHER(chain_ctext_in, zeros[2 * KEY_LEN] || (uint32_bigendian)pad_len || random[pad_len] || plaintext)
-  mac = MAC(mac_key, header || encrypted_text)
-  return encrypted_text || mac, chain_ctext_out
+  chain_ctext_out[CHAIN_KEY_LEN], mac_key[MAC_KEY_LEN], keystream[4 + pad_len + len(plaintext)] = 
+      CIPHER(chain_ctext_in, CHAIN_KEY_LEN + MAC_KEY_LEN + 4 + pad_len + plaintext_len)
+  to_be_encrypted = (uint32_bigendian)pad_len || random[pad_len] || plaintext
+  return ENCRYPT(header, to_be_encrypted, keystream, mac_key), chain_ctext_out
 
 noise_box(chain_in=None, eph_key, sender_key, recvr_pubkey, pad_len, plaintext):
   if chain_in == None:
     chain_in = "Noise_Box_IV" || zeros[pad_to_32_bytes]
-  header, key2 = noise_header(chain_in, eph_key, sender_key, recvr_pubkey)
-  ciphertext, chain_out = noise_ciphertext(key2, pad_len, header, plaintext)
+  header, chain_header_out = noise_header(chain_in, eph_key, sender_key, recvr_pubkey)
+  ciphertext, chain_out = noise_ciphertext(chain_header_out, pad_len, header, plaintext)
   return header || ciphertext, chain_out 
 }}}
 
