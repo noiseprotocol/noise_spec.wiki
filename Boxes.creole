@@ -22,9 +22,9 @@ struct {
 } NoiseHeader;
 
 struct {
-    bytes encrypted_padding_len[4];
-    bytes encrypted_padding[padding_len];
     bytes encrypted_plaintext[plaintext_len];
+    bytes encrypted_padding[padding_len];
+    bytes encrypted_padding_len[4];
     bytes mac[MAC_LEN];
 } NoiseCiphertext;
 
@@ -61,7 +61,7 @@ noise_ciphertext(chain_ctext_in, pad_len, header, plaintext):
   to_be_encrypted_len = 4 + pad_len + len(plaintext)
   chain_ctext_out[CHAIN_KEY_LEN], mac_key[MAC_KEY_LEN], keystream[to_be_encrypted_len] =
       CIPHER(chain_ctext_in, CHAIN_KEY_LEN + MAC_KEY_LEN + to_be_encrypted_len)
-  to_be_encrypted = (uint32_bigendian)pad_len || random[pad_len] || plaintext
+  to_be_encrypted = plaintext || random[pad_len] || (uint32_bigendian)pad_len
   return ENCRYPT(header, to_be_encrypted, keystream, mac_key), chain_ctext_out
 
 noise_box(chain_in="", eph_key, sender_key, recvr_pubkey, pad_len, plaintext):
