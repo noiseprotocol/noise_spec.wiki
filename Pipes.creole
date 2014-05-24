@@ -7,7 +7,7 @@ A pipe starts with a 3-step handshake:
 
 The Noise boxes can contain an initial exchange of plaintext (which could be used to send certificates, or other negotiation data).
 
-After the handshake the chain secret is expanded into two, one for each direction.  After this, either side can send Noise ciphertexts.  The ciphertexts sent in each direction are chained sequentially.
+After the handshake the chain secret is expanded into two, one for each direction.  After this, either side can send Noise bodies.  The bodies sent in each direction are chained sequentially.
 
 {{{
 (C,c)     : client's public key C and private key c
@@ -28,10 +28,10 @@ chain_client, chain_server = CIPHER(chain_h2, 2 * CHAIN_KEY_LEN)
 
 # After this, the following messages can be sent repeatedly in any order:
 
-  Client -> Server: noise_ciphertext(chain_client, pad_len, header="", plaintext)
+  Client -> Server: noise_body(chain_client, pad_len, header="", application_data)
   # updates chain_client
 
-  Client <- Server: noise_ciphertext(chain_server, pad_len, header="", plaintext) 
+  Client <- Server: noise_body(chain_server, pad_len, header="", application_data) 
   # updates chain_server
 }}}
 
@@ -63,7 +63,7 @@ chain_client, chain_server, chain_resumption = CIPHER(chain_h2, 3 * CHAIN_KEY_LE
 chain_client, chain_server, chain_resumption_next, resumption_id = 
     CIPHER(chain_resumption, 3 * CHAIN_KEY_LEN + RESUMPTION_ID_LENGTH)
 
-  Client -> Server: resumption_id || noise_ciphertext(...)
+  Client -> Server: resumption_id || noise_body(...)
 }}}
 
 === TCP profile
