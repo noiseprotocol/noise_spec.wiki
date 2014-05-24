@@ -42,8 +42,7 @@ EXTRACT(tag, chain_key, input_data):
   return HASH(tag || chain_key || input_data)[0...CHAIN_KEY_LEN]
 
 ENCRYPT(chain_key, authtext, plaintext)
-  cipher_key = chain_key[0...CHAIN_KEY_LEN]
-  iv = chain_key[CHAIN_KEY_LEN...CHAIN_KEY_LEN + IV_LEN]
+  cipher_key, iv = chain_key
   chain_key_new[CHAIN_KEY_LEN], mac_key[MAC_KEY_LEN], keystream[len(plaintext)] = 
       CIPHER(cipher_key, iv, CHAIN_KEY_LEN + MAC_KEY_LEN + len(plaintext))
   ciphertext = plaintext XOR keystream
