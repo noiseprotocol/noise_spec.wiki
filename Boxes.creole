@@ -28,8 +28,8 @@ struct {
 } NoiseCiphertext;
 
 struct {
-    NoiseHeader     header;
-    NoiseCiphertext ciphertext;
+    NoiseHeader header;
+    NoiseBody   body;
 } NoiseBox;
 }}}
 
