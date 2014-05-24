@@ -1,4 +1,4 @@
-== Definitions
+== Parameters
 {{{
 EC_KEY_LEN = 52
 CHAIN_KEY_LEN = 48
@@ -10,7 +10,7 @@ DH(privkey, pubkey):
 KDF(tag, chain_key, input_data):
   return SHA512(tag || chain_key || input_data)[0:40] || zeros[8]
 
-ENCRYPT(chain_key, authtext, plaintext)
+ENCRYPT(chain_key, authtext, plaintext):
   cipher_key = chain_key[0:32]
   iv = chain_key[32:40]
   ctr = chain_key[40:48]
