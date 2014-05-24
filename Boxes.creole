@@ -49,21 +49,22 @@ ENCRYPT(chain_key, prefix, plaintext)
 noise_header(chain_header_in, eph_key, sender_key, recvr_pubkey):
   dh1 = ECDH-xcoord(eph_privkey * recvr_pubkey)
   dh2 = ECDH-xcoord(sender_privkey * recvr_pubkey)
-  chain_temp1         = EXTRACT(KDF_TAG1, chain_header_in, dh1)
-  header, chain_temp2 = ENCRYPT(chain_temp1, ephemeral_pubkey, sender_pubkey)
-  chain_header_out    = EXTRACT(KDF_TAG_2, chain_temp2, dh2) 
-  return header, chain_header_out
+  chain_temp1                   = EXTRACT(KDF_TAG1, chain_header_in, dh1)
+  encrypted_header, chain_temp2 = ENCRYPT(chain_temp1, ephemeral_pubkey, sender_pubkey)
+  chain_header_out              = EXTRACT(KDF_TAG_2, chain_temp2, dh2) 
+  return eph_pubkey || encrypted_header, chain_header_out
 
 noise_body(chain_body_in, pad_len, header, application_data):
   plaintext = application_data || random(pad_len) || (uint32_bigendian)pad_len
-  return ENCRYPT(chain_body_in, header, plaintext)
+  body, chain_body_out = ENCRYPT(chain_body_in, header, plaintext)
+  return body, chain_body_out
 
 noise_box(chain_in="", eph_key, sender_key, recvr_pubkey, pad_len, plaintext):
   if chain_in == "":
     chain_in = "Noise_Box_IV" || zeros[pad_to_CIPHER_KEY_LEN]
   header, chain_header_out = noise_header(chain_in, eph_key, sender_key, recvr_pubkey)
   body, chain_out = noise_body(chain_header_out, pad_len, header, plaintext)
-  return header || ciphertext, chain_out 
+  return header || body, chain_out 
 }}}
 
 == Notes
