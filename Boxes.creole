@@ -44,7 +44,7 @@ ENCRYPT(chain_key, authtext, plaintext)
       CIPHER(chain_key, CIPHER_KEY_LEN + MAC_KEY_LEN + len(plaintext))
   ciphertext = plaintext XOR keystream
   mac = MAC(mac_key, authtext || ciphertext)
-  return ciphertext || mac, chain_key_new
+  return (ciphertext || mac), chain_key_new
 
 noise_header(chain_header_in, eph_key, sender_key, recvr_pubkey):
   dh1 = ECDH-xcoord(eph_privkey * recvr_pubkey)
@@ -52,7 +52,7 @@ noise_header(chain_header_in, eph_key, sender_key, recvr_pubkey):
   chain_temp1                   = EXTRACT(KDF_TAG1, chain_header_in, dh1)
   encrypted_header, chain_temp2 = ENCRYPT(chain_temp1, ephemeral_pubkey, sender_pubkey)
   chain_header_out              = EXTRACT(KDF_TAG_2, chain_temp2, dh2) 
-  return eph_pubkey || encrypted_header, chain_header_out
+  return (eph_pubkey || encrypted_header), chain_header_out
 
 noise_body(chain_body_in, pad_len, header, application_data):
   plaintext = application_data || random(pad_len) || (uint32_bigendian)pad_len
@@ -64,7 +64,7 @@ noise_box(chain_in="", eph_key, sender_key, recvr_pubkey, pad_len, application_d
     chain_in = "Noise_Box_IV" || zeros[pad_to_CIPHER_KEY_LEN]
   header, chain_header_out = noise_header(chain_in, eph_key, sender_key, recvr_pubkey)
   body, chain_out = noise_body(chain_header_out, pad_len, header, application_data)
-  return header || body, chain_out 
+  return (header || body), chain_out 
 }}}
 
 == Notes
