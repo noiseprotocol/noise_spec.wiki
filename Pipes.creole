@@ -21,6 +21,7 @@ EXPAND(chain_key):
   return chain_client, chain_server
 }}}
 
+== Message Flow
 {{{
 (C,c)     : client's public key C and private key c
 (S,s)     : server's public key S and private key s
