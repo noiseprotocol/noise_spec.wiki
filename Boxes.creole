@@ -1,7 +1,6 @@
 == Definitions
 {{{
 EC_KEY_LEN = 52
-CHAIN_KEY_LEN = 32
 CIPHER_KEY_LEN = 32
 MAC_KEY_LEN = 32
 MAC_LEN = 16
