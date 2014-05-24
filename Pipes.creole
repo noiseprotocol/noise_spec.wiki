@@ -9,19 +9,6 @@ The Noise boxes can contain an initial exchange of plaintext (which could be use
 
 After the handshake the chain secret is expanded into two, one for each direction.  After this, either side can send Noise bodies.  The bodies sent in each direction are chained sequentially.
 
-== Parameters
-{{{
-EXPAND(chain_key):
-  cipher_key = chain_key[0:32]
-  iv = chain_key[32:40]
-  ctr = chain_key[40:48]
-  chain_client, chain_server = ChaCha20(cipher_key, iv, ctr, 2)[0:96]
-  chain_client[40:48] = zeros[8]
-  chain_server[40:48] = zeros[8]
-  return chain_client, chain_server
-}}}
-
-== Message Flow
 {{{
 (C,c)     : client's public key C and private key c
 (S,s)     : server's public key S and private key s
