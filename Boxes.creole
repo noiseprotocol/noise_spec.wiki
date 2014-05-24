@@ -25,7 +25,7 @@ struct {
     bytes encrypted_padding[padding_len];
     bytes encrypted_padding_len[4];
     bytes mac[MAC_LEN];
-} NoiseCiphertext;
+} NoiseBody;
 
 struct {
     NoiseHeader header;
