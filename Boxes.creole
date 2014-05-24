@@ -1,13 +1,25 @@
 == Definitions
 {{{
 EC_KEY_LEN = 52
-CIPHER_KEY_LEN = 32
-IV_LEN = 8
-CHAIN_KEY_LEN = CIPHER_KEY_LEN + IV_LEN
-MAC_KEY_LEN = 32
+CHAIN_KEY_LEN = 48
 MAC_LEN = 16
-KDF_TAG_1 = "Noise_Box_KDF1"
-KDF_TAG_2 = "Noise_Box_KDF2"
+
+DH(privkey, pubkey):
+  return curve441417(privkey, pubkey)
+
+KDF(tag, chain_key, input_data):
+  return SHA512(tag || chain_key || input_data)[0:40] || zeros[8]
+
+ENCRYPT(chain_key, authtext, plaintext)
+  cipher_key = chain_key[0:32]
+  iv = chain_key[32:40]
+  ctr = chain_key[40:48]
+  mac_key = ChaCha20(cipher_key, iv, ctr, 1)[0:32]
+  keystream = ChaCha20(cipher_key, iv, ctr+1, output_len/64)[0:output_len]
+  ciphertext = plaintext XOR keystream
+  mac = Poly1305(mac_key, authtext || ciphertext)
+  chain_key_new = cipher_key || iv || ctr + 1 + output_len/64
+  return (ciphertext || mac), chain_key_new
 }}}
 
 == Box Format
@@ -35,33 +47,12 @@ struct {
 == Box Creation Functions
 
 {{{
-HASH(msg): 
-  return SHA512(msg)
-
-CIPHER(chain_key, output_len):
-  cipher_key = chain_key[0...CIPHER_KEY_LEN]
-  iv = chain_key[CIPHER_KEY_LEN...CIPHER_KEY_LEN + IV_LEN]
-  return ChaCha20(cipher_key, iv)[0...output_len]
-
-MAC(key, msg): 
-  return Poly1305_key[0:16](msg, key[16:32])
-
-EXTRACT(tag, chain_key, input_data):
-  return HASH(tag || chain_key || input_data)[0...CHAIN_KEY_LEN]
-
-ENCRYPT(chain_key, authtext, plaintext)
-  chain_key_new[CHAIN_KEY_LEN], mac_key[MAC_KEY_LEN], keystream[len(plaintext)] = 
-      CIPHER(chain_key, CHAIN_KEY_LEN + MAC_KEY_LEN + len(plaintext))
-  ciphertext = plaintext XOR keystream
-  mac = MAC(mac_key, authtext || ciphertext)
-  return (ciphertext || mac), chain_key_new
-
 noise_header(chain_header_in, eph_key, sender_key, recvr_pubkey):
-  dh1 = ECDH-xcoord(eph_privkey * recvr_pubkey)
-  dh2 = ECDH-xcoord(sender_privkey * recvr_pubkey)
-  chain_temp1             = EXTRACT(KDF_TAG1, chain_header_in, dh1)
+  dh1 = DH(eph_privkey, recvr_pubkey)
+  dh2 = DH(sender_privkey, recvr_pubkey)
+  chain_temp1             = KDF("Noise_KDF1", chain_header_in, dh1)
   enc_header, chain_temp2 = ENCRYPT(chain_temp1, ephemeral_pubkey, sender_pubkey)
-  chain_header_out        = EXTRACT(KDF_TAG_2, chain_temp2, dh2) 
+  chain_header_out        = KDF("Noise_KDF2", chain_temp2, dh2) 
   return (eph_pubkey || enc_header), chain_header_out
 
 noise_body(chain_body_in, pad_len, header, application_data):
@@ -71,7 +62,7 @@ noise_body(chain_body_in, pad_len, header, application_data):
 
 noise_box(chain_in="", eph_key, sender_key, recvr_pubkey, pad_len, application_data):
   if chain_in == "":
-    chain_in = "Noise_Box_IV" || zeros[pad_to_CIPHER_KEY_LEN]
+    chain_in = "Noise_Box_IV" || zeros[pad_to_CHAIN_KEY_LEN]
   header, chain_header_out = noise_header(chain_in, eph_key, sender_key, recvr_pubkey)
   body, chain_out = noise_body(chain_header_out, pad_len, header, application_data)
   return (header || body), chain_out 
