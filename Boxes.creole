@@ -13,7 +13,7 @@ CIPHER(chain_key, output_len):
   cipher_key = chain_key[0...CIPHER_KEY_LEN]
   iv = chain_key[CIPHER_KEY_LEN...CIPHER_KEY_LEN + IV_LEN]
   return ChaCha20(cipher_key, iv)[0...output_len]
-MAC(key, msg) : 
+MAC(key, msg): 
   return Poly1305_key[0:16](msg, key[16:32])
 }}}
 
