@@ -2,12 +2,14 @@
 {{{
 EC_KEY_LEN = 52
 CIPHER_KEY_LEN = 32
+IV_LEN = 8
+CHAIN_KEY_LEN = CIPHER_KEY_LEN + IV_LEN
 MAC_KEY_LEN = 32
 MAC_LEN = 16
 KDF_TAG_1 = "Noise_Box_KDF1"
 KDF_TAG_2 = "Noise_Box_KDF2"
 HASH(msg) : SHA512(msg)
-CIPHER(key, output_len) : ChaCha20(key, zeros[8])[0...output_len]
+CIPHER(key, iv, output_len) : ChaCha20(key, iv)[0...output_len]
 MAC(key, msg) : Poly1305_key[0:16](msg, key[16:32])
 }}}
 
@@ -37,11 +39,12 @@ struct {
 
 {{{
 EXTRACT(tag, chain_key, input_data):
-  return HASH(tag || chain_key || input_data)[0...CIPHER_KEY_LEN]
+  return HASH(tag || chain_key || input_data)[0...CHAIN_KEY_LEN]
 
 ENCRYPT(chain_key, authtext, plaintext)
-  chain_key_new[CIPHER_KEY_LEN], mac_key[MAC_KEY_LEN], keystream[len(plaintext)] = 
-      CIPHER(chain_key, CIPHER_KEY_LEN + MAC_KEY_LEN + len(plaintext))
+  chain_key_new[CHAIN_KEY_LEN], mac_key[MAC_KEY_LEN], keystream[len(plaintext)] = 
+      CIPHER(chain_key[0...CHAIN_KEY_LEN], chain_key[CHAIN_KEY_LEN...CHAIN_KEY_LEN + IV_LEN], 
+             CHAIN_KEY_LEN + MAC_KEY_LEN + len(plaintext))
   ciphertext = plaintext XOR keystream
   mac = MAC(mac_key, authtext || ciphertext)
   return (ciphertext || mac), chain_key_new
