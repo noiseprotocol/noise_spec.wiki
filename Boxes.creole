@@ -8,13 +8,6 @@ MAC_KEY_LEN = 32
 MAC_LEN = 16
 KDF_TAG_1 = "Noise_Box_KDF1"
 KDF_TAG_2 = "Noise_Box_KDF2"
-HASH(msg) : SHA512(msg)
-CIPHER(chain_key, output_len):
-  cipher_key = chain_key[0...CIPHER_KEY_LEN]
-  iv = chain_key[CIPHER_KEY_LEN...CIPHER_KEY_LEN + IV_LEN]
-  return ChaCha20(cipher_key, iv)[0...output_len]
-MAC(key, msg): 
-  return Poly1305_key[0:16](msg, key[16:32])
 }}}
 
 == Box Format
@@ -42,6 +35,17 @@ struct {
 == Box Creation Functions
 
 {{{
+HASH(msg): 
+  return SHA512(msg)
+
+CIPHER(chain_key, output_len):
+  cipher_key = chain_key[0...CIPHER_KEY_LEN]
+  iv = chain_key[CIPHER_KEY_LEN...CIPHER_KEY_LEN + IV_LEN]
+  return ChaCha20(cipher_key, iv)[0...output_len]
+
+MAC(key, msg): 
+  return Poly1305_key[0:16](msg, key[16:32])
+
 EXTRACT(tag, chain_key, input_data):
   return HASH(tag || chain_key || input_data)[0...CHAIN_KEY_LEN]
 
