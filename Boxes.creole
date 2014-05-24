@@ -54,9 +54,9 @@ noise_header(chain_header_in, eph_key, sender_key, recvr_pubkey):
   chain_header_out    = EXTRACT(KDF_TAG_2, chain_temp2, dh2) 
   return header, chain_header_out
 
-noise_body(chain_ctext_in, pad_len, header, application_data):
+noise_body(chain_body_in, pad_len, header, application_data):
   plaintext = application_data || random(pad_len) || (uint32_bigendian)pad_len
-  return ENCRYPT(chain_ctext_in, header, plaintext)
+  return ENCRYPT(chain_body_in, header, plaintext)
 
 noise_box(chain_in="", eph_key, sender_key, recvr_pubkey, pad_len, plaintext):
   if chain_in == "":
