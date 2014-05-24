@@ -40,34 +40,30 @@ struct {
 EXTRACT(tag, chain_key, input_data):
   return HASH(tag || chain_key || input_data)[0...CIPHER_KEY_LEN]
 
-EXPAND(chain_key, keystream_len)
-  chain_key_new[CIPHER_KEY_LEN], mac_key[MAC_KEY_LEN], keystream[keystream_len] = 
-      CIPHER(chain_key, CIPHER_KEY_LEN + MAC_KEY_LEN + keystream_len)
-  return chain_key_new, mac_key, keystream
-
-ENCRYPT(header, plaintext, keystream, mac_key):
+ENCRYPT(chain_key, prefix, plaintext)
+  chain_key_new[CIPHER_KEY_LEN], mac_key[MAC_KEY_LEN], keystream[len(plaintext)] = 
+      CIPHER(chain_key, CIPHER_KEY_LEN + MAC_KEY_LEN + len(plaintext))
   ciphertext = plaintext XOR keystream
-  mac = MAC(mac_key, header || ciphertext)
-  return ciphertext || mac
+  mac = MAC(mac_key, prefix || ciphertext)
+  return prefix || ciphertext || mac, chain_key_new
 
 noise_header(chain_header_in, eph_key, sender_key, recvr_pubkey):
   dh1 = ECDH-xcoord(eph_privkey * recvr_pubkey)
   dh2 = ECDH-xcoord(sender_privkey * recvr_pubkey)
-  chain_temp1                      = EXTRACT(KDF_TAG1, chain_header_in, dh1)
-  chain_temp2, mac_key, keystream  = EXPAND(chain_temp1, EC_KEY_LEN)
-  chain_header_out                 = EXTRACT(KDF_TAG_2, chain_temp2, dh2) 
-  return eph_pubkey || ENCRYPT("", sender_pubkey, keystream, mac_key), chain_header_out
+  chain_temp1         = EXTRACT(KDF_TAG1, chain_header_in, dh1)
+  header, chain_temp2 = ENCRYPT(chain_temp1, ephemeral_pubkey, sender_pubkey)
+  chain_header_out    = EXTRACT(KDF_TAG_2, chain_temp2, dh2) 
+  return header, chain_header_out
 
-noise_ciphertext(chain_ctext_in, pad_len, header, plaintext):
+noise_body(chain_ctext_in, pad_len, header, plaintext):
   to_be_encrypted = plaintext || random(pad_len) || (uint32_bigendian)pad_len
-  chain_ctext_out, mac_key, keystream = EXPAND(chain_ctext_in, len(to_be_encrypted))
-  return ENCRYPT(header, to_be_encrypted, keystream, mac_key), chain_ctext_out
+  return ENCRYPT(chain_ctext_in, header, to_be_encrypted)
 
 noise_box(chain_in="", eph_key, sender_key, recvr_pubkey, pad_len, plaintext):
   if chain_in == "":
-    chain_in = "Noise_Box_IV" || zeros[pad_to_32_bytes]
+    chain_in = "Noise_Box_IV" || zeros[pad_to_CIPHER_KEY_LEN]
   header, chain_header_out = noise_header(chain_in, eph_key, sender_key, recvr_pubkey)
-  ciphertext, chain_out = noise_ciphertext(chain_header_out, pad_len, header, plaintext)
+  body, chain_out = noise_body(chain_header_out, pad_len, header, plaintext)
   return header || ciphertext, chain_out 
 }}}
 
