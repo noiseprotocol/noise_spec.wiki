@@ -5,7 +5,7 @@ CHAIN_KEY_LEN = 48
 MAC_LEN = 16
 
 DH(privkey, pubkey):
-  return curve441417(privkey, pubkey)
+  return curve41417(privkey, pubkey)
 
 KDF(tag, chain_key, input_data):
   return SHA512(tag || chain_key || input_data)[0:40] || zeros[8]
