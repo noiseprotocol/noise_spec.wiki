@@ -7,7 +7,7 @@ MAC_LEN = 16
 DH(privkey, pubkey):
   return curve41417(privkey, pubkey)
 
-# Produce a new chain key from and old chain key and some DH data
+# Produce a new chain key from an old chain key and some DH data
 EXTRACT(tag, chain_key, dh_data):
   return SHA512(tag || chain_key || dh_data)[0:40] || zeros[8]
 
