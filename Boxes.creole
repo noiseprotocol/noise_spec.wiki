@@ -9,7 +9,7 @@ MAC_LEN = 16
 KDF_TAG_1 = "Noise_Box_KDF1"
 KDF_TAG_2 = "Noise_Box_KDF2"
 HASH(msg) : SHA512(msg)
-CIPHER(key, iv, output_len) : ChaCha20(key, iv)[0...output_len]
+CIPHER(chain_key, output_len) : ChaCha20(chain_key[0:32], chain_key[32:40)[0...output_len]
 MAC(key, msg) : Poly1305_key[0:16](msg, key[16:32])
 }}}
 
@@ -42,9 +42,8 @@ EXTRACT(tag, chain_key, input_data):
   return HASH(tag || chain_key || input_data)[0...CHAIN_KEY_LEN]
 
 ENCRYPT(chain_key, authtext, plaintext)
-  cipher_key, iv = chain_key
   chain_key_new[CHAIN_KEY_LEN], mac_key[MAC_KEY_LEN], keystream[len(plaintext)] = 
-      CIPHER(cipher_key, iv, CHAIN_KEY_LEN + MAC_KEY_LEN + len(plaintext))
+      CIPHER(chain_key, CHAIN_KEY_LEN + MAC_KEY_LEN + len(plaintext))
   ciphertext = plaintext XOR keystream
   mac = MAC(mac_key, authtext || ciphertext)
   return (ciphertext || mac), chain_key_new
