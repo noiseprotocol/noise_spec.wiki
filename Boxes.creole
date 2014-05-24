@@ -37,12 +37,13 @@ struct {
 == Box Creation Functions
 
 {{{
-KDF(tag, input_data, output_len):
-  hash = HASH(tag || input_data)
-  if output_len <= HASH_LEN:
-    return hash[0...output_len]
-  else:
-    return CIPHER(hash[0...CIPHER_KEY_LEN], output_len)
+EXTRACT(tag, chain_key, input_data):
+  return HASH(tag || chain_key || input_data)[0...CIPHER_KEY_LEN]
+
+EXPAND(chain_key, keystream_len)
+  chain_key_new[CIPHER_KEY_LEN], mac_key[MAC_KEY_LEN], keystream[keystream_len] = 
+      CIPHER(chain_key, CIPHER_KEY_LEN + MAC_KEY_LEN + keystream_len)
+  return chain_key_new, mac_key, keystream
 
 ENCRYPT(header, plaintext, keystream, mac_key):
   ciphertext = plaintext XOR keystream
@@ -52,16 +53,14 @@ ENCRYPT(header, plaintext, keystream, mac_key):
 noise_header(chain_header_in, eph_key, sender_key, recvr_pubkey):
   dh1 = ECDH-xcoord(eph_privkey * recvr_pubkey)
   dh2 = ECDH-xcoord(sender_privkey * recvr_pubkey)
-  chain_temp[CHAIN_KEY_LEN], mac_key[MAC_KEY_LEN], keystream[EC_KEY_LEN] = 
-      KDF(KDF_TAG_1, chain_header_in || dh1, CHAIN_KEY_LEN + MAC_KEY_LEN + EC_KEY_LEN)
-  chain_header_out = KDF(KDF_TAG_2, chain_temp || dh2, CHAIN_KEY_LEN) 
+  chain_temp1                      = EXTRACT(KDF_TAG1, chain_header_in, dh1)
+  chain_temp2, mac_key, keystream  = EXPAND(chain_temp1, EC_KEY_LEN)
+  chain_header_out                 = EXTRACT(KDF_TAG_2, chain_temp2, dh2) 
   return eph_pubkey || ENCRYPT("", sender_pubkey, keystream, mac_key), chain_header_out
 
 noise_ciphertext(chain_ctext_in, pad_len, header, plaintext):
-  to_be_encrypted_len = len(plaintext) + pad_len + 4
-  chain_ctext_out[CHAIN_KEY_LEN], mac_key[MAC_KEY_LEN], keystream[to_be_encrypted_len] =
-      CIPHER(chain_ctext_in, CHAIN_KEY_LEN + MAC_KEY_LEN + to_be_encrypted_len)
   to_be_encrypted = plaintext || random(pad_len) || (uint32_bigendian)pad_len
+  chain_ctext_out, mac_key, keystream = EXPAND(chain_ctext_in, len(to_be_encrypted))
   return ENCRYPT(header, to_be_encrypted, keystream, mac_key), chain_ctext_out
 
 noise_box(chain_in="", eph_key, sender_key, recvr_pubkey, pad_len, plaintext):
