@@ -7,18 +7,27 @@ MAC_LEN = 16
 DH(privkey, pubkey):
   return curve41417(privkey, pubkey)
 
-KDF(tag, chain_key, input_data):
+EXTRACT(tag, chain_key, input_data):
   return SHA512(tag || chain_key || input_data)[0:40] || zeros[8]
+
+EXPAND(chain_key):
+  cipher_key = chain_key[0:32]
+  iv = chain_key[32:40]
+  ctr = chain_key[40:48]
+  output = ChaCha20(cipher_key, iv, ctr, 2)[0:80]
+  chain_first = output[0:40] || zeros[8] 
+  chain_second = output[40:80] || zeros[8] 
+  return chain_first, chain_second
 
 ENCRYPT(chain_key, authtext, plaintext):
   cipher_key = chain_key[0:32]
   iv = chain_key[32:40]
   ctr = chain_key[40:48]
   mac_key = ChaCha20(cipher_key, iv, ctr, 1)[0:32]
-  keystream = ChaCha20(cipher_key, iv, ctr+1, output_len/64)[0:output_len]
+  keystream = ChaCha20(cipher_key, iv, ctr+1, ceil(output_len/64))[0:output_len]
   ciphertext = plaintext XOR keystream
   mac = Poly1305(mac_key, authtext || ciphertext)
-  chain_key_new = cipher_key || iv || ctr + 1 + output_len/64
+  chain_key_new = cipher_key || iv || ctr + 1 + ceil(output_len/64)
   return (ciphertext || mac), chain_key_new
 }}}
 
@@ -50,9 +59,10 @@ struct {
 noise_header(chain_header_in, eph_key, sender_key, recvr_pubkey):
   dh1 = DH(eph_privkey, recvr_pubkey)
   dh2 = DH(sender_privkey, recvr_pubkey)
-  chain_temp1             = KDF("Noise_KDF1", chain_header_in, dh1)
-  enc_header, chain_temp2 = ENCRYPT(chain_temp1, ephemeral_pubkey, sender_pubkey)
-  chain_header_out        = KDF("Noise_KDF2", chain_temp2, dh2) 
+  chain_temp1              = EXTRACT("Noise_KDF1", chain_header_in, dh1)
+  chain_temp2, chain_temp3 = EXPAND(chain_temp1)
+  enc_header, junk         = ENCRYPT(chain_temp2, ephemeral_pubkey, sender_pubkey)
+  chain_header_out         = EXTRACT("Noise_KDF2", chain_temp3, dh2) 
   return (eph_pubkey || enc_header), chain_header_out
 
 noise_body(chain_body_in, pad_len, header, application_data):
