@@ -7,9 +7,11 @@ MAC_LEN = 16
 DH(privkey, pubkey):
   return curve41417(privkey, pubkey)
 
-EXTRACT(tag, chain_key, input_data):
-  return SHA512(tag || chain_key || input_data)[0:40] || zeros[8]
+# Produce a new chain key from and old chain key and some DH data
+EXTRACT(tag, chain_key, dh_data):
+  return SHA512(tag || chain_key || dh_data)[0:40] || zeros[8]
 
+# Expand an old chain key into two new, independent chain keys
 EXPAND(chain_key):
   cipher_key = chain_key[0:32]
   iv = chain_key[32:40]
@@ -19,6 +21,8 @@ EXPAND(chain_key):
   chain_second = output[40:80] || zeros[8] 
   return chain_first, chain_second
 
+# Produce an authenticated encryption using a chain key
+# Update the chain key
 ENCRYPT(chain_key, authtext, plaintext):
   cipher_key = chain_key[0:32]
   iv = chain_key[32:40]
