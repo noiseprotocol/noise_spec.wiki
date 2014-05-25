@@ -27,8 +27,8 @@ EXPAND_CS_CS(cv):
   output = EXPAND(cv)
   return (output[0:40] || zeros[8]), (output[40:80] || zeros[8])
 
-# Produce an authenticated encryption using a chain key
-# Update the chain key
+# Produce an authenticated encryption using a cipher state
+# Update the cipher state
 ENCRYPT(cs, authtext, plaintext):
   cipher_key = cs[0:32]
   iv = cs[32:40]
