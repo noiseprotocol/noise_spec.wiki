@@ -10,15 +10,15 @@ The Noise boxes can contain an initial exchange of plaintext (which could be use
 After the handshake the chain secret is expanded into two, one for each direction.  After this, either side can send Noise bodies.  The bodies sent in each direction are chained sequentially.
 
 {{{
-(C,c)    : client's public key C and private key c
-(S,s)    : server's public key S and private key s
-(C',c')  : client's ephemeral public key C' and private key c'
-(S',s')  : server's ephemeral public key S' and private key s'
-cv_init  : "Noise_Pipe_IV" || zeros[pad_to_CHAIN_KEY_LEN]
+(C,c)   : client's public key C and private key c
+(S,s)   : server's public key S and private key s
+(C',c') : client's ephemeral public key C' and private key c'
+(S',s') : server's ephemeral public key S' and private key s'
+cv_h0   : "Noise_Pipe_IV" || zeros[pad_to_CHAIN_KEY_LEN]
 
   Client -> Server: C'
 
-  Client <- Server: noise_box(cv_init, (S',s'), (S,s), C', pad_len, plaintext)
+  Client <- Server: noise_box(cv_h0, (S',s'), (S,s), C', pad_len, plaintext)
   # outputs cv_h1
 
   Client -> Server: noise_box(cv_h1, (C',c'), (C,c), S', pad_len, plaintext) 
