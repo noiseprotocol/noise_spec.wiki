@@ -8,7 +8,7 @@ MAC_LEN = 16
 DH(privkey, pubkey):
   return curve41417(privkey, pubkey)
 
-# Helper function for KDF_CS_CV and EXPAND_CS_CS 
+# Helper function for KDF_CS_CV() and EXPAND_CS_CS()
 # Expands a CV-sized var into output for a (CS,CV) or (CS,CS)
 EXPAND(cv):
   cipher_key = cv[0:32]
