@@ -1,7 +1,7 @@
 == Parameters
 {{{
 EC_KEY_LEN = 52
-CHAINING_VARIABLE_LEN = 40
+CHAIN_VAR_LEN = 40
 CIPHER_STATE_LEN = 48
 MAC_LEN = 16
 
@@ -66,10 +66,10 @@ struct {
 == Box Creation Functions
 
 {{{
-noise_header(cv_in, eph_key, sender_key, recvr_pubkey):
+noise_header(cv, eph_key, sender_key, recvr_pubkey):
   dh1 = DH(eph_privkey, recvr_pubkey)
   dh2 = DH(sender_privkey, recvr_pubkey)
-  cs1, cv1         = KDF_CS_CV("Noise_KDF1", cv_in, dh1))
+  cs1, cv1         = KDF_CS_CV("Noise_KDF1", cv, dh1))
   enc_header, junk = ENCRYPT(cs1, ephemeral_pubkey, sender_pubkey)
   cs2, cv2         = KDF_CS_CV("Noise_KDF2", cv1, dh2)) 
   return (eph_pubkey || enc_header), cs2, cv2
@@ -79,10 +79,10 @@ noise_body(cs, pad_len, header, app_data):
   body, cs_new = ENCRYPT(cs, header, plaintext)
   return body, cs_new
 
-noise_box(cv_in="", eph_key, sender_key, recvr_pubkey, pad_len, app_data):
-  if chain_key_in == "":
-    chain_key_in = "Noise_Box_IV" || zeros[pad_to_CHAIN_KEY_LEN]
-  header, cs2, cv2 = noise_header(chain_key_in, eph_key, sender_key, recvr_pubkey)
+noise_box(cv = "", eph_key, sender_key, recvr_pubkey, pad_len, app_data):
+  if cv == "":
+    cv = "Noise_Box_IV" || zeros[pad_to_CHAIN_VAR_LEN]
+  header, cs2, cv2 = noise_header(cv, eph_key, sender_key, recvr_pubkey)
   body, junk = noise_body(cs2, pad_len, header, app_data)
   return (header || body), cv2 
 }}}
