@@ -12,9 +12,6 @@ DH(privkey, pubkey):
 EXTRACT(tag, chain_key, dh_data):
   return SHA512(tag || chain_key || dh_data)[0:40]
 
-INIT_CIPHER(chain_key):
-  return chain_key || zeros[8]
-
 # Expand an old chain key into two new, independent chain keys
 EXPAND(chain_key):
   cipher_key = chain_key[0:32]
@@ -24,6 +21,10 @@ EXPAND(chain_key):
   chain_first = output[0:40] 
   chain_second = output[40:80] 
   return chain_first, chain_second
+
+# Create a cipher state from a chain key
+INIT_CIPHER(chain_key):
+  return chain_key || zeros[8]
 
 # Produce an authenticated encryption using a chain key
 # Update the chain key
