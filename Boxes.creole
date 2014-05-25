@@ -72,7 +72,8 @@ noise_header(cv, chain_mode, eph_key, sender_key, recvr_pubkey):
   dh2 = DH(sender_privkey, recvr_pubkey)
   cs1, cv1 = KDF_CS_CV("Noise_KDF1", cv, dh1))
   enc_header, junk = ENCRYPT(cs1, ephemeral_pubkey, sender_pubkey)
-  return (eph_pubkey || enc_header), KDF_CS("Noise_KDF2", cv1, dh2)
+  cs2 = KDF_CS("Noise_KDF2", cv1, dh2)
+  return (eph_pubkey || enc_header), cs2
 
 noise_body(cs, pad_len, header, app_data):
   plaintext = app_data || random(pad_len) || (uint32_bigend)pad_len
