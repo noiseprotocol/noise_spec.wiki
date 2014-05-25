@@ -30,16 +30,16 @@ EXPAND_CS_CS(cv):
 
 # Produce an authenticated encryption using a chain key
 # Update the chain key
-ENCRYPT(cipher_state, authtext, plaintext):
-  cipher_key = cipher_state[0:32]
-  iv = cipher_state[32:40]
-  ctr = cipher_state[40:48]
+ENCRYPT(cs, authtext, plaintext):
+  cipher_key = cs[0:32]
+  iv = cs[32:40]
+  ctr = cs[40:48]
   mac_key = ChaCha20(cipher_key, iv, ctr, 1)[0:32]
   keystream = ChaCha20(cipher_key, iv, ctr+1, ceil(output_len/64))[0:output_len]
   ciphertext = plaintext XOR keystream
   mac = Poly1305(mac_key, authtext || ciphertext)
-  cipher_state_new = cipher_key || iv || ctr + 1 + ceil(output_len/64)
-  return (ciphertext || mac), cipher_state_new
+  cs_new = cipher_key || iv || ctr + 1 + ceil(output_len/64)
+  return (ciphertext || mac), cs_new
 }}}
 
 == Box Format
