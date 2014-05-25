@@ -18,10 +18,10 @@ cv_h0   : "Noise_Pipe_IV" || zeros[pad_to_CHAIN_KEY_LEN]
 
   Client -> Server: C'
 
-  Client <- Server: noise_box(cv_h0, KDF_CS_CV, (S',s'), (S,s), C', pad_len, app_data)
+  Client <- Server: noise_box_server(cv_h0, (S',s'), (S,s), C', pad_len, app_data)
   # outputs cv_h1
 
-  Client -> Server: noise_box(cv_h1, KDF_CS_CS, (C',c'), (C,c), S', pad_len, app_data) 
+  Client -> Server: noise_box_client(cv_h1, (C',c'), (C,c), S', pad_len, app_data) 
   # outputs cs_client, cs_server
 
 # After this, the following messages can be sent repeatedly in any order:
