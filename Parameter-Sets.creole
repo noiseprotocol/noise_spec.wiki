@@ -1,0 +1,43 @@
+== Parameters
+{{{
+DH_KEY_LEN = 52
+CHAIN_VAR_LEN = 64
+CIPHER_STATE_LEN = 48
+MAC_LEN = 16
+
+DH(privkey, pubkey):
+  return curve41417(privkey, pubkey)
+
+HKDF(tag, cv, dh_data, output_len):
+  prk = HKDF-SHA512-Extract(cv, dh_data)
+  return HKDF-SHA512-Expand(PRK, tag, output_len)
+
+# Takes an input CV and DH data, derives a new Cipher State
+KDF_CS(tag, cv, dh_data):
+  output = HKDF(tag, cv, dh_data, 40)
+  return output[0:40] || zeros[8]
+
+# Takes an input CV and DH data, derives a new Cipher State and CV
+KDF_CS_CV(tag, cv, dh_data):
+  output = HKDF(tag, cv, dh_data, 104)
+  return (output[0:40] || zeros[8]), output[40:104]
+
+# Takes an input CV and DH data, derives two new Cipher States
+# Used for Pipes
+KDF_CS_CS(tag, cv, dh_data):
+  output = HKDF(tag, cv, dh_data, 80)
+  return (output[0:40] || zeros[8]), (output[40:80] || zeros[8]) 
+
+# Produce an authenticated encryption using a cipher state
+# Update the cipher state
+ENCRYPT(cs, authtext, plaintext):
+  cipher_key = cs[0:32]
+  iv = cs[32:40]
+  ctr = cs[40:48]
+  mac_key = ChaCha20(cipher_key, iv, ctr, 1)[0:32]
+  keystream = ChaCha20(cipher_key, iv, ctr+1, ceil(output_len/64))[0:output_len]
+  ciphertext = plaintext XOR keystream
+  mac = Poly1305(mac_key, authtext || ciphertext)
+  cs_new = cipher_key || iv || ctr + 1 + ceil(output_len/64)
+  return (ciphertext || mac), cs_new
+}}}
