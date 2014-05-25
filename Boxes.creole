@@ -1,53 +1,39 @@
 == Parameters
 {{{
-DH_KEY_LEN = 52
-CHAIN_VAR_LEN = 64
-CIPHER_STATE_LEN = 48
-MAC_LEN = 16
+DH_KEY_LEN = ? # Length in bytes of DH private and public keys
+CHAIN_VAR_LEN = # Length in bytes of chain variable
+CIPHER_STATE_LEN = # Length in bytes of cipher state
+MAC_LEN = # Length in bytes of MAC output
 
 DH(privkey, pubkey):
-  return curve41417(privkey, pubkey)
+  # Calculates a DH result
+  # Returns a DH secret of length DH_KEY_LEN
 
-HKDF(tag, cv, dh_data, output_len):
-  prk = HKDF-SHA512-Extract(cv, dh_data)
-  return HKDF-SHA512-Expand(PRK, tag, output_len)
-
-# Takes an input CV and DH data, derives a new Cipher State
 KDF_CS(tag, cv, dh_data):
-  output = HKDF(tag, cv, dh_data, 40)
-  return output[0:40] || zeros[8]
+  # Derives a Cipher State from an input CV and DH secret
+  # Returns a Cipher State of length CIPHER_STATE_LEN
 
-# Takes an input CV and DH data, derives a new Cipher State and CV
 KDF_CS_CV(tag, cv, dh_data):
-  output = HKDF(tag, cv, dh_data, 104)
-  return (output[0:40] || zeros[8]), output[40:104]
+  # Derives a Cipher State and CV from an input CV and DH secret
+  # Returns a Cipher State of length CIPHER_STATE_LEN, and a 
+  #   CV of length CHAINING_VAR_LEN
 
-# Takes an input CV and DH data, derives two new Cipher States
-# Used for Pipes
 KDF_CS_CS(tag, cv, dh_data):
-  output = HKDF(tag, cv, dh_data, 80)
-  return (output[0:40] || zeros[8]), (output[40:80] || zeros[8]) 
+  # Used for Pipes only
+  # Derives two Cipher States from an input CV and DH secret
+  # Returns two Cipher States, each of length CIPHER_STATE_LEN
 
-# Produce an authenticated encryption using a cipher state
-# Update the cipher state
 ENCRYPT(cs, authtext, plaintext):
-  cipher_key = cs[0:32]
-  iv = cs[32:40]
-  ctr = cs[40:48]
-  mac_key = ChaCha20(cipher_key, iv, ctr, 1)[0:32]
-  keystream = ChaCha20(cipher_key, iv, ctr+1, ceil(output_len/64))[0:output_len]
-  ciphertext = plaintext XOR keystream
-  mac = Poly1305(mac_key, authtext || ciphertext)
-  cs_new = cipher_key || iv || ctr + 1 + ceil(output_len/64)
-  return (ciphertext || mac), cs_new
+  # Produces an authenticated encryption using a cipher state, and updates the Cipher State
+  # Returns a ciphertext of length equal to plaintext plus MAC_LEN, and a new Cipher State
 }}}
 
 == Box Format
 
 {{{
 struct {
-    bytes ephemeral_pubkey[EC_KEY_LEN]; # omitted for client boxes in pipes
-    bytes encrypted_sender_pubkey[EC_KEY_LEN];
+    bytes ephemeral_pubkey[DH_KEY_LEN]; # omitted for client boxes in pipes
+    bytes encrypted_sender_pubkey[DH_KEY_LEN];
     bytes mac[MAC_LEN];
 } NoiseHeader;
 
