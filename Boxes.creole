@@ -80,9 +80,9 @@ noise_box(cv="", kdf="", eph_key, sender_key, recvr_pubkey, pad_len, app_data):
     cv = "Noise_Box_IV" || zeros[pad_to_CHAIN_VAR_LEN]
   if kdf == "":
     kdf = KDF_CS
-  header, cs2, kdf_outputs = noise_header(cv, eph_key, sender_key, recvr_pubkey)
-  body, junk               = noise_body(cs2, pad_len, header, app_data)
-  return (header || body), kdf_outputs 
+  header, cs2, extra_kdf_output = noise_header(cv, eph_key, sender_key, recvr_pubkey)
+  body, junk                    = noise_body(cs2, pad_len, header, app_data)
+  return (header || body), extra_kdf_output 
 }}}
 
 == Notes
