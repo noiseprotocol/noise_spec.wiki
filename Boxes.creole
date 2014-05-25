@@ -1,7 +1,8 @@
 == Parameters
 {{{
 EC_KEY_LEN = 52
-CHAIN_KEY_LEN = 48
+CHAIN_KEY_LEN = 40
+CIPHER_STATE_LEN = 48
 MAC_LEN = 16
 
 DH(privkey, pubkey):
@@ -9,30 +10,33 @@ DH(privkey, pubkey):
 
 # Produce a new chain key from an old chain key and some DH data
 EXTRACT(tag, chain_key, dh_data):
-  return SHA512(tag || chain_key || dh_data)[0:40] || zeros[8]
+  return SHA512(tag || chain_key || dh_data)[0:40]
+
+INIT_CIPHER(chain_key):
+  return chain_key || zeros[8]
 
 # Expand an old chain key into two new, independent chain keys
 EXPAND(chain_key):
   cipher_key = chain_key[0:32]
   iv = chain_key[32:40]
-  ctr = chain_key[40:48]
+  ctr = 0
   output = ChaCha20(cipher_key, iv, ctr, 2)[0:80]
-  chain_first = output[0:40] || zeros[8] 
-  chain_second = output[40:80] || zeros[8] 
+  chain_first = output[0:40] 
+  chain_second = output[40:80] 
   return chain_first, chain_second
 
 # Produce an authenticated encryption using a chain key
 # Update the chain key
-ENCRYPT(chain_key, authtext, plaintext):
-  cipher_key = chain_key[0:32]
-  iv = chain_key[32:40]
-  ctr = chain_key[40:48]
+ENCRYPT(cipher_state, authtext, plaintext):
+  cipher_key = cipher_state[0:32]
+  iv = cipher_state[32:40]
+  ctr = cipher_state[40:48]
   mac_key = ChaCha20(cipher_key, iv, ctr, 1)[0:32]
   keystream = ChaCha20(cipher_key, iv, ctr+1, ceil(output_len/64))[0:output_len]
   ciphertext = plaintext XOR keystream
   mac = Poly1305(mac_key, authtext || ciphertext)
-  chain_key_new = cipher_key || iv || ctr + 1 + ceil(output_len/64)
-  return (ciphertext || mac), chain_key_new
+  cipher_state_new = cipher_key || iv || ctr + 1 + ceil(output_len/64)
+  return (ciphertext || mac), cipher_state_new
 }}}
 
 == Box Format
@@ -60,26 +64,25 @@ struct {
 == Box Creation Functions
 
 {{{
-noise_header(chain_header_in, eph_key, sender_key, recvr_pubkey):
+noise_header(chain_key_in, eph_key, sender_key, recvr_pubkey):
   dh1 = DH(eph_privkey, recvr_pubkey)
   dh2 = DH(sender_privkey, recvr_pubkey)
-  chain_temp1              = EXTRACT("Noise_KDF1", chain_header_in, dh1)
-  chain_temp2, chain_temp3 = EXPAND(chain_temp1)
-  enc_header, junk         = ENCRYPT(chain_temp2, ephemeral_pubkey, sender_pubkey)
-  chain_header_out         = EXTRACT("Noise_KDF2", chain_temp3, dh2) 
-  return (eph_pubkey || enc_header), chain_header_out
+  ck1, ck2         = EXPAND(EXTRACT("Noise_KDF1", chain_in, dh1))
+  enc_header, junk = ENCRYPT(INIT_CIPHER(ck1), ephemeral_pubkey, sender_pubkey)
+  ck3, ck4         = EXPAND(EXTRACT("Noise_KDF2", ck2, dh2)) 
+  return (eph_pubkey || enc_header), INIT_CIPHER(ck3), ck4
 
-noise_body(chain_body_in, pad_len, header, application_data):
+noise_body(cipher_state_in, pad_len, header, application_data):
   plaintext = application_data || random(pad_len) || (uint32_bigendian)pad_len
-  body, chain_body_out = ENCRYPT(chain_body_in, header, plaintext)
-  return body, chain_body_out
+  body, junk = ENCRYPT(cipher_state_in, header, plaintext)
+  return body
 
-noise_box(chain_in="", eph_key, sender_key, recvr_pubkey, pad_len, application_data):
+noise_box(chain_key_in="", eph_key, sender_key, recvr_pubkey, pad_len, application_data):
   if chain_in == "":
     chain_in = "Noise_Box_IV" || zeros[pad_to_CHAIN_KEY_LEN]
-  header, chain_header_out = noise_header(chain_in, eph_key, sender_key, recvr_pubkey)
-  body, chain_out = noise_body(chain_header_out, pad_len, header, application_data)
-  return (header || body), chain_out 
+  header, cs, ck = noise_header(chain_in, eph_key, sender_key, recvr_pubkey)
+  body = noise_body(cs, pad_len, header, application_data)
+  return (header || body), ck 
 }}}
 
 == Notes
