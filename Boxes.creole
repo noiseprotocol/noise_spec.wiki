@@ -22,7 +22,7 @@ KDF_CS_CV(tag, cv, dh_data):
   output = EXPAND(cv_temp)
   return (output[0:40] || zeros[8]), output[40:80]
 
-# Expand a chaining var into two independent cipher states
+# Expand a chaining var into two independent cipher states (used for pipes)
 EXPAND_CS_CS(cv):
   output = EXPAND(cv)
   return (output[0:40] || zeros[8]), (output[40:80] || zeros[8])
