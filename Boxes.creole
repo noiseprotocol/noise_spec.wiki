@@ -8,10 +8,8 @@ MAC_LEN = 16
 DH(privkey, pubkey):
   return curve41417(privkey, pubkey)
 
-# Produce a new chain key from an old chain key and some DH data
-EXTRACT(tag, cv, dh_data):
-  return SHA512(tag || cv || dh_data)[0:40]
-
+# Helper function for KDF_CS_CV and EXPAND_CS_CS 
+# Expands a CV-sized var into output for a (CS,CV) or (CS,CS)
 EXPAND(cv):
   cipher_key = cv[0:32]
   iv = cv[32:40]
@@ -19,8 +17,9 @@ EXPAND(cv):
   return ChaCha20(cipher_key, iv, ctr, 2)[0:80]
 
 # Expand a chaining var into a new, independent cipher state and chaining var
-EXPAND_CS_CV(cv):
-  output = EXPAND(cv)
+KDF_CS_CV(tag, cv, dh_data):
+  cv_temp = SHA512(tag || cv || dh_data)[0:40]
+  output = EXPAND(cv_temp)
   return (output[0:40] || zeros[8]), output[40:80]
 
 # Expand a chaining var into two independent cipher states
@@ -70,13 +69,13 @@ struct {
 noise_header(cv_in, eph_key, sender_key, recvr_pubkey):
   dh1 = DH(eph_privkey, recvr_pubkey)
   dh2 = DH(sender_privkey, recvr_pubkey)
-  cs1, cv1         = EXPAND_CS_CV("Noise_KDF1", cv_in, dh1))
+  cs1, cv1         = KDF_CS_CV("Noise_KDF1", cv_in, dh1))
   enc_header, junk = ENCRYPT(cs1, ephemeral_pubkey, sender_pubkey)
-  cs2, cv2         = EXPAND_CS_CV("Noise_KDF2", cv1, dh2)) 
+  cs2, cv2         = KDF_CS_CV("Noise_KDF2", cv1, dh2)) 
   return (eph_pubkey || enc_header), cs2, cv2
 
-noise_body(cs_in, pad_len, header, application_data):
-  plaintext = application_data || random(pad_len) || (uint32_bigendian)pad_len
+noise_body(cs_in, pad_len, header, app_data):
+  plaintext = app_data || random(pad_len) || (uint32_bigend)pad_len
   body, cs_out = ENCRYPT(cs_in, header, plaintext)
   return body, cs_out
 
@@ -84,7 +83,7 @@ noise_box(cv_in="", eph_key, sender_key, recvr_pubkey, pad_len, app_data):
   if chain_key_in == "":
     chain_key_in = "Noise_Box_IV" || zeros[pad_to_CHAIN_KEY_LEN]
   header, cs, cv_out = noise_header(chain_key_in, eph_key, sender_key, recvr_pubkey)
-  body, junk = noise_body(cs, pad_len, header, application_data)
+  body, junk = noise_body(cs, pad_len, header, app_data)
   return (header || body), cv_out 
 }}}
 
