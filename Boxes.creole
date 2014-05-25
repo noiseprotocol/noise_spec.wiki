@@ -68,7 +68,7 @@ struct {
 noise_header(chain_key_in, eph_key, sender_key, recvr_pubkey):
   dh1 = DH(eph_privkey, recvr_pubkey)
   dh2 = DH(sender_privkey, recvr_pubkey)
-  ck1, ck2         = EXPAND(EXTRACT("Noise_KDF1", chain_in, dh1))
+  ck1, ck2         = EXPAND(EXTRACT("Noise_KDF1", chain_key_in, dh1))
   enc_header, junk = ENCRYPT(INIT_CIPHER(ck1), ephemeral_pubkey, sender_pubkey)
   ck3, ck4         = EXPAND(EXTRACT("Noise_KDF2", ck2, dh2)) 
   return (eph_pubkey || enc_header), INIT_CIPHER(ck3), ck4
