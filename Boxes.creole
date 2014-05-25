@@ -1,6 +1,6 @@
 == Parameters
 {{{
-EC_KEY_LEN = 52
+DH_KEY_LEN = 52
 CHAIN_VAR_LEN = 64
 CIPHER_STATE_LEN = 48
 MAC_LEN = 16
@@ -67,26 +67,41 @@ struct {
 == Box Creation Functions
 
 {{{
-noise_header(cv, kdf, eph_key, sender_key, recvr_pubkey):
-  dh1 = DH(eph_privkey, recvr_pubkey)
+noise_header(cv, chain_mode, eph_key, sender_key, recvr_pubkey):
+  if chain_mode == MODE_CLIENT:
+    cs1, cv1 = KDF_CS_CV("Noise_KDF1", cv, zeros[DH_KEY_LEN]))
+  else:
+    dh1 = DH(eph_privkey, recvr_pubkey)
+    cs1, cv1 = KDF_CS_CV("Noise_KDF1", cv, dh1))
   dh2 = DH(sender_privkey, recvr_pubkey)
-  cs1, cv1         = KDF_CS_CV("Noise_KDF1", cv, dh1))
   enc_header, junk = ENCRYPT(cs1, ephemeral_pubkey, sender_pubkey)
-  return (eph_pubkey || enc_header), kdf("Noise_KDF2", cv1, dh2)
+  if chain_mode == MODE_STANDALONE:
+    return (eph_pubkey || enc_header), KDF_CS("Noise_KDF2", cv1, dh2)
+  elif chain_mode == MODE_SERVER
+    return (eph_pubkey || enc_header), KDF_CS_CV("Noise_KDF2", cv1, dh2)
+  elif chain_mode == MODE_CLIENT
+    return enc_header, KDF_CS_CS("Noise_KDF2", cv1, dh2)
 
 noise_body(cs, pad_len, header, app_data):
   plaintext = app_data || random(pad_len) || (uint32_bigend)pad_len
   body, cs_new = ENCRYPT(cs, header, plaintext)
   return body, cs_new
 
-noise_box(cv="", kdf="", eph_key, sender_key, recvr_pubkey, pad_len, app_data):
-  if cv == "":
-    cv = "Noise_Box_IV" || zeros[pad_to_CHAIN_VAR_LEN]
-  if kdf == "":
-    kdf = KDF_CS
-  header, cs2, extra_kdf_output = noise_header(cv, eph_key, sender_key, recvr_pubkey)
-  body, junk                    = noise_body(cs2, pad_len, header, app_data)
+noise_box_standalone(eph_key, sender_key, recvr_pubkey, pad_len, app_data):
+  cv = "Noise_Box_IV" || zeros[pad_to_CHAIN_VAR_LEN]
+  header, cs2, = noise_header(cv, MODE_STANDALONE, eph_key, sender_key, recvr_pubkey)
+  body, junk   = noise_body(cs2, pad_len, header, app_data)
   return (header || body), extra_kdf_output 
+
+noise_box_server(cv, eph_key, sender_key, recvr_pubkey, pad_len, app_data):
+  header, cs2, cv2 = noise_header(cv, chain_mode, eph_key, sender_key, recvr_pubkey)
+  body, junk       = noise_body(cs2, pad_len, header, app_data)
+  return (header || body), cv2
+
+noise_box_client(cv, eph_key, sender_key, recvr_pubkey, pad_len, app_data):
+  header, cs_client, cs_server = noise_header(cv, chain_mode, eph_key, sender_key, recvr_pubkey)
+  body, cs_client  = noise_body(cs_client, pad_len, header, app_data)
+  return (header || body), cs_client, cs_server
 }}}
 
 == Notes
