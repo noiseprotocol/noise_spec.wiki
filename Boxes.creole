@@ -73,17 +73,17 @@ noise_header(chain_key_in, eph_key, sender_key, recvr_pubkey):
   ck3, ck4         = EXPAND(EXTRACT("Noise_KDF2", ck2, dh2)) 
   return (eph_pubkey || enc_header), INIT_CIPHER(ck3), ck4
 
-noise_body(cs_in, pad_len, header, application_data):
+noise_body(cipher_state_in, pad_len, header, application_data):
   plaintext = application_data || random(pad_len) || (uint32_bigendian)pad_len
-  body, cs_out = ENCRYPT(cipher_state_in, header, plaintext)
-  return body, cs_out
+  body, cipher_state_out = ENCRYPT(cipher_state_in, header, plaintext)
+  return body, cipher_state_out
 
 noise_box(chain_key_in="", eph_key, sender_key, recvr_pubkey, pad_len, app_data):
-  if chain_in == "":
-    chain_in = "Noise_Box_IV" || zeros[pad_to_CHAIN_KEY_LEN]
-  header, cs, ck = noise_header(chain_in, eph_key, sender_key, recvr_pubkey)
+  if chain_key_in == "":
+    chain_key_in = "Noise_Box_IV" || zeros[pad_to_CHAIN_KEY_LEN]
+  header, cs, chain_key_out = noise_header(chain_key_in, eph_key, sender_key, recvr_pubkey)
   body, junk = noise_body(cs, pad_len, header, application_data)
-  return (header || body), ck 
+  return (header || body), chain_key_out 
 }}}
 
 == Notes
