@@ -12,17 +12,21 @@ HKDF(tag, cv, dh_data, output_len):
   prk = HKDF-SHA512-Extract(cv, dh_data)
   return HKDF-SHA512-Expand(PRK, tag, output_len)
 
+# Takes an input CV and DH data, derives a new Cipher State
 KDF_CS(tag, cv, dh_data):
   output = HKDF(tag, cv, dh_data, 40)
   return output[0:40] || zeros[8]
 
-KDF_CS_CS(tag, cv, dh_data):
-  output = HKDF(tag, cv, dh_data, 80)
-  return (output[0:40] || zeros[8]), (output[40:80] || zeros[8]) 
-
+# Takes an input CV and DH data, derives a new Cipher State and CV
 KDF_CS_CV(tag, cv, dh_data):
   output = HKDF(tag, cv, dh_data, 104)
   return (output[0:40] || zeros[8]), output[40:104]
+
+# Takes an input CV and DH data, derives two new Cipher States
+# Used for Pipes
+KDF_CS_CS(tag, cv, dh_data):
+  output = HKDF(tag, cv, dh_data, 80)
+  return (output[0:40] || zeros[8]), (output[40:80] || zeros[8]) 
 
 # Produce an authenticated encryption using a cipher state
 # Update the cipher state
@@ -89,7 +93,6 @@ noise_box(cv="", kdf="", eph_key, sender_key, recvr_pubkey, pad_len, app_data):
  * **Box size**: The box size is not encoded, so must be determined by other means (e.g. file length).  Boxes add a minimum of 140 bytes of overhead to the payload.
  * **Ephemeral key reuse**: Ephemeral keys SHALL NOT be reused for multiple Noise boxes, since the ephemeral key functions as a "nonce".
  * **Anonymous boxes**: If the sender doesn't have a sender key, the ephemeral key MAY be reused as a sender key.  This allows the sender and recipient to skip the second ECDH calculation.
- * **Chain variable input/output**: The chain variable output is used when chaining boxes into pipes (see next), but can be ignored for a single box.
 
 **[[Home]]**
 
