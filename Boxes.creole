@@ -78,7 +78,7 @@ noise_header(cv, chain_mode, eph_key, sender_key, recvr_pubkey):
   cs2 = KDF_CS("Noise_KDF2", cv1, dh2)
   return (eph_pubkey || enc_header), cs2
 
-noise_body(cs, pad_len, header, app_data):
+noise_body(cs, pad_len, app_data, header=""):
   plaintext = app_data || random(pad_len) || (uint32_bigend)pad_len
   body, cs_new = ENCRYPT(cs, header, plaintext)
   return body, cs_new
@@ -86,7 +86,7 @@ noise_body(cs, pad_len, header, app_data):
 noise_box_standalone(eph_key, sender_key, recvr_pubkey, pad_len, app_data):
   cv = "Noise_Box_IV" || zeros[pad_to_CHAIN_VAR_LEN]
   header, cs2 = noise_header(cv, MODE_STANDALONE, eph_key, sender_key, recvr_pubkey)
-  body, junk  = noise_body(cs2, pad_len, header, app_data)
+  body, junk  = noise_body(cs2, pad_len, app_data, header)
   return (header || body)
 }}}
 
@@ -114,12 +114,12 @@ noise_header(chain_mode, cv, eph_key, sender_key, recvr_pubkey):
 noise_box_server(eph_key, sender_key, recvr_pubkey, pad_len, app_data):
   cv = "Noise_Pipe_IV" || zeros[pad_to_CHAIN_VAR_LEN]
   header, cs2, cv2 = noise_header(cv, chain_mode, eph_key, sender_key, recvr_pubkey)
-  body, junk       = noise_body(cs2, pad_len, header, app_data)
+  body, junk       = noise_body(cs2, pad_len, app_data, header)
   return (header || body), cv2
 
 noise_box_client(cv, eph_key, sender_key, recvr_pubkey, pad_len, app_data):
   header, cs2, cs3 = noise_header(cv, chain_mode, eph_key, sender_key, recvr_pubkey)
-  body, cs_client  = noise_body(cs2, pad_len, header, app_data)
+  body, cs_client  = noise_body(cs2, pad_len, app_data, header)
   return (header || body), cs_client, cs_server
 }}}
 
