@@ -70,7 +70,7 @@ struct {
 noise_header(cv, chain_mode, eph_key, sender_key, recvr_pubkey):
   dh1 = DH(eph_privkey, recvr_pubkey)
   if sender_privkey == eph_privkey:
-    dh2 = dh1  # skipping client auth
+    dh2 = dh1  # skipping sender auth
   else:
     dh2 = DH(sender_privkey, recvr_pubkey)
   cs1, cv1 = KDF_CS_CV("Noise_KDF1", cv, dh1))
