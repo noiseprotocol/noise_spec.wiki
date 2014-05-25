@@ -77,7 +77,7 @@ noise_body(cipher_state_in, pad_len, header, application_data):
   body, junk = ENCRYPT(cipher_state_in, header, plaintext)
   return body
 
-noise_box(chain_key_in="", eph_key, sender_key, recvr_pubkey, pad_len, application_data):
+noise_box(chain_key_in="", eph_key, sender_key, recvr_pubkey, pad_len, app_data):
   if chain_in == "":
     chain_in = "Noise_Box_IV" || zeros[pad_to_CHAIN_KEY_LEN]
   header, cs, ck = noise_header(chain_in, eph_key, sender_key, recvr_pubkey)
