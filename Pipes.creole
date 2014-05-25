@@ -14,7 +14,7 @@ After the handshake the chain secret is expanded into two, one for each directio
 (S,s)     : server's public key S and private key s
 (C',c')   : client's ephemeral public key C' and private key c'
 (S',s')   : server's ephemeral public key S' and private key s'
-chain_iv  : "Noise_Pipe_IV" || zeros[pad_to_CIPHER_KEY_LEN]
+chain_iv  : "Noise_Pipe_IV" || zeros[pad_to_CHAIN_KEY_LEN]
 
   Client -> Server: C'
 
