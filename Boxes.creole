@@ -67,7 +67,7 @@ struct {
 == Box Creation Functions - Standalone Boxes
 
 {{{
-noise_header(cv, chain_mode, eph_key, sender_key, recvr_pubkey):
+noise_header(cv, eph_key, sender_key, recvr_pubkey):
   dh1 = DH(eph_privkey, recvr_pubkey)
   if sender_privkey == eph_privkey:
     dh2 = dh1  # skipping sender auth
@@ -113,12 +113,12 @@ noise_header(chain_mode, cv, eph_key, sender_key, recvr_pubkey):
 
 noise_box_server(eph_key, sender_key, recvr_pubkey, pad_len, app_data):
   cv = "Noise_Pipe_IV" || zeros[pad_to_CHAIN_VAR_LEN]
-  header, cs2, cv2 = noise_header(cv, chain_mode, eph_key, sender_key, recvr_pubkey)
+  header, cs2, cv2 = noise_header(MODE_SERVER, cv, eph_key, sender_key, recvr_pubkey)
   body, junk       = noise_body(cs2, pad_len, app_data, header)
   return (header || body), cv2
 
 noise_box_client(cv, eph_key, sender_key, recvr_pubkey, pad_len, app_data):
-  header, cs2, cs3 = noise_header(cv, chain_mode, eph_key, sender_key, recvr_pubkey)
+  header, cs2, cs3 = noise_header(MODE_CLIENT, cv, eph_key, sender_key, recvr_pubkey)
   body, cs_client  = noise_body(cs2, pad_len, app_data, header)
   return (header || body), cs_client, cs_server
 }}}
