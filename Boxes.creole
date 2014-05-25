@@ -81,9 +81,9 @@ noise_body(cipher_state_in, pad_len, header, application_data):
 noise_box(chain_key_in="", eph_key, sender_key, recvr_pubkey, pad_len, app_data):
   if chain_key_in == "":
     chain_key_in = "Noise_Box_IV" || zeros[pad_to_CHAIN_KEY_LEN]
-  header, cs, chain_key_out = noise_header(chain_key_in, eph_key, sender_key, recvr_pubkey)
+  header, cs, ck_out = noise_header(chain_key_in, eph_key, sender_key, recvr_pubkey)
   body, junk = noise_body(cs, pad_len, header, application_data)
-  return (header || body), chain_key_out 
+  return (header || body), ck_out 
 }}}
 
 == Notes
