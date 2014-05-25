@@ -19,20 +19,21 @@ chain_iv  : "Noise_Pipe_IV" || zeros[pad_to_CIPHER_KEY_LEN]
   Client -> Server: C'
 
   Client <- Server: noise_box(chain_iv, (S',s'), (S,s), C', pad_len, plaintext)
-  # outputs chain_h1
+  # outputs chain_key_h1
 
   Client -> Server: noise_box(chain_h1, (C',c'), (C,c), S', pad_len, plaintext) 
-  # outputs chain_h2
+  # outputs chain_key_h2
 
-chain_client, chain_server = EXPAND(chain_h2)
+ck_client, ck_server = EXPAND(chain_key_h2)
+cs_client, cs_server = INIT_CIPHER(ck_client), INIT_CIPHER(ck_server)
 
 # After this, the following messages can be sent repeatedly in any order:
 
-  Client -> Server: noise_body(chain_client, pad_len, header="", application_data)
-  # updates chain_client
+  Client -> Server: noise_body(cs_client, pad_len, header="", application_data)
+  # updates cs_client
 
-  Client <- Server: noise_body(chain_server, pad_len, header="", application_data) 
-  # updates chain_server
+  Client <- Server: noise_body(cs_server, pad_len, header="", application_data) 
+  # updates cs_server
 }}}
 
 === Error handling
