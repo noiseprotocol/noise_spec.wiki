@@ -99,8 +99,8 @@ noise_box_server(cv, eph_key, sender_key, recvr_pubkey, pad_len, app_data):
   return (header || body), cv2
 
 noise_box_client(cv, eph_key, sender_key, recvr_pubkey, pad_len, app_data):
-  header, cs_client, cs_server = noise_header(cv, chain_mode, eph_key, sender_key, recvr_pubkey)
-  body, cs_client  = noise_body(cs_client, pad_len, header, app_data)
+  header, cs2, cs_server = noise_header(cv, chain_mode, eph_key, sender_key, recvr_pubkey)
+  body, cs_client  = noise_body(cs2, pad_len, header, app_data)
   return (header || body), cs_client, cs_server
 }}}
 
