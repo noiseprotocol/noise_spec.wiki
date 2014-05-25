@@ -10,22 +10,21 @@ The Noise boxes can contain an initial exchange of plaintext (which could be use
 After the handshake the chain secret is expanded into two, one for each direction.  After this, either side can send Noise bodies.  The bodies sent in each direction are chained sequentially.
 
 {{{
-(C,c)     : client's public key C and private key c
-(S,s)     : server's public key S and private key s
-(C',c')   : client's ephemeral public key C' and private key c'
-(S',s')   : server's ephemeral public key S' and private key s'
-chain_iv  : "Noise_Pipe_IV" || zeros[pad_to_CHAIN_KEY_LEN]
+(C,c)    : client's public key C and private key c
+(S,s)    : server's public key S and private key s
+(C',c')  : client's ephemeral public key C' and private key c'
+(S',s')  : server's ephemeral public key S' and private key s'
+cv_init  : "Noise_Pipe_IV" || zeros[pad_to_CHAIN_KEY_LEN]
 
   Client -> Server: C'
 
-  Client <- Server: noise_box(chain_iv, (S',s'), (S,s), C', pad_len, plaintext)
-  # outputs chain_key_h1
+  Client <- Server: noise_box(cv_init, (S',s'), (S,s), C', pad_len, plaintext)
+  # outputs cv_h1
 
-  Client -> Server: noise_box(chain_h1, (C',c'), (C,c), S', pad_len, plaintext) 
-  # outputs chain_key_h2
+  Client -> Server: noise_box(cv_h1, (C',c'), (C,c), S', pad_len, plaintext) 
+  # outputs cv_h2
 
-ck_client, ck_server = EXPAND(chain_key_h2)
-cs_client, cs_server = INIT_CIPHER(ck_client), INIT_CIPHER(ck_server)
+cs_client, cs_server = EXPAND_CS_CS(cv_h2)
 
 # After this, the following messages can be sent repeatedly in any order:
 
