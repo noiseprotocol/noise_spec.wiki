@@ -28,10 +28,10 @@ cs_client, cs_server = EXPAND_CS_CS(cv_h2)
 
 # After this, the following messages can be sent repeatedly in any order:
 
-  Client -> Server: noise_body(cs_client, pad_len, header="", application_data)
+  Client -> Server: noise_body(cs_client, pad_len, header="", app_data)
   # updates cs_client
 
-  Client <- Server: noise_body(cs_server, pad_len, header="", application_data) 
+  Client <- Server: noise_body(cs_server, pad_len, header="", app_data) 
   # updates cs_server
 }}}
 
