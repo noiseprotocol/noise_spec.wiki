@@ -3,9 +3,9 @@ Different instances of Noise must instantiate the following parameters.  For som
 
 {{{
 DH_KEY_LEN       = ? # Length in bytes of DH private and public keys
-CHAIN_VAR_LEN    = ?# Length in bytes of chain variable
-CIPHER_STATE_LEN = ?# Length in bytes of cipher state
-MAC_LEN          = # Length in bytes of MAC output
+CHAIN_VAR_LEN    = ? # Length in bytes of chain variable
+CIPHER_STATE_LEN = ? # Length in bytes of cipher state
+MAC_LEN          = ? # Length in bytes of MAC output
 
 DH(privkey, pubkey):
   # Calculates a DH result
