@@ -1,31 +1,28 @@
 == Parameters
 {{{
 EC_KEY_LEN = 52
-CHAIN_VAR_LEN = 40
+CHAIN_VAR_LEN = 64
 CIPHER_STATE_LEN = 48
 MAC_LEN = 16
 
 DH(privkey, pubkey):
   return curve41417(privkey, pubkey)
 
-# Helper function for KDF_CS_CV() and EXPAND_CS_CS()
-# Expands a CV-sized var into output for a (CS,CV) or (CS,CS)
-EXPAND(cv):
-  cipher_key = cv[0:32]
-  iv = cv[32:40]
-  ctr = 0
-  return ChaCha20(cipher_key, iv, ctr, 2)[0:80]
+HKDF(tag, cv, dh_data, output_len):
+  prk = HKDF-SHA512-Extract(cv, dh_data)
+  return HKDF-SHA512-Expand(PRK, tag, output_len)
 
-# Expand a chaining var into a new, independent cipher state and chaining var
+KDF_CS(tag, cv, dh_data):
+  output = HKDF(tag, cv, dh_data, 40)
+  return output[0:40] || zeros[8]
+
+KDF_CS_CS(tag, cv, dh_data):
+  output = HKDF(tag, cv, dh_data, 80)
+  return (output[0:40] || zeros[8]), (output[40:80] || zeros[8]) 
+
 KDF_CS_CV(tag, cv, dh_data):
-  cv_temp = SHA512(tag || cv || dh_data)[0:40]
-  output = EXPAND(cv_temp)
-  return (output[0:40] || zeros[8]), output[40:80]
-
-# Expand a chaining var into two independent cipher states (used for pipes)
-EXPAND_CS_CS(cv):
-  output = EXPAND(cv)
-  return (output[0:40] || zeros[8]), (output[40:80] || zeros[8])
+  output = HKDF(tag, cv, dh_data, 104)
+  return (output[0:40] || zeros[8]), output[40:104]
 
 # Produce an authenticated encryption using a cipher state
 # Update the cipher state
