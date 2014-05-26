@@ -83,6 +83,8 @@ noise_box_standalone(eph_key, sender_key, recvr_pubkey, pad_len, app_data):
 == Box Creation Functions - Boxes for Pipes
 
 {{{
+enum chain_mode {MODE_STANDALONE, MODE_SERVER, MODE_CLIENT};
+
 noise_header(chain_mode, cv, eph_key, sender_key, recvr_pubkey):
   if chain_mode == MODE_CLIENT:
     dh1 = zeros[DH_KEY_LEN]  # ephemeral-ephemeral-DH already mixed in
