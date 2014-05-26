@@ -33,7 +33,7 @@ KDF(uint8 kdf_instance, cv, dh_data):
   for count = 0...ceil(output_len/HASH_LEN)
     output = output || HASH(CIPHERSUITE_NAME || kdf_instance || count || dh_data)
   return output[0:CHAINING_VAR_LEN],
-         output[CHAINING_VAR_LEN : CHAINING_VAR_LEN | CIPHER_STATE_LEN]
+         output[CHAINING_VAR_LEN : CHAINING_VAR_LEN + CIPHER_STATE_LEN]
  
 
 EXPAND(cv):
