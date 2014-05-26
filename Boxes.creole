@@ -79,7 +79,7 @@ noise_box_standalone(eph_key, sender_key, recvr_pubkey, pad_len, app_data):
 }}}
 
 == Box Creation Functions - Boxes for Pipes
-
+The boxes used in the pipe handshake differ slightly from standalone boxes:  Server boxes output an additional chaining variable, and client boxes input this variable, and output two cipher states.  Client boxes also omit the ephemeral public key from their encoding (the first DH_KEY_LEN bytes), as it is redundant.
 {{{
 enum chain_mode {MODE_STANDALONE, MODE_SERVER, MODE_CLIENT};
 
