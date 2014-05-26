@@ -34,12 +34,16 @@ KDF(uint8 kdf_instance, cv, dh_data):
     output = output || HASH(CIPHERSUITE_NAME || kdf_instance || count || dh_data)
   return output[0:CHAINING_VAR_LEN],
          output[CHAINING_VAR_LEN : CHAINING_VAR_LEN + CIPHER_STATE_LEN]
- 
 
+# Used for Pipes only
+# Derives two Cipher States from an input CV
+# Returns two Cipher States, each of length CIPHER_STATE_LEN
 EXPAND(cv):
-  # Used for Pipes only
-  # Derives two Cipher States from an input CV
-  # Returns two Cipher States, each of length CIPHER_STATE_LEN
+  output_len = 2 * CIPHER_STATE_LEN
+  for count = 0...ceil(output_len/HASH_LEN)
+    output = output || HASH(CIPHERSUITE_NAME || 0x05 || count || cv)
+  return output[0:CIPHER_STATE_LEN],
+         output[CIPHER_STATE_LEN : 2 * CIPHER_STATE_LEN]  
 }}}
 
 == Box Format
