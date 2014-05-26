@@ -12,18 +12,14 @@ DH(privkey, pubkey):
   # Returns a DH secret of length DH_KEY_LEN
   # NOTE - this function MAY consult a cache of recent DH results
 
-KDF_CS(tag, cv, dh_data):
-  # Derives a Cipher State from an input CV and DH secret
-  # Returns a Cipher State of length CIPHER_STATE_LEN
-
-KDF_CS_CV(tag, cv, dh_data):
+KDF(tag, cv, dh_data):
   # Derives a Cipher State and CV from an input CV and DH secret
   # Returns a Cipher State of length CIPHER_STATE_LEN, and a 
-  #   CV of length CHAINING_VAR_LEN
+  # CV of length CHAINING_VAR_LEN
 
-KDF_CS_CS(tag, cv, dh_data):
+EXPAND(cv):
   # Used for Pipes only
-  # Derives two Cipher States from an input CV and DH secret
+  # Derives two Cipher States from an input CV
   # Returns two Cipher States, each of length CIPHER_STATE_LEN
 
 ENCRYPT(cs, authtext, plaintext):
@@ -37,7 +33,7 @@ ENCRYPT(cs, authtext, plaintext):
 
 {{{
 struct {
-    bytes ephemeral_pubkey[DH_KEY_LEN]; # omitted for client boxes in pipes
+    bytes ephemeral_pubkey[DH_KEY_LEN];
     bytes encrypted_sender_pubkey[DH_KEY_LEN];
     bytes mac[MAC_LEN];
 } NoiseHeader;
@@ -61,53 +57,20 @@ struct {
 noise_header(cv, eph_key, sender_key, recvr_pubkey):
   dh1 = DH(eph_privkey, recvr_pubkey)
   dh2 = DH(sender_privkey, recvr_pubkey)
-  cs1, cv1 = KDF_CS_CV("Noise_KDF1", cv, dh1))
+  cs1, cv1 = KDF("Noise_KDF1", cv, dh1))
   enc_header, junk = ENCRYPT(cs1, ephemeral_pubkey, sender_pubkey)
-  cs2 = KDF_CS("Noise_KDF2", cv1, dh2)
-  return (eph_pubkey || enc_header), cs2
+  cs2, cv2 = KDF("Noise_KDF2", cv1, dh2)
+  return (eph_pubkey || enc_header), cs2, cv2
 
 noise_body(cs, pad_len, app_data, header=""):
   plaintext = app_data || random(pad_len) || (uint32_bigend)pad_len
   body, cs_new = ENCRYPT(cs, header, plaintext)
   return body, cs_new
 
-noise_box_standalone(eph_key, sender_key, recvr_pubkey, pad_len, app_data):
-  cv = "Noise_Box_IV" || zeros[pad_to_CHAIN_VAR_LEN]
-  header, cs2 = noise_header(cv, MODE_STANDALONE, eph_key, sender_key, recvr_pubkey)
+noise_box(cv="", eph_key, sender_key, recvr_pubkey, pad_len, app_data):
+  header, cs2, cv2 = noise_header(cv, eph_key, sender_key, recvr_pubkey)
   body, junk  = noise_body(cs2, pad_len, app_data, header)
-  return (header || body)
-}}}
-
-== Box Creation Functions - Boxes for Pipes
-The boxes used in the pipe handshake differ slightly from standalone boxes:  Server boxes output an additional chaining variable, and client boxes input this variable, and output two cipher states.  Client boxes also omit the ephemeral public key from their encoding (the first DH_KEY_LEN bytes), as it is redundant.
-{{{
-enum chain_mode {MODE_STANDALONE, MODE_SERVER, MODE_CLIENT};
-
-noise_header(chain_mode, cv, eph_key, sender_key, recvr_pubkey):
-  dh1 = DH(eph_privkey, recvr_pubkey)
-  dh2 = DH(sender_privkey, recvr_pubkey)
-  cs1, cv1 = KDF_CS_CV("Noise_KDF1", cv, dh1))
-  enc_header, junk = ENCRYPT(cs1, ephemeral_pubkey, sender_pubkey)
-  if chain_mode == MODE_STANDALONE:
-    cs2 = KDF_CS("Noise_KDF2", cv1, dh2)
-    return (eph_pubkey || enc_header), cs2
-  elif chain_mode == MODE_SERVER
-    cs2, cv2 = KDF_CS_CV("Noise_KDF2", cv1, dh2)
-    return (eph_pubkey || enc_header), cs2, cv2
-  elif chain_mode == MODE_CLIENT
-    cs2, cs3 = KDF_CS_CS("Noise_KDF2", cv1, dh2)
-    return enc_header, cs2, cs3
-
-noise_box_server(eph_key, sender_key, recvr_pubkey, pad_len, app_data):
-  cv = "Noise_Pipe_IV" || zeros[pad_to_CHAIN_VAR_LEN]
-  header, cs2, cv2 = noise_header(MODE_SERVER, cv, eph_key, sender_key, recvr_pubkey)
-  body, junk       = noise_body(cs2, pad_len, app_data, header)
   return (header || body), cv2
-
-noise_box_client(cv, eph_key, sender_key, recvr_pubkey, pad_len, app_data):
-  header, cs2, cs3 = noise_header(MODE_CLIENT, cv, eph_key, sender_key, recvr_pubkey)
-  body, cs_client  = noise_body(cs2, pad_len, app_data, header)
-  return (header || body), cs_client, cs_server
 }}}
 
 == Notes
