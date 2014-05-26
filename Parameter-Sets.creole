@@ -1,4 +1,4 @@
-The current Noise parameters sets use some common subfunctions for key derivation.
+These parameters sets use some common functions for key derivation.
 
 {{{
 CHAIN_VAR_LEN = 64
