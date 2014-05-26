@@ -21,7 +21,7 @@ ENCRYPT(cs, authtext, plaintext):
 == Key Derivation
 
 {{{
-CHAIN_VAR_LEN = 32
+CHAINING_VAR_LEN = 32
 HASH = SHA512
 HASH_LEN = 64
 
