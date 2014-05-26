@@ -16,13 +16,15 @@ KDF_CS(tag, cv, dh_data):
 # Takes an input CV and DH data, derives a new Cipher State and CV
 KDF_CS_CV(tag, cv, dh_data):
   output = HKDF(tag, cv, dh_data, CS_INPUT_LEN + CHAIN_VAR_LEN)
-  return INIT_CS(output[0:CS_INPUT_LEN]), output[CS_INPUT_LEN:CS_INPUT_LEN + CHAIN_VAR_LEN]
+  return INIT_CS(output[0:CS_INPUT_LEN]), 
+         output[CS_INPUT_LEN:CS_INPUT_LEN + CHAIN_VAR_LEN]
 
 # Takes an input CV and DH data, derives two new Cipher States
 # Used for Pipes
 KDF_CS_CS(tag, cv, dh_data):
   output = HKDF(tag, cv, dh_data, 2 * CS_INPUT_LEN)
-  return INIT_CS(output[0:CS_INPUT_LEN]), INIT_CS(output[CS_INPUT_LEN:2*CS_INPUT_LEN])
+  return INIT_CS(output[0:CS_INPUT_LEN]), 
+         INIT_CS(output[CS_INPUT_LEN:2*CS_INPUT_LEN])
 }}}
 
 == Noise255 and Noise448
