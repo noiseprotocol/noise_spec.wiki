@@ -1,9 +1,9 @@
 == Parameters
-Noise assumes the following parameters.  For some parameter sets, see [[here|Parameter Sets]].
+Noise assumes the following ciphersuites.  For some ciphersuites, see [[here|Parameter Sets]].
 
 {{{
+CIPHERSUITE_NAME = "????????" # 8-character string uniquely naming the ciphersuite
 DH_LEN           = ? # Length in bytes of DH private and public keys
-CHAIN_VAR_LEN    = ? # Length in bytes of chain variable
 CIPHER_STATE_LEN = ? # Length in bytes of cipher state
 MAC_LEN          = ? # Length in bytes of MAC output
 
@@ -11,21 +11,35 @@ DH(privkey, pubkey):
   # Calculates a DH result
   # Returns a DH secret of length DH_LEN
 
-KDF(tag, cv, dh_data):
-  # Derives a Cipher State and CV from an input CV and DH secret
-  # Returns a Cipher State of length CIPHER_STATE_LEN, and a 
-  # CV of length CHAINING_VAR_LEN
-
-EXPAND(cv):
-  # Used for Pipes only
-  # Derives two Cipher States from an input CV
-  # Returns two Cipher States, each of length CIPHER_STATE_LEN
-
 ENCRYPT(cs, authtext, plaintext):
   # Produces an authenticated encryption using a Cipher State, 
   # and updates the Cipher State
   # Returns a ciphertext of length equal to plaintext plus MAC_LEN
   # Modifies the value of 'cs'
+}}}
+
+== Key Derivation
+
+{{{
+CHAIN_VAR_LEN = 32
+HASH = SHA512
+HASH_LEN = 64
+
+# Derives a Cipher State and CV from an input CV and DH secret
+# Returns a Cipher State of length CIPHER_STATE_LEN, and a 
+# CV of length CHAINING_VAR_LEN
+KDF(uint8 kdf_instance, cv, dh_data):
+  output_len = CHAINING_VAR_LEN + CIPHER_STATE_LEN
+  for count = 0...ceil(output_len/HASH_LEN)
+    output = output || HASH(CIPHERSUITE_NAME || kdf_instance || count || dh_data)
+  return output[0:CHAINING_VAR_LEN],
+         output[CHAINING_VAR_LEN : CHAINING_VAR_LEN | CIPHER_STATE_LEN]
+ 
+
+EXPAND(cv):
+  # Used for Pipes only
+  # Derives two Cipher States from an input CV
+  # Returns two Cipher States, each of length CIPHER_STATE_LEN
 }}}
 
 == Box Format
@@ -54,11 +68,11 @@ noise_body(cs, pad_len, app_data, header=""):
   body = ENCRYPT(cs, header, plaintext)
   return body
 
-noise_box(eph_key, sender_key, recvr_pubkey, pad_len, app_data, cv=""):
+noise_box(eph_key, sender_key, recvr_pubkey, pad_len, app_data, cv="", kdf_instance=0x00):
   dh1 = DH(eph_privkey, recvr_pubkey)
   dh2 = DH(sender_privkey, recvr_pubkey)
-  cs1, cv1 = KDF("Noise_KDF1", cv, dh1)
-  cs2, cv2 = KDF("Noise_KDF2", cv1, dh2)
+  cs1, cv1 = KDF(kdf_instance+0, cv, dh1)
+  cs2, cv2 = KDF(kdf_instance+1, cv1, dh2)
   header = eph_pubkey || ENCRYPT(cs1, ephemeral_pubkey, sender_pubkey)
   body = noise_body(cs2, pad_len, app_data, header)
   return (header || body), cv2
