@@ -1,12 +1,8 @@
-== Parameters
-{{{
-DH_KEY_LEN = 52
-CHAIN_VAR_LEN = 64
-CIPHER_STATE_LEN = 48
-MAC_LEN = 16
+The current Noise parameters sets use some common subfunctions for key derivation.
 
-DH(privkey, pubkey):
-  return curve41417(privkey, pubkey)
+{{{
+CHAIN_VAR_LEN = 64
+CS_INPUT_LEN = ?
 
 HKDF(tag, cv, dh_data, output_len):
   prk = HKDF-SHA512-Extract(cv, dh_data)
@@ -14,30 +10,52 @@ HKDF(tag, cv, dh_data, output_len):
 
 # Takes an input CV and DH data, derives a new Cipher State
 KDF_CS(tag, cv, dh_data):
-  output = HKDF(tag, cv, dh_data, 40)
-  return output[0:40] || zeros[8]
+  output = HKDF(tag, cv, dh_data, CS_INPUT_LEN)
+  return INIT_CS(output)
 
 # Takes an input CV and DH data, derives a new Cipher State and CV
 KDF_CS_CV(tag, cv, dh_data):
-  output = HKDF(tag, cv, dh_data, 104)
-  return (output[0:40] || zeros[8]), output[40:104]
+  output = HKDF(tag, cv, dh_data, CS_INPUT_LEN + CHAIN_VAR_LEN)
+  return INIT_CS(output[0:CS_INPUT_LEN]), output[CS_INPUT_LEN:CS_INPUT_LEN + CHAIN_VAR_LEN]
 
 # Takes an input CV and DH data, derives two new Cipher States
 # Used for Pipes
 KDF_CS_CS(tag, cv, dh_data):
-  output = HKDF(tag, cv, dh_data, 80)
-  return (output[0:40] || zeros[8]), (output[40:80] || zeros[8]) 
+  output = HKDF(tag, cv, dh_data, 2 * CS_INPUT_LEN)
+  return INIT_CS(output[0:CS_INPUT_LEN]), INIT_CS(output[CS_INPUT_LEN:2*CS_INPUT_LEN])
+}}}
+
+== Noise255 and Noise448
+The Noise255 and Noise448 parameter sets are identical except for the underlying elliptic curve.
+
+{{{
+CIPHER_STATE_LEN = 40
+MAC_LEN = 16
+CS_INPUT_LEN = 40
+
+INIT_CS(input):
+  return input
 
 # Produce an authenticated encryption using a cipher state
 # Update the cipher state
 ENCRYPT(cs, authtext, plaintext):
   cipher_key = cs[0:32]
   iv = cs[32:40]
-  ctr = cs[40:48]
-  mac_key = ChaCha20(cipher_key, iv, ctr, 1)[0:32]
-  keystream = ChaCha20(cipher_key, iv, ctr+1, ceil(output_len/64))[0:output_len]
+  mac_key = ChaCha20(cipher_key, iv)[0:32]
+  cs_new = ChaCha20(cipher_key, iv)[32:72]
+  keystream = ChaCha20(cipher_key, iv)[72:72+len(plaintext)]
   ciphertext = plaintext XOR keystream
   mac = Poly1305(mac_key, authtext || ciphertext)
-  cs_new = cipher_key || iv || ctr + 1 + ceil(output_len/64)
   return (ciphertext || mac), cs_new
+
+# Noise255
+DH_KEY_LEN = 32
+DH(privkey, pubkey):
+  return curve25519(privkey, pubkey)
+
+# Noise448
+DH_KEY_LEN = 56
+DH(privkey, pubkey):
+  return goldilocks448(privkey, pubkey)
+
 }}}
