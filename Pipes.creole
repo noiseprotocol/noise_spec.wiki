@@ -22,6 +22,7 @@ Cli <- Srv: noise_box((S',s'), (S,s), C', pad_len, app_data)
 
 Cli -> Srv: noise_box(cv2, (C',c'), (C,c), S', pad_len, add_data, cv_h1)[DH_KEY_LEN:]
 # outputs cv_h2
+# the first DH_KEY_LEN bytes are omitted because redundant with client's first message
 
 cv_client, cv_server = EXPAND(cv_h2)
 
