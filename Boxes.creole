@@ -51,7 +51,7 @@ struct {
 } NoiseBox;
 }}}
 
-== Box Creation Functions - Standalone Boxes
+== Box Creation Functions
 
 {{{
 noise_header(cv, eph_key, sender_key, recvr_pubkey):
