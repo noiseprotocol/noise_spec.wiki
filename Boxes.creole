@@ -1,5 +1,5 @@
 == Parameters
-Noise assumes the following parameters.  For some example parameter sets, see [[Parameter Sets]].
+Noise assumes the following parameters.  For some example parameter sets, see [[here|Parameter Sets]].
 
 {{{
 DH_KEY_LEN       = ? # Length in bytes of DH private and public keys
