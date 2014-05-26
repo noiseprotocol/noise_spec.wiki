@@ -1,5 +1,5 @@
 == Parameters
-Noise assumes the following ciphersuites.  For some ciphersuites, see [[here|Parameter Sets]].
+Noise assumes the following ciphersuites.  For some ciphersuites, see [[here|Ciphersuites]].
 
 {{{
 CIPHERSUITE_NAME = "????????" # 8-character string uniquely naming the ciphersuite
