@@ -15,24 +15,23 @@ After the handshake the chain secret is expanded into two, one for each directio
 (C',c') : client's ephemeral public key C' and private key c'
 (S',s') : server's ephemeral public key S' and private key s'
 
-Cli -> Srv: C'
+  Cli -> Srv: C'
 
-Cli <- Srv: noise_box((S',s'), (S,s), C', pad_len, app_data)
-# outputs cv_h1
+  Cli <- Srv: noise_box((S',s'), (S,s), C', pad_len, app_data)
+  # outputs cv_h1
 
-Cli -> Srv: noise_box((C',c'), (C,c), S', pad_len, app_data, cv_h1)[DH_LEN : ]
-# outputs cv_h2
-# the first DH_LEN bytes (C') are omitted because redundant
+  Cli -> Srv: noise_box((C',c'), (C,c), S', pad_len, app_data, cv_h1)[DH_LEN : ]
+  # outputs cv_h2
 
 cv_client, cv_server = EXPAND(cv_h2)
 
 # After this, the following messages can be sent repeatedly in any order:
 
-Cli -> Srv: noise_body(cs_client, pad_len, app_data)
-# updates cs_client
+  Cli -> Srv: noise_body(cs_client, pad_len, app_data)
+  # updates cs_client
 
-Cli <- Srv: noise_body(cs_server, pad_len, app_data) 
-# updates cs_server
+  Cli <- Srv: noise_body(cs_server, pad_len, app_data) 
+  # updates cs_server
 }}}
 
 === Error handling
