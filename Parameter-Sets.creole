@@ -61,3 +61,39 @@ DH(privkey, pubkey):
   return goldilocks448(privkey, pubkey)
 
 }}}
+
+== Noise255/AES128-GCM
+
+{{{
+CIPHER_STATE_LEN = 48
+MAC_LEN = 16
+CS_INPUT_LEN = 40
+
+INIT_CS(input):
+  return input || zeros[8]
+
+# Produce an authenticated encryption using a cipher state
+# Update the cipher state
+ENCRYPT(cs, authtext, plaintext):
+  cipher_key = cs[0:32]
+  iv = cs[32:40]
+  ctr = cs[40:48]
+  mac_key = ChaCha20(cipher_key, iv)[0:32]
+  cs_new = ChaCha20(cipher_key, iv)[32:72]
+  keystream = ChaCha20(cipher_key, iv)[72:72+len(plaintext)]
+  ciphertext = plaintext XOR keystream
+  mac = Poly1305(mac_key, authtext || ciphertext)
+  return (ciphertext || mac), cs_new
+
+# Noise255
+DH_KEY_LEN = 32
+DH(privkey, pubkey):
+  return curve25519(privkey, pubkey)
+
+# Noise448
+DH_KEY_LEN = 56
+DH(privkey, pubkey):
+  return goldilocks448(privkey, pubkey)
+
+}}}
+
