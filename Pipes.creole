@@ -18,10 +18,12 @@ After the handshake the chain secret is expanded into two, one for each directio
   Client -> Server: C'
 
   Client <- Server: noise_box_server((S',s'), (S,s), C', pad_len, handshake_data)
-  # outputs cv2
+  # outputs cv_h1
 
   Client -> Server: noise_box_client(cv2, (C',c'), (C,c), S', pad_len, handshake_data) 
-  # outputs cs_client, cs_server
+  # outputs cv_h2
+
+cv_client, cv_server = EXPAND(cv_h2)
 
 # After this, the following messages can be sent repeatedly in any order:
 
