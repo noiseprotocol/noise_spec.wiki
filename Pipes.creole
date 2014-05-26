@@ -20,7 +20,7 @@ Cli -> Srv: C'
 Cli <- Srv: noise_box((S',s'), (S,s), C', pad_len, app_data)
 # outputs cv_h1
 
-Cli -> Srv: noise_box(cv2, (C',c'), (C,c), S', pad_len, add_data, cv_h1)[DH_LEN:]
+Cli -> Srv: noise_box(cv_h1, (C',c'), (C,c), S', pad_len, add_data, cv_h1)[DH_LEN:]
 # outputs cv_h2
 # the first DH_LEN bytes (C') are omitted because redundant with first message
 
