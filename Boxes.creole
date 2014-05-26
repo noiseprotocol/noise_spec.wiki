@@ -24,9 +24,9 @@ EXPAND(cv):
 
 ENCRYPT(cs, authtext, plaintext):
   # Produces an authenticated encryption using a cipher state, 
-  #   and updates the Cipher State
+  # and updates the Cipher State
   # Returns a ciphertext of length equal to plaintext plus MAC_LEN,
-  #   and a new Cipher State
+  # and a new Cipher State
 }}}
 
 == Box Format
@@ -69,7 +69,7 @@ noise_body(cs, pad_len, app_data, header=""):
 
 noise_box(cv="", eph_key, sender_key, recvr_pubkey, pad_len, app_data):
   header, cs2, cv2 = noise_header(cv, eph_key, sender_key, recvr_pubkey)
-  body, junk  = noise_body(cs2, pad_len, app_data, header)
+  body, junk = noise_body(cs2, pad_len, app_data, header)
   return (header || body), cv2
 }}}
 
