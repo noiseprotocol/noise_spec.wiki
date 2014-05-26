@@ -32,12 +32,6 @@ ENCRYPT(cs, authtext, plaintext):
 
 {{{
 struct {
-    bytes ephemeral_pubkey[DH_LEN];
-    bytes encrypted_sender_pubkey[DH_LEN];
-    bytes mac[MAC_LEN];
-} NoiseHeader;
-
-struct {
     bytes encrypted_plaintext[plaintext_len];
     bytes encrypted_padding[padding_len];
     bytes encrypted_padding_len[4];
@@ -45,7 +39,9 @@ struct {
 } NoiseBody;
 
 struct {
-    NoiseHeader header;
+    bytes ephemeral_pubkey[DH_LEN];
+    bytes encrypted_sender_pubkey[DH_LEN];
+    bytes mac[MAC_LEN];
     NoiseBody   body;
 } NoiseBox;
 }}}
