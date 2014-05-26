@@ -28,10 +28,10 @@ HASH_LEN = 64
 # Derives a Cipher State and CV from an input CV and DH secret
 # Returns a Cipher State of length CIPHER_STATE_LEN, and a 
 # CV of length CHAINING_VAR_LEN
-KDF(uint8 kdf_instance, cv, dh_data):
+KDF(uint8 kdf_num, cv, dh_data):
   output_len = CHAINING_VAR_LEN + CIPHER_STATE_LEN
   for count = 0...ceil(output_len/HASH_LEN)
-    output = output || HASH(CIPHERSUITE_NAME || kdf_instance || count || dh_data)
+    output = output || HASH(CIPHERSUITE_NAME || kdf_num || count || dh_data)
   return output[0:CHAINING_VAR_LEN],
          output[CHAINING_VAR_LEN : CHAINING_VAR_LEN + CIPHER_STATE_LEN]
 
@@ -72,7 +72,7 @@ noise_body(cs, pad_len, app_data, header=""):
   body = ENCRYPT(cs, header, plaintext)
   return body
 
-noise_box(eph_key, sender_key, recvr_pubkey, pad_len, app_data, kdf_instance=0x00, cv=""):
+noise_box(eph_key, sender_key, recvr_pubkey, pad_len, app_data, kdf_num=0x00, cv=""):
   dh1 = DH(eph_privkey, recvr_pubkey)
   dh2 = DH(sender_privkey, recvr_pubkey)
   cs1, cv1 = KDF(kdf_instance+0, cv, dh1)
