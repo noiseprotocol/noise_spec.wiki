@@ -15,13 +15,13 @@ After the handshake the chain secret is expanded into two, one for each directio
 (C',c') : client's ephemeral public key C' and private key c'
 (S',s') : server's ephemeral public key S' and private key s'
 
-  Client -> Server: C'
+Client -> Server: C'
 
-  Client <- Server: noise_box((S',s'), (S,s), C', pad_len, handshake_data)
-  # outputs cv_h1
+Client <- Server: noise_box((S',s'), (S,s), C', pad_len, app_data)
+# outputs cv_h1
 
-  Client -> Server: noise_box(cv2, (C',c'), (C,c), S', pad_len, handshake_data, cv_h1) 
-  # outputs cv_h2
+Client -> Server: noise_box(cv2, (C',c'), (C,c), S', pad_len, add_data, cv_h1)[DH_KEY_LEN:]
+# outputs cv_h2
 
 cv_client, cv_server = EXPAND(cv_h2)
 
