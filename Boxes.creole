@@ -42,7 +42,7 @@ struct {
     bytes ephemeral_pubkey[DH_LEN];
     bytes encrypted_sender_pubkey[DH_LEN];
     bytes mac[MAC_LEN];
-    NoiseBody   body;
+    NoiseBody body;
 } NoiseBox;
 }}}
 
