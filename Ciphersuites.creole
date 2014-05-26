@@ -1,26 +1,4 @@
-These parameters sets use some common functions for key derivation.
-
-{{{
-CHAIN_VAR_LEN = 64
-
-# Takes an input CV and DH data, derives a new Cipher State and CV
-KDF(tag, cv, dh_data):
-  prk = HKDF-SHA512-Extract(cv, dh_data)
-  output = HKDF-SHA512-Expand(prk, tag, CIPHER_STATE_LEN + CHAIN_VAR_LEN)
-  return output[0 : CIPHER_STATE_LEN],
-         output[CIPHER_STATE_LEN : CIPHER_STATE_LEN + CHAIN_VAR_LEN]
-
-# Takes an input CV and DH data, derives two new Cipher States
-# Used for Pipes
-EXPAND(cv):
-  output = HKDF-SHA512-Expand(cv, "", 2 * CIPHERS_STATE_LEN)
-  return output[0 : CIPHER_STATE_LEN],
-         output[CIPHER_STATE_LEN : 2 * CIPHER_STATE_LEN]
-}}}
-
 == Noise255 and Noise448
-The Noise255 and Noise448 parameter sets are identical except for the elliptic curve.
-
 {{{
 CIPHER_STATE_LEN = 40
 MAC_LEN = 16
@@ -50,7 +28,6 @@ DH(privkey, pubkey):
 }}}
 
 == Noise255/AES128-GCM
-
 {{{
 CIPHER_STATE_LEN = 40
 MAC_LEN = 16
