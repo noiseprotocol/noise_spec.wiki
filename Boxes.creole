@@ -10,6 +10,7 @@ MAC_LEN          = ? # Length in bytes of MAC output
 DH(privkey, pubkey):
   # Calculates a DH result
   # Returns a DH secret of length DH_KEY_LEN
+  # NOTE - this function MAY consult a cache of recent DH results
 
 KDF_CS(tag, cv, dh_data):
   # Derives a Cipher State from an input CV and DH secret
