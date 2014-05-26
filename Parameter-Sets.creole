@@ -2,41 +2,28 @@ The current Noise parameters sets use some common subfunctions for key derivatio
 
 {{{
 CHAIN_VAR_LEN = 64
-CS_INPUT_LEN = ?
-
-HKDF(tag, cv, dh_data, output_len):
-  prk = HKDF-SHA512-Extract(cv, dh_data)
-  return HKDF-SHA512-Expand(PRK, tag, output_len)
-
-# Takes an input CV and DH data, derives a new Cipher State
-KDF_CS(tag, cv, dh_data):
-  output = HKDF(tag, cv, dh_data, CS_INPUT_LEN)
-  return INIT_CS(output)
 
 # Takes an input CV and DH data, derives a new Cipher State and CV
-KDF_CS_CV(tag, cv, dh_data):
-  output = HKDF(tag, cv, dh_data, CS_INPUT_LEN + CHAIN_VAR_LEN)
-  return INIT_CS(output[0:CS_INPUT_LEN]), 
-         output[CS_INPUT_LEN:CS_INPUT_LEN + CHAIN_VAR_LEN]
+KDF(tag, cv, dh_data):
+  prk = HKDF-SHA512-Extract(cv, dh_data)
+  output = HKDF-SHA512-Expand(prk, tag, CIPHER_STATE_LEN + CHAIN_VAR_LEN)
+  return output[0:CIPHER_STATE_LEN],
+         output[CIPHER_STATE_LEN:CIPHER_STATE_LEN + CHAIN_VAR_LEN]
 
 # Takes an input CV and DH data, derives two new Cipher States
 # Used for Pipes
-KDF_CS_CS(tag, cv, dh_data):
-  output = HKDF(tag, cv, dh_data, 2 * CS_INPUT_LEN)
-  return INIT_CS(output[0:CS_INPUT_LEN]), 
-         INIT_CS(output[CS_INPUT_LEN:2*CS_INPUT_LEN])
+EXPAND(cv):
+  output = HKDF-SHA512-Expand(cv, "", 2 * CIPHERS_STATE_LEN)
+  return output[0:CIPHER_STATE_LEN],
+         output[CIPHER_STATE_LEN:CIPHER_STATE_LEN + CIPHER_STATE_LEN]
 }}}
 
 == Noise255 and Noise448
-The Noise255 and Noise448 parameter sets are identical except for the underlying elliptic curve.
+The Noise255 and Noise448 parameter sets are identical except for the elliptic curve.
 
 {{{
 CIPHER_STATE_LEN = 40
 MAC_LEN = 16
-CS_INPUT_LEN = 40
-
-INIT_CS(input):
-  return input
 
 # Produce an authenticated encryption using a cipher state
 # Update the cipher state
@@ -65,35 +52,14 @@ DH(privkey, pubkey):
 == Noise255/AES128-GCM
 
 {{{
-CIPHER_STATE_LEN = 48
+CIPHER_STATE_LEN = 40
 MAC_LEN = 16
-CS_INPUT_LEN = 40
-
-INIT_CS(input):
-  return input || zeros[8]
 
 # Produce an authenticated encryption using a cipher state
 # Update the cipher state
 ENCRYPT(cs, authtext, plaintext):
   cipher_key = cs[0:32]
   iv = cs[32:40]
-  ctr = cs[40:48]
-  mac_key = ChaCha20(cipher_key, iv)[0:32]
-  cs_new = ChaCha20(cipher_key, iv)[32:72]
-  keystream = ChaCha20(cipher_key, iv)[72:72+len(plaintext)]
-  ciphertext = plaintext XOR keystream
-  mac = Poly1305(mac_key, authtext || ciphertext)
-  return (ciphertext || mac), cs_new
-
-# Noise255
-DH_KEY_LEN = 32
-DH(privkey, pubkey):
-  return curve25519(privkey, pubkey)
-
-# Noise448
-DH_KEY_LEN = 56
-DH(privkey, pubkey):
-  return goldilocks448(privkey, pubkey)
-
+  # TODO!!!
 }}}
 
