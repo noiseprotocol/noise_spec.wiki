@@ -10,7 +10,6 @@ MAC_LEN          = ? # Length in bytes of MAC output
 DH(privkey, pubkey):
   # Calculates a DH result
   # Returns a DH secret of length DH_KEY_LEN
-  # NOTE - this function MAY consult a cache of recent DH results
 
 KDF(tag, cv, dh_data):
   # Derives a Cipher State and CV from an input CV and DH secret
@@ -54,23 +53,19 @@ struct {
 == Box Creation Functions
 
 {{{
-noise_header(cv, eph_key, sender_key, recvr_pubkey):
-  dh1 = DH(eph_privkey, recvr_pubkey)
-  dh2 = DH(sender_privkey, recvr_pubkey)
-  cs1, cv1 = KDF("Noise_KDF1", cv, dh1)
-  cs2, cv2 = KDF("Noise_KDF2", cv1, dh2)
-  enc_header, junk = ENCRYPT(cs1, ephemeral_pubkey, sender_pubkey)
-  return (eph_pubkey || enc_header), cs2, cv2
-
 noise_body(cs, pad_len, app_data, header=""):
   plaintext = app_data || random(pad_len) || (uint32_bigend)pad_len
   body, cs_new = ENCRYPT(cs, header, plaintext)
   return body, cs_new
 
 noise_box(eph_key, sender_key, recvr_pubkey, pad_len, app_data, cv=""):
-  header, cs2, cv2 = noise_header(cv, eph_key, sender_key, recvr_pubkey)
-  body, junk       = noise_body(cs2, pad_len, app_data, header)
-  return (header || body), cv2
+  dh1 = DH(eph_privkey, recvr_pubkey)
+  dh2 = DH(sender_privkey, recvr_pubkey)
+  cs1, cv1 = KDF("Noise_KDF1", cv, dh1)
+  cs2, cv2 = KDF("Noise_KDF2", cv1, dh2)
+  enc_header, _ = ENCRYPT(cs1, ephemeral_pubkey, sender_pubkey)
+  body, _ = noise_body(cs2, pad_len, app_data, header)
+  return (eph_pubkey || enc_header || body), cv2
 }}}
 
 == Notes
