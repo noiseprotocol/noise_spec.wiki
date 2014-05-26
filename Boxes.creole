@@ -67,19 +67,20 @@ struct {
 == Box Creation Functions
 
 {{{
-noise_body(cs, pad_len, app_data, header=""):
+noise_body(enc_state, pad_len, app_data, header=""):
   plaintext = app_data || random(pad_len) || (uint32_bigend)pad_len
-  body = ENCRYPT(cs, header, plaintext)
+  body = ENCRYPT(enc_state, header, plaintext)
   return body
 
-noise_box(eph_key, sender_key, recvr_pubkey, pad_len, app_data, kdf_num=0x00, cv=""):
+noise_box(eph_key, sender_key, recvr_pubkey, pad_len, app_data, 
+          kdf_num=0x00, kdf_state=zeros[KDF_STATE_LEN]):
   dh1 = DH(eph_privkey, recvr_pubkey)
   dh2 = DH(sender_privkey, recvr_pubkey)
-  cs1, cv1 = KDF(kdf_instance+0, cv, dh1)
-  cs2, cv2 = KDF(kdf_instance+1, cv1, dh2)
-  header = eph_pubkey || ENCRYPT(cs1, ephemeral_pubkey, sender_pubkey)
-  body = noise_body(cs2, pad_len, app_data, header)
-  return (header || body), cv2
+  enc_state_1 = KDF(kdf_num+0, kdf_state, dh1)
+  enc_state_2 = KDF(kdf_num+1, kdf_state, dh2)
+  header = eph_pubkey || ENCRYPT(enc_state_1, eph_pubkey, sender_pubkey)
+  body = noise_body(enc_state_2, pad_len, app_data, header)
+  return (header || body), kdf_state
 }}}
 
 == Notes
