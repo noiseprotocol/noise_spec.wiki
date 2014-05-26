@@ -22,10 +22,10 @@ EXPAND(cv):
   # Returns two Cipher States, each of length CIPHER_STATE_LEN
 
 ENCRYPT(cs, authtext, plaintext):
-  # Produces an authenticated encryption using a cipher state, 
+  # Produces an authenticated encryption using a Cipher State, 
   # and updates the Cipher State
-  # Returns a ciphertext of length equal to plaintext plus MAC_LEN,
-  # and a new Cipher State
+  # Returns a ciphertext of length equal to plaintext plus MAC_LEN
+  # Modifies the value of 'cs'
 }}}
 
 == Box Format
@@ -55,17 +55,16 @@ struct {
 {{{
 noise_body(cs, pad_len, app_data, header=""):
   plaintext = app_data || random(pad_len) || (uint32_bigend)pad_len
-  body, cs_new = ENCRYPT(cs, header, plaintext)
-  return body, cs_new
+  body = ENCRYPT(cs, header, plaintext)
+  return body
 
 noise_box(eph_key, sender_key, recvr_pubkey, pad_len, app_data, cv=""):
   dh1 = DH(eph_privkey, recvr_pubkey)
   dh2 = DH(sender_privkey, recvr_pubkey)
   cs1, cv1 = KDF("Noise_KDF1", cv, dh1)
   cs2, cv2 = KDF("Noise_KDF2", cv1, dh2)
-  enc_header, _ = ENCRYPT(cs1, ephemeral_pubkey, sender_pubkey)
-  header = eph_pubkey || enc_header
-  body, _ = noise_body(cs2, pad_len, app_data, header)
+  header = eph_pubkey || ENCRYPT(cs1, ephemeral_pubkey, sender_pubkey)
+  body = noise_body(cs2, pad_len, app_data, header)
   return (header || body), cv2
 }}}
 
