@@ -68,7 +68,7 @@ noise_body(cs, pad_len, app_data, header=""):
   body = ENCRYPT(cs, header, plaintext)
   return body
 
-noise_box(eph_key, sender_key, recvr_pubkey, pad_len, app_data, cv="", kdf_instance=0x00):
+noise_box(eph_key, sender_key, recvr_pubkey, pad_len, app_data, kdf_instance=0x00, cv=""):
   dh1 = DH(eph_privkey, recvr_pubkey)
   dh2 = DH(sender_privkey, recvr_pubkey)
   cs1, cv1 = KDF(kdf_instance+0, cv, dh1)
