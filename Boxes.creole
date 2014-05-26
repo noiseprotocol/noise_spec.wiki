@@ -1,4 +1,4 @@
-== Parameters
+== Ciphersuites
 Noise assumes the following ciphersuites.  For some ciphersuites, see [[here|Ciphersuites]].
 
 {{{
