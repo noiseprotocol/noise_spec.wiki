@@ -57,9 +57,9 @@ struct {
 noise_header(cv, eph_key, sender_key, recvr_pubkey):
   dh1 = DH(eph_privkey, recvr_pubkey)
   dh2 = DH(sender_privkey, recvr_pubkey)
-  cs1, cv1 = KDF("Noise_KDF1", cv, dh1))
-  enc_header, junk = ENCRYPT(cs1, ephemeral_pubkey, sender_pubkey)
+  cs1, cv1 = KDF("Noise_KDF1", cv, dh1)
   cs2, cv2 = KDF("Noise_KDF2", cv1, dh2)
+  enc_header, junk = ENCRYPT(cs1, ephemeral_pubkey, sender_pubkey)
   return (eph_pubkey || enc_header), cs2, cv2
 
 noise_body(cs, pad_len, app_data, header=""):
