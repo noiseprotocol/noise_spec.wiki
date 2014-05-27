@@ -3,7 +3,7 @@ Noise assumes the following ciphersuites.  For some ciphersuites, see [[here|Cip
 
 {{{
 SUITE_NAME = "????????" # 8-character string uniquely naming the ciphersuite
-DH_LEN     = ? # Length in bytes of DH private and public keys
+DH_LEN     = ? # Length in bytes of DH private, public keys, and DH outputs
 CC_LEN     = ? # Length in bytes of cipher context
 MAC_LEN    = ? # Length in bytes of MAC output
 
