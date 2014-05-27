@@ -4,7 +4,7 @@ Noise assumes the following ciphersuites.  For some ciphersuites, see [[here|Cip
 {{{
 CIPHERSUITE_NAME = "????????" # 8-character string uniquely naming the ciphersuite
 DH_LEN           = ? # Length in bytes of DH private and public keys
-CIPHER_STATE_LEN = ? # Length in bytes of cipher state
+CC_LEN           = ? # Length in bytes of cipher context
 MAC_LEN          = ? # Length in bytes of MAC output
 
 DH(privkey, pubkey):
@@ -21,29 +21,27 @@ ENCRYPT(cs, authtext, plaintext):
 == Key Derivation
 
 {{{
-CHAINING_VAR_LEN = 32
+CV_LEN = 32
 HASH = SHA512
 HASH_LEN = 64
 
-# Derives a Cipher State and CV from an input CV and DH secret
-# Returns a Cipher State of length CIPHER_STATE_LEN, and a 
-# CV of length CHAINING_VAR_LEN
+# Derives a cipher context and chaining variable from an input cv and dh secret
+# Returns a cipher context of length CC_LEN, and a chaining variable of length CV_LEN
 KDF(uint8 kdf_num, cv, dh_data):
-  output_len = CHAINING_VAR_LEN + CIPHER_STATE_LEN
+  output_len = CV_LEN + CC_LEN
   for count = 0...ceil(output_len/HASH_LEN)
-    output = output || HASH(CIPHERSUITE_NAME || kdf_num || count || dh_data)
-  return output[0:CHAINING_VAR_LEN],
-         output[CHAINING_VAR_LEN : CHAINING_VAR_LEN + CIPHER_STATE_LEN]
+    output = output || HASH(CIPHERSUITE_NAME || kdf_num || count || cv || dh_data)
+  return output[0 : CV_LEN],
+         output[CV_LEN : CV_LEN + CC_LEN]
 
 # Used for Pipes only
-# Derives two Cipher States from an input CV
-# Returns two Cipher States, each of length CIPHER_STATE_LEN
+# Derives two cipher contexts from an input chaining var
+# Returns two cipher contexts, each of length CC_LEN
 EXPAND(cv):
-  output_len = 2 * CIPHER_STATE_LEN
+  output_len = 2 * CC_LEN
   for count = 0...ceil(output_len/HASH_LEN)
     output = output || HASH(CIPHERSUITE_NAME || 0x06 || count || cv)
-  return output[0:CIPHER_STATE_LEN],
-         output[CIPHER_STATE_LEN : 2 * CIPHER_STATE_LEN]  
+  return output[0:CC_LEN], output[CC_LEN : 2*CC_LEN]  
 }}}
 
 == Box Format
@@ -73,14 +71,14 @@ noise_body(enc_state, pad_len, app_data, header=""):
   return body
 
 noise_box(eph_key, sender_key, recvr_pubkey, pad_len, app_data, 
-          kdf_num=0x00, kdf_state=zeros[KDF_STATE_LEN]):
+          kdf_num=0x00, cv=zeros[CV_LEN]):
   dh1 = DH(eph_privkey, recvr_pubkey)
   dh2 = DH(sender_privkey, recvr_pubkey)
-  enc_state_1 = KDF(kdf_num+0, kdf_state, dh1)
-  enc_state_2 = KDF(kdf_num+1, kdf_state, dh2)
-  header = eph_pubkey || ENCRYPT(enc_state_1, eph_pubkey, sender_pubkey)
-  body = noise_body(enc_state_2, pad_len, app_data, header)
-  return (header || body), kdf_state
+  cc1, cv1 = KDF(kdf_num+0, cv, dh1)
+  cc2, cv2 = KDF(kdf_num+1, cv1, dh2)
+  header = eph_pubkey || ENCRYPT(cc1, eph_pubkey, sender_pubkey)
+  body = noise_body(cc2, pad_len, app_data, header)
+  return (header || body), cv2
 }}}
 
 == Notes
