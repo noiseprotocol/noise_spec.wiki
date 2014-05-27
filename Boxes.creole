@@ -11,11 +11,11 @@ DH(privkey, pubkey):
   # Calculates a DH result
   # Returns a DH secret of length DH_LEN
 
-ENCRYPT(cs, authtext, plaintext):
+ENCRYPT(cc, authtext, plaintext):
   # Produces an authenticated encryption using a Cipher State, 
   # and updates the Cipher State
   # Returns a ciphertext of length equal to plaintext plus MAC_LEN
-  # Modifies the value of 'cs'
+  # Modifies the value of 'cc'
 }}}
 
 == Key Derivation
