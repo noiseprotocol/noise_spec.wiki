@@ -2,10 +2,10 @@
 Noise assumes the following ciphersuites.  For some ciphersuites, see [[here|Ciphersuites]].
 
 {{{
-CIPHERSUITE_NAME = "????????" # 8-character string uniquely naming the ciphersuite
-DH_LEN           = ? # Length in bytes of DH private and public keys
-CC_LEN           = ? # Length in bytes of cipher context
-MAC_LEN          = ? # Length in bytes of MAC output
+SUITE_NAME = "????????" # 8-character string uniquely naming the ciphersuite
+DH_LEN     = ? # Length in bytes of DH private and public keys
+CC_LEN     = ? # Length in bytes of cipher context
+MAC_LEN    = ? # Length in bytes of MAC output
 
 DH(privkey, pubkey):
   # Calculates a DH result
@@ -30,7 +30,7 @@ HASH_LEN = 64
 KDF(kdf_num, cv, dh_data):
   output_len = CV_LEN + CC_LEN
   for count = 0...ceil(output_len/HASH_LEN)
-    output = output || HASH(CIPHERSUITE_NAME || (unit8)kdf_num || (uint8)count || cv || dh_data)
+    output = output || HASH(SUITE_NAME || (byte)kdf_num || (byte)count || cv || dh_data)
   return output[0 : CV_LEN],
          output[CV_LEN : CV_LEN + CC_LEN]
 
@@ -40,7 +40,7 @@ KDF(kdf_num, cv, dh_data):
 EXPAND(cv):
   output_len = 2 * CC_LEN
   for count = 0...ceil(output_len/HASH_LEN)
-    output = output || HASH(CIPHERSUITE_NAME || (uint8)6 || (uint8)count || cv)
+    output = output || HASH(SUITE_NAME || (byte)6 || (byte)count || cv)
   return output[0:CC_LEN], output[CC_LEN : 2*CC_LEN]  
 }}}
 
