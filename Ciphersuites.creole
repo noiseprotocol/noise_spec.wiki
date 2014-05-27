@@ -31,14 +31,14 @@ DH(privkey, pubkey):
 
 == Noise255/AES128-GCM
 {{{
-CIPHER_STATE_LEN = 40
+CIPHER_STATE_LEN = 24
 MAC_LEN = 16
 
 # Produce an authenticated encryption using a cipher state
 # Update the cipher state
 ENCRYPT(cc, authtext, plaintext):
   cipher_key = cc[0:32]
-  iv = cc[32:40]
+  nonce = (uint64_bigend)cc[32:40]
   # TODO!!!
 }}}
 
