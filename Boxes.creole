@@ -22,7 +22,7 @@ ENCRYPT(cc, authtext, plaintext):
 
 {{{
 CV_LEN = 32
-HASH = SHA512
+HASH = SHA2-512
 HASH_LEN = 64
 
 # Derives a cipher context and chaining variable from an input cv and dh secret
