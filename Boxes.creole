@@ -27,10 +27,10 @@ HASH_LEN = 64
 
 # Derives a cipher context and chaining variable from an input cv and dh secret
 # Returns a cipher context of length CC_LEN, and a chaining variable of length CV_LEN
-KDF(uint8 kdf_num, cv, dh_data):
+KDF(kdf_num, cv, dh_data):
   output_len = CV_LEN + CC_LEN
   for count = 0...ceil(output_len/HASH_LEN)
-    output = output || HASH(CIPHERSUITE_NAME || kdf_num || count || cv || dh_data)
+    output = output || HASH(CIPHERSUITE_NAME || (unit8)kdf_num || (uint8)count || cv || dh_data)
   return output[0 : CV_LEN],
          output[CV_LEN : CV_LEN + CC_LEN]
 
@@ -40,7 +40,7 @@ KDF(uint8 kdf_num, cv, dh_data):
 EXPAND(cv):
   output_len = 2 * CC_LEN
   for count = 0...ceil(output_len/HASH_LEN)
-    output = output || HASH(CIPHERSUITE_NAME || 0x06 || count || cv)
+    output = output || HASH(CIPHERSUITE_NAME || (uint8)6 || (uint8)count || cv)
   return output[0:CC_LEN], output[CC_LEN : 2*CC_LEN]  
 }}}
 
