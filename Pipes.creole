@@ -20,7 +20,7 @@ After the handshake the chain secret is expanded into two, one for each directio
   Cli <- Srv: noise_box((S',s'), (S,s), C', pad_len, app_data, 0x02)
   # outputs cv_h1
 
-  Cli -> Srv: noise_box((C',c'), (C,c), S', pad_len, app_data, 0x04, cv_h1)[DH_LEN : ]
+  Cli -> Srv: noise_box((C',c'), (C,c), S', pad_len, app_data, 0x04, cv_h1)[DH_LEN:]
   # outputs cv_h2
 
 cv_client, cv_server = EXPAND(cv_h2)
