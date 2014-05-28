@@ -2,7 +2,7 @@
 Noise assumes the following variables and functions are defined by a [[ciphersuite|Ciphersuites]]:
 
 {{{
-SUITE_NAME = "????????" # 8-character string uniquely naming the ciphersuite
+SUITE_NAME = ? # 24-character string uniquely naming the ciphersuite
 DH_LEN     = ? # Length in bytes of DH private, public keys, and DH outputs
 CC_LEN     = ? # Length in bytes of cipher context
 MAC_LEN    = ? # Length in bytes of MAC output
@@ -12,9 +12,8 @@ DH(privkey, pubkey):
   # Returns a DH secret of length DH_LEN
 
 ENCRYPT(cc, authtext, plaintext):
-  # Produces an authenticated encryption using a cipher context, 
-  # and updates the cipher context
-  # Returns a ciphertext of length equal to plaintext plus MAC_LEN
+  # Returns an "authenticated encryption" ciphertext of length equal to 
+  # plaintext plus MAC_LEN, with additional authenticated data of authtext.
   # Modifies the value of 'cc'
 }}}
 
@@ -24,22 +23,20 @@ All Noise ciphersuites use the following SHA2-512 based key derivation function:
 CV_LEN = 64
 H = SHA2-512
 H_LEN = 64
-H_BLOCK_LEN = 128  # must be >= DH_LEN
+H_BLOCK_LEN = 128
 
 PAD(dh):
-  return dh || zeros[H_BLOCK_LEN - DH_LEN]
+  return dh || zeros[H_BLOCK_LEN - (DH_LEN % H_BLOCK_LEN)]
 
-# Derives a cipher context and chaining variable from an input cv and dh secret
-# Returns a cipher context of length CC_LEN, and a chaining variable of length CV_LEN
+# Returns a cipher context of length and a chaining variable
 KDF(kdf_num, cv, dh):
   output_len = CV_LEN + CC_LEN
   for count = 0...ceil(output_len / H_LEN)
     output = output || H(PAD(DH) || SUITE_NAME || (byte)kdf_num || (byte)count || cv)
   return output[0 : CV_LEN], output[CV_LEN : CV_LEN + CC_LEN]
 
-# Used for Pipes only
-# Derives two cipher contexts from an input chaining var
-# Returns two cipher contexts, each of length CC_LEN
+# Returns two cipher contexts
+# Used for Pipes
 EXPAND(cv):
   output_len = 2 * CC_LEN
   for count = 0...ceil(output_len / H_LEN)
