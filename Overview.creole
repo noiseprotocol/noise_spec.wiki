@@ -21,7 +21,7 @@ noise_box((A',a'), (A,a), B, plaintext):
   return A' || ENCRYPT(key1, A) || ENCRYPT(key2, plaintext)
 }}}
 
-The ephemeral ECDH adds forward-secrecy and identity-hiding for the sender, and also serves as a nonce to randomize the ciphertexts.
+The ephemeral ECDH adds forward-secrecy and identity-hiding for the sender.
 
 === Pipes
 
@@ -46,25 +46,25 @@ Client -> Server : C' || Encrypt(key2, C) || Encrypt(key3, optional_plaintext)
 
 === Composing boxes into pipes
 
-The pipe handshake can be implemented as an exchange of Noise boxes.  The boxes are extended to support a "chain secret" input which is used in deriving secret keys, and a chain secret output which is based on the box's secret keys.  Chain secrets are used to connect the boxes into a pipe handshake.  The output from the first box is the input to the second box:
+The pipe handshake can be implemented as an exchange of Noise boxes.  The boxes are extended to support a "chaining variable" (CV) input which is used in deriving secret keys, and a CV output which is based on the box's secret keys.  CVs are used to connect the boxes into a pipe handshake.  The output from the first box is the input to the second box:
 {{{
 chain_iv : a constant initial value
 
 Client -> Server : C'
-Client <- Server : noise_box(chain_iv, (S',s'), (S,s), C', optional_plaintext)    
+Client <- Server : noise_box((S',s'), (S,s), C', optional_plaintext)    
 # outputs chain_h1 
 
-Client -> Server : noise_box(chain_h1, (C',c'), (C,c), S', optional_plaintext)    
+Client -> Server : noise_box((C',c'), (C,c), S', optional_plaintext, chain_h1)    
 # outputs chain_h2
 
-  session_key = chain_h2
+session_key = chain_h2
 }}}
 
 == Crypto Overview
 
 === Elliptic curve
 
-Noise uses Dan Bernstein and Tanja Lange's [[Curve41417|http://safecurves.cr.yp.to/]] elliptic curve.  This curve is fast and provides a high security margin (200-bit security level).  Noise public and private keys are 52 bytes in length.  Noise uses ECDH operations based on elliptic curve x-coordinates, so y-coordinates can be ignored.
+Noise ciphersuites can be defined to use any DH or ECDH domain parameters.  By default, Noise supports ECDH using Curve25519 and the Goldilocks-448 elliptic curve.
 
 === One-pass key exchange for boxes
 Noise boxes are a "hybrid" or "KEM/DEM" encryption of a plaintext, where the "KEM" is supplied by a "one-pass key agreement" protocol.  The one-pass key agreement is a [["one-pass unified model"|http://csrc.nist.gov/publications/nistpubs/800-56A/SP800-56A_Revision1_Mar08-2007.pdf]] ECDH, as sketched above.
@@ -73,13 +73,10 @@ Noise boxes are a "hybrid" or "KEM/DEM" encryption of a plaintext, where the "KE
 Noise pipes begin with a [[Triple Diffie-Hellman|https://whispersystems.org/blog/simplifying-otr-deniability/]] key agreement, as sketched above.  This key agreement is similar to the variant of "Protocol 1" from [[Kudla and Paterson, section 5.1|http://www.isg.rhul.ac.uk/~kp/ModularProofs.pdf]] where forward-secrecy is added via a DH between the two ephemeral keys.  However, the parties' identities are encrypted, accomplishing "identity-hiding" in the style of [[SIGMA-I|http://www.iacr.org/cryptodb/archive/2003/CRYPTO/1495/1495.pdf]].  Since signatures are not used, Noise offers smaller messages, simpler cryptography, and stronger deniability than SIGMA-I.
 
 === KDF
-Key derivation from ECDH results is done with SHA512 in a form similar to NIST's [[Concat KDF|http://csrc.nist.gov/publications/nistpubs/800-56A/SP800-56A_Revision1_Mar08-2007.pdf]].  Expanding a 32-byte key into more key material is done using the cipher as a PRF.
+Key derivation from ECDH results is done using SHA2-512.
 
-=== Cipher
-Noise uses Dan Bernstein's [[ChaCha20|http://cr.yp.to/chacha.html]], which offers a 256-bit bit security level, is faster than AES, and is easy to implement in constant-time and with good key agility.
-
-=== MAC
-Noise uses Dan Bernstein's fast [[Poly1305|http://cr.yp.to/mac.html]] MAC.
+=== Cipher and MAC
+Noise ciphersuites can be defined to use any authentication encryption algorithm.  Currently ciphersuites are defined for ChaCha20/Poly1305 and AES-GCM.
 
 **[[Home]]**
 
