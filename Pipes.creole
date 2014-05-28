@@ -7,7 +7,7 @@ A pipe starts with a 3-step handshake:
 
 The Noise boxes can contain an initial exchange of plaintext (which could be used to send certificates, or other negotiation data).
 
-After the handshake the chain secret is expanded into two, one for each direction.  After this, either side can send Noise bodies.  The bodies sent in each direction are chained sequentially.
+After the handshake the chain secret is expanded into two, one for each direction.  After this, either side can send Noise bodies.
 
 {{{
 (C,c)   : client's public key C and private key c
