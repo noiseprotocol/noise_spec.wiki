@@ -2,7 +2,7 @@
 Noise assumes the following variables and functions are defined by a [[ciphersuite|Ciphersuites]]:
 
 {{{
-SUITE_NAME = ? # 24-character string uniquely naming the ciphersuite
+SUITE_NAME = ? # 24-byte string uniquely naming the ciphersuite
 DH_LEN     = ? # Length in bytes of DH private, public keys, and DH outputs
 CC_LEN     = ? # Length in bytes of cipher context
 MAC_LEN    = ? # Length in bytes of MAC output
