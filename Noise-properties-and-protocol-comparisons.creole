@@ -6,9 +6,9 @@ As a quick intro to Noise's design, consider Noise pipes compared to TLS:
 
  * **Low latency handshake**: TLS specifies 2 round trips before clients can start sending data.  Noise requires 1 round trip.
 
-* **Forward secrecy**: Even when TLS is used with ephemeral Diffie-Hellman, its forward secrecy is limited: compromise of an endpoint to an active connection will compromise previous traffic sent or received by that endpoint.  In contrast, when a Noise endpoint sends or receives ciphertext it destroys the keys for that ciphertext.
+* **Forward secrecy**: Even when TLS is used with ephemeral Diffie-Hellman, its forward secrecy is limited: compromise of an endpoint to an active connection will compromise previous traffic sent or received by that endpoint.  In contrast, whenever the Noise ChaCha20/Poly1305 ciphersuites send or receive ciphertext they destroy the keys for that ciphertext.
 
- * **Simplicity**: Noise is simpler than TLS.  Noise has 1 ciphersuite, and omits many features that have resulted in TLS security flaws (version and ciphersuite negotiation, compression, resumption, renegotiation, chaining CBC IVs, MAC-then-encrypt, error alerts, etc.). 
+ * **Simplicity**: Noise is simpler than TLS.  Noise omits many features that have resulted in TLS security flaws (version and ciphersuite negotiation, compression, renegotiation, chaining CBC IVs, MAC-then-encrypt, error alerts, etc.). 
 
  * **All Diffie-Hellman (no signatures)**: Using TLS with ephemeral ECDH requires signatures.  Noise relies only on ECDH (no signatures).  This yields a simpler and more robust protocol, reduces bandwidth, and avoids creating hard-to-deny evidence of who has communicated with who.
 
@@ -24,10 +24,6 @@ When used for file or record encryption, Noise boxes have the following properti
 
  * **Identity hiding**: Noise boxes reveal no information about the sender or recipient to a 3rd-party observer.
 
- * **High security margin**: Encrypted data may need to remain secure for a long time, so Noise uses curves and ciphers with high security margins (security level > 200 bits) to defend against future cryptanalytic advances.
-
- * **High speed**: Noise uses high-speed curves and ciphers designed by Dan Bernstein.
-
  * **Padded**: Noise ciphertext can be padded to avoid leaking plaintext lengths.
 
  * **Built on "Encrypt-then-MAC" authenticated encryption**: Any tampering with ciphertext will cause the recipient to reject the ciphertext prior to decryption.
@@ -36,7 +32,7 @@ When used for file or record encryption, Noise boxes have the following properti
 
 Noise pipes are built out of Noise boxes, so inherit the above properties and add some additional ones: 
 
- * **Full forward secrecy**: Compromise of long-term private keys does not compromise old pipes.  In addition, compromise of one endpoint to an ongoing Noise pipe does not compromise prior ciphertexts which have been sent or received by that party ("in-connection forward secrecy").
+ * **Full forward secrecy**: Compromise of long-term private keys does not compromise old pipes.
 
  * **Resistant to key-compromise impersonation**: Even if one party's private key is compromised, the compromised party is still capable of verifying other parties' identities in a Noise pipe.
 
@@ -46,7 +42,7 @@ Noise pipes are built out of Noise boxes, so inherit the above properties and ad
 
 === "Box"-like protocols
 
-* **NaCl**: NaCl crypto_boxes lack sender forward secrecy, don't convey the sender's identity, and have a 128-bit security level.
+* **NaCl**: NaCl crypto_boxes lack sender forward secrecy and don't convey the sender's identity.
 
 * **PGP**: PGP signed-then-encrypted messages are complicated, lack "Encrypt-then-MAC" encryption, lack deniability, allow [[surreptitious forwarding|http://world.std.com/~dtd/sign_encrypt/sign_encrypt7.html]], use outdated crypto (ElGamal, DSA, CAST5, CFB, etc), and usually have a sub-128-bit security level.
 
@@ -54,7 +50,7 @@ Noise pipes are built out of Noise boxes, so inherit the above properties and ad
 
 === "Pipe"-like protocols
 
-* **CurveCP**:  CurveCP lacks in-connection forward secrecy and [[resistance to key-compromise impersonation|http://codesinchaos.wordpress.com/2012/09/09/curvecp-1/]] for the server.  Also, a compromised ephemeral client key can be used permanently for [[impersonating the client|http://codesinchaos.wordpress.com/2012/09/09/curvecp-1/]].  CurveCP requires the client to know the server's key prior to connecting, so trust models based on server certificates or "Trust-on-First-Use" are not directly supported.  Like NaCl, it has a 128-bit security level.
+* **CurveCP**:  CurveCP lacks [[resistance to key-compromise impersonation|http://codesinchaos.wordpress.com/2012/09/09/curvecp-1/]] for the server.  Also, a compromised ephemeral client key can be used permanently for [[impersonating the client|http://codesinchaos.wordpress.com/2012/09/09/curvecp-1/]].  CurveCP requires the client to know the server's key prior to connecting, so trust models based on server certificates or "Trust-on-First-Use" are not directly supported.
 
 * **SSH**: SSH is complicated, lacks deniability for the client when authenticating using signatures, and lacks in-connection forward secrecy.
 
