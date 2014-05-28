@@ -9,13 +9,14 @@ CC_NONZERO_LEN = ? # Used to initialize a cipher context
 MAC_LEN    = ? # Length in bytes of MAC output
 
 DH(privkey, pubkey):
-  # Calculates a DH result
-  # Returns a DH secret of length DH_LEN
+  # Calculates a DH result.
+  # Returns a DH secret of length DH_LEN.
 
 ENCRYPT(cc, authtext, plaintext):
+  # Takes a cipher context, some additional authenticated data, and plaintext.
   # Returns an "authenticated encryption" ciphertext of length equal to 
-  # plaintext plus MAC_LEN, with additional authenticated data of authtext.
-  # Modifies the value of 'cc'
+  # plaintext plus MAC_LEN.
+  # Modifies the value of 'cc'.
 }}}
 
 == Key Derivation
@@ -29,6 +30,7 @@ H_BLOCK_LEN = 128
 PAD(dh):
   return dh || zeros[H_BLOCK_LEN - (DH_LEN % H_BLOCK_LEN)]
 
+# Take a kdf number (to unique-ify the KDF), a chaining variable, and DH data:
 # Returns a cipher context of length and a chaining variable
 KDF(kdf_num, cv, dh):
   output_len = CV_LEN + CC_NONZERO_LEN
@@ -37,6 +39,7 @@ KDF(kdf_num, cv, dh):
   return output[0 : CV_LEN], 
          output[CV_LEN : CV_LEN + CC_NONZERO_LEN] || zeros[CC_LEN - CC_NONZERO_LEN]
 
+# Takes a chaining variable
 # Returns two cipher contexts
 # Used for Pipes
 EXPAND(cv):
