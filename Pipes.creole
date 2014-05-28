@@ -3,7 +3,7 @@
 A pipe starts with a 3-step handshake:
  * The client sends an ephemeral public key.
  * The server sends a box encrypted to the client's ephemeral key.
- * The client sends a box encrypted to the server's ephemeral key, chained from the previous box.
+ * The client sends a box encrypted to the server's ephemeral key, chained from the previous box.  (The ephemeral public key that begins this box is omitted from the wire format, as it's already been sent.)
 
 The Noise boxes can contain an initial exchange of plaintext (which could be used to send certificates, or other negotiation data).
 
