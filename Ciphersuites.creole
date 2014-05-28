@@ -55,8 +55,8 @@ ENCRYPT(cc, authtext, plaintext):
   cc[16:28] = iv + 1
   return AES128-GCM(iv, authtext, plaintext)
 
-SUITE_NAME = "Noise255/AES128-GCM" || zeros[5]
-SUITE_NAME = "Noise488/AES128-GCM" || zeros[5]
+SUITE_NAME = "Noise255/AES256-GCM" || zeros[5]
+SUITE_NAME = "Noise488/AES256-GCM" || zeros[5]
 
 CC_LEN = 44
 CC_NONZERO_LEN = 36
