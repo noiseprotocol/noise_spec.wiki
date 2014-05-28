@@ -24,7 +24,7 @@ All Noise ciphersuites use the following SHA2-512 based key derivation function:
 CV_LEN = 64
 H = SHA2-512
 H_LEN = 64
-H_BLOCK_LEN = 128
+H_BLOCK_LEN = 128  # must be >= DH_LEN
 
 PAD(dh):
   return dh || zeros[H_BLOCK_LEN - DH_LEN]
