@@ -12,8 +12,8 @@ DH(privkey, pubkey):
   # Returns a DH secret of length DH_LEN
 
 ENCRYPT(cc, authtext, plaintext):
-  # Produces an authenticated encryption using a Cipher State, 
-  # and updates the Cipher State
+  # Produces an authenticated encryption using a cipher context, 
+  # and updates the cipher context
   # Returns a ciphertext of length equal to plaintext plus MAC_LEN
   # Modifies the value of 'cc'
 }}}
