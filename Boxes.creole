@@ -30,13 +30,12 @@ H_BLOCK_LEN = 128
 PAD(dh):
   return dh || zeros[H_BLOCK_LEN - (DH_LEN % H_BLOCK_LEN)]
 
-# Take a kdf number (to unique-ify the KDF), DH data, a nonce, and chaining variable.
+# Take a kdf number (to unique-ify the KDF), DH data, and a chaining variable.
 # Returns a cipher context and a chaining variable.
-KDF(kdf_num, dh, nonce, cv):
+KDF(kdf_num, dh, cv):
   output_len = CV_LEN + CC_NONZERO_LEN
   for count = 0...ceil(output_len / H_LEN)
-    output = output || 
-             H(PAD(DH) || SUITE_NAME || (byte)kdf_num || (byte)count || nonce || cv)
+    output = output || H(PAD(DH) || SUITE_NAME || (byte)kdf_num || (byte)count || cv)
   return output[0 : CV_LEN], 
          output[CV_LEN : CV_LEN + CC_NONZERO_LEN] || zeros[CC_LEN - CC_NONZERO_LEN]
 
@@ -61,7 +60,6 @@ struct {
 } NoiseBody;
 
 struct {
-    bytes nonce[16];
     bytes ephemeral_pubkey[DH_LEN];
     bytes encrypted_sender_pubkey[DH_LEN];
     bytes mac[MAC_LEN];
@@ -79,12 +77,11 @@ noise_body(enc_state, pad_len, app_data, header=""):
 
 noise_box(eph_key, sender_key, recvr_pubkey, pad_len, app_data, 
           kdf_num=0x00, cv=zeros[CV_LEN]):
-  nonce = random()
   dh1 = DH(eph_privkey, recvr_pubkey)
   dh2 = DH(sender_privkey, recvr_pubkey)
-  cc1, cv1 = KDF(kdf_num+0, dh1, nonce, cv)
-  cc2, cv2 = KDF(kdf_num+1, dh2, nonce, cv1)
-  header = nonce || eph_pubkey || ENCRYPT(cc1, eph_pubkey, sender_pubkey)
+  cc1, cv1 = KDF(kdf_num+0, dh1, cv)
+  cc2, cv2 = KDF(kdf_num+1, dh2, cv1)
+  header = eph_pubkey || ENCRYPT(cc1, eph_pubkey, sender_pubkey)
   body = noise_body(cc2, pad_len, app_data, header)
   return (header || body), cv2
 }}}
@@ -92,6 +89,7 @@ noise_box(eph_key, sender_key, recvr_pubkey, pad_len, app_data,
 == Notes
  * **Box size**: The box size is not encoded, so must be determined by other means (e.g. file length).  Boxes add a minimum of (2*DH_LEN + 2*MAC_LEN + 20) bytes of overhead to the payload.
  * **Anonymous boxes**: If the sender doesn't have a sender key, the ephemeral key MAY be reused as a sender key.  This allows the sender and recipient to skip the second ECDH calculation.
+
 
 **[[Home]]**
 
