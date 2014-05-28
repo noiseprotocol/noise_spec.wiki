@@ -5,6 +5,7 @@ Noise assumes the following variables and functions are defined by a [[ciphersui
 SUITE_NAME = ? # 24-byte string uniquely naming the ciphersuite
 DH_LEN     = ? # Length in bytes of DH private, public keys, and DH outputs
 CC_LEN     = ? # Length in bytes of cipher context
+CC_NONZERO_LEN = ? # Used to initialize a cipher context
 MAC_LEN    = ? # Length in bytes of MAC output
 
 DH(privkey, pubkey):
@@ -30,10 +31,11 @@ PAD(dh):
 
 # Returns a cipher context of length and a chaining variable
 KDF(kdf_num, cv, dh):
-  output_len = CV_LEN + CC_LEN
+  output_len = CV_LEN + CC_NONZERO_LEN
   for count = 0...ceil(output_len / H_LEN)
     output = output || H(PAD(DH) || SUITE_NAME || (byte)kdf_num || (byte)count || cv)
-  return output[0 : CV_LEN], output[CV_LEN : CV_LEN + CC_LEN]
+  return output[0 : CV_LEN], 
+         output[CV_LEN : CV_LEN + CC_NONZERO_LEN] || zeros[CC_LEN - CC_NONZERO_LEN]
 
 # Returns two cipher contexts
 # Used for Pipes
