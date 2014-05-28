@@ -35,17 +35,36 @@ DH(privkey, pubkey):
   return goldilocks448(privkey, pubkey)
 }}}
 
-== Noise255/AES128-GCM
+== AES-GCM ciphersuites
+Ciphersuites are also defined for using the 255-bit and 488-bit curves with AES128-GCM and AES256-GCM
 {{{
+# AES128-GCM
 SUITE_NAME = "Noise255/AES128-GCM" || zeros[5]
-CIPHER_STATE_LEN = 24
+SUITE_NAME = "Noise488/AES128-GCM" || zeros[5]
+
+CS_LEN = 28
+MAC_LEN = 16
+
+# Produce an authenticated encryption using a cipher state
+# Update the cipher state
+ENCRYPT(cc, authtext, plaintext):
+  cipher_key = cc[0:16]
+  iv = cc[16:28]
+  cc[16:28] = iv + 1
+  return AES128-GCM(iv, authtext, plaintext)
+
+SUITE_NAME = "Noise255/AES128-GCM" || zeros[5]
+SUITE_NAME = "Noise488/AES128-GCM" || zeros[5]
+
+CIPHER_STATE_LEN = 44
 MAC_LEN = 16
 
 # Produce an authenticated encryption using a cipher state
 # Update the cipher state
 ENCRYPT(cc, authtext, plaintext):
   cipher_key = cc[0:32]
-  nonce = (uint64_bigend)cc[32:40]
-  # TODO!!!
+  iv = cc[32:44]
+  cc[32:44] = iv + 1
+  return AES256-GCM(iv, authtext, plaintext)
 }}}
 
