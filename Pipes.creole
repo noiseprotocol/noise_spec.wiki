@@ -33,6 +33,11 @@ Client->Server: noise_body(cc_client, pad_len, app_data)
 Client<-Server: noise_body(cc_server, pad_len, app_data) 
 # updates cc_server
 }}}
+=== Authenticated vs anonymous endpoints
+
+If either endpoint sets its long-term public key equal to its ephemeral public key, it's considered "anonymous".  The other endpoint can detect this and skip the redundant DH calculation.
+
+This allows Noise pipes to be "mutually-authenticated", "server-authenticated", "client-authenticated", or "anonymous".
 
 === Error handling
 
