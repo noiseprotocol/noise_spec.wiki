@@ -22,9 +22,9 @@ ENCRYPT(cc, authtext, plaintext):
 
 {{{
 CV_LEN = 64
-HASH = SHA2-512
-HASH_LEN = 64
-HASH_BLOCK_LEN = 128
+H = SHA2-512
+H_LEN = 64
+H_BLOCK_LEN = 128
 
 PAD(dh):
   return dh || zeros[HASH_BLOCK_LEN - DH_LEN]
@@ -33,8 +33,8 @@ PAD(dh):
 # Returns a cipher context of length CC_LEN, and a chaining variable of length CV_LEN
 KDF(kdf_num, cv, dh):
   output_len = CV_LEN + CC_LEN
-  for count = 0...ceil(output_len/HASH_LEN)
-    output = output || HASH(PAD(DH) || SUITE_NAME || (byte)kdf_num || (byte)count || cv)
+  for count = 0...ceil(output_len / H_LEN)
+    output = output || H(PAD(DH) || SUITE_NAME || (byte)kdf_num || (byte)count || cv)
   return output[0 : CV_LEN], output[CV_LEN : CV_LEN + CC_LEN]
 
 # Used for Pipes only
@@ -42,8 +42,8 @@ KDF(kdf_num, cv, dh):
 # Returns two cipher contexts, each of length CC_LEN
 EXPAND(cv):
   output_len = 2 * CC_LEN
-  for count = 0...ceil(output_len/HASH_LEN)
-    output = output || HASH(cv)
+  for count = 0...ceil(output_len / H_LEN)
+    output = output || H(cv)
   return output[0:CC_LEN], output[CC_LEN : 2*CC_LEN]  
 }}}
 
