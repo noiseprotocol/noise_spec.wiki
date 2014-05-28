@@ -1,29 +1,35 @@
 == Noise255 and Noise448
-These are the "default" ciphersuites.  They use ChaCha20/Poly1305 for encryption.  For an elliptic curve, they use either Curve25519 (Noise255) or Goldilocks448 (Noise448).
+These are the default ciphersuites.  They use ChaCha20/Poly1305 for encryption.  For an elliptic curve, they use either Curve25519 (Noise255) or Goldilocks448 (Noise448).
 
 {{{
 CC_LEN = 40
 MAC_LEN = 16
+
+PAD16(data):
+  return data || zeros[16 - (len(data) % 16)]
 
 # Produce an authenticated encryption using a cipher context
 # Update the cipher context
 ENCRYPT(cc, authtext, plaintext):
   cipher_key = cc[0:32]
   iv = cc[32:40]
-  mac_key = ChaCha20(cipher_key, iv)[0:32]
-  cc_new = ChaCha20(cipher_key, iv)[32:72]
-  keystream = ChaCha20(cipher_key, iv)[72:72+len(plaintext)]
-  ciphertext = plaintext XOR keystream
-  mac = Poly1305(mac_key, authtext || ciphertext)
-  cc = cc_new
+  keystream = ChaCha20(cipher_key, iv)[0:128 + len(plaintext)]
+  ciphertext = plaintext XOR keystream[128:]
+  to_be_authenticated = PAD16(authtext) || PAD16(plaintext) || 
+                        (uint64)len(authtext) || (uint64)len(plaintext)
+  mac_key = keystream[0:32]
+  mac = Poly1305(mac_key, to_be_authenticated)
+  cc = keystream[64:104]
   return (ciphertext || mac)
 
 # Noise255
+SUITE_NAME = "Noise255" || zeros[16]
 DH_LEN = 32
 DH(privkey, pubkey):
   return curve25519(privkey, pubkey)
 
 # Noise448
+SUITE_NAME = "Noise488" || zeros[16]
 DH_LEN = 56
 DH(privkey, pubkey):
   return goldilocks448(privkey, pubkey)
@@ -31,6 +37,7 @@ DH(privkey, pubkey):
 
 == Noise255/AES128-GCM
 {{{
+SUITE_NAME = "Noise255/AES128-GCM" || zeros[5]
 CIPHER_STATE_LEN = 24
 MAC_LEN = 16
 
