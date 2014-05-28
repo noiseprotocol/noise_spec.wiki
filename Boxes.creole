@@ -44,7 +44,7 @@ EXPAND(cv):
   output_len = 2 * CC_LEN
   for count = 0...ceil(output_len / H_LEN)
     output = output || H(cv)
-  return output[0:CC_LEN], output[CC_LEN : 2*CC_LEN]  
+  return output[0 : CC_LEN], output[CC_LEN : 2*CC_LEN]  
 }}}
 
 == Box Format
