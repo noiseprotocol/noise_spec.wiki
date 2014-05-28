@@ -21,18 +21,21 @@ ENCRYPT(cc, authtext, plaintext):
 == Key Derivation
 
 {{{
-CV_LEN = 32
+CV_LEN = 64
 HASH = SHA2-512
 HASH_LEN = 64
+HASH_BLOCK_LEN = 128
+
+PAD(dh):
+  return dh || zeros[HASH_BLOCK_LEN - DH_LEN]
 
 # Derives a cipher context and chaining variable from an input cv and dh secret
 # Returns a cipher context of length CC_LEN, and a chaining variable of length CV_LEN
 KDF(kdf_num, cv, dh):
   output_len = CV_LEN + CC_LEN
   for count = 0...ceil(output_len/HASH_LEN)
-    output = output || HASH(SUITE_NAME || (byte)kdf_num || (byte)count || cv || dh)
-  return output[0 : CV_LEN],
-         output[CV_LEN : CV_LEN + CC_LEN]
+    output = output || HASH(PAD(DH) || SUITE_NAME || (byte)kdf_num || (byte)count || cv)
+  return output[0 : CV_LEN], output[CV_LEN : CV_LEN + CC_LEN]
 
 # Used for Pipes only
 # Derives two cipher contexts from an input chaining var
@@ -40,7 +43,7 @@ KDF(kdf_num, cv, dh):
 EXPAND(cv):
   output_len = 2 * CC_LEN
   for count = 0...ceil(output_len/HASH_LEN)
-    output = output || HASH(SUITE_NAME || (byte)6 || (byte)count || cv)
+    output = output || HASH(cv)
   return output[0:CC_LEN], output[CC_LEN : 2*CC_LEN]  
 }}}
 
