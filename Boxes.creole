@@ -20,7 +20,7 @@ ENCRYPT(cc, authtext, plaintext):
 }}}
 
 == Key Derivation
-All Noise ciphersuites use the following SHA2-512 based key derivation function:
+All Noise ciphersuites use the following SHA2-512 based key derivation functions:
 {{{
 CV_LEN = 64
 H = SHA2-512
