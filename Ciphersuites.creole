@@ -42,7 +42,7 @@ Ciphersuites are also defined for using the 255-bit and 488-bit curves with AES1
 SUITE_NAME = "Noise255/AES128-GCM" || zeros[5]
 SUITE_NAME = "Noise488/AES128-GCM" || zeros[5]
 
-CS_LEN = 28
+CC_LEN = 28
 MAC_LEN = 16
 
 # Produce an authenticated encryption using a cipher state
@@ -56,7 +56,7 @@ ENCRYPT(cc, authtext, plaintext):
 SUITE_NAME = "Noise255/AES128-GCM" || zeros[5]
 SUITE_NAME = "Noise488/AES128-GCM" || zeros[5]
 
-CIPHER_STATE_LEN = 44
+CC_LEN = 44
 MAC_LEN = 16
 
 # Produce an authenticated encryption using a cipher state
