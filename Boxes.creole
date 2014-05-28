@@ -27,7 +27,7 @@ H_LEN = 64
 H_BLOCK_LEN = 128
 
 PAD(dh):
-  return dh || zeros[HASH_BLOCK_LEN - DH_LEN]
+  return dh || zeros[H_BLOCK_LEN - DH_LEN]
 
 # Derives a cipher context and chaining variable from an input cv and dh secret
 # Returns a cipher context of length CC_LEN, and a chaining variable of length CV_LEN
