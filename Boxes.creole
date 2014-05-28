@@ -1,5 +1,5 @@
 == Ciphersuites
-Noise assumes the following ciphersuites.  For some ciphersuites, see [[here|Ciphersuites]].
+Noise assumes the following variables and functions are defined by a "ciphersuite".  For some ciphersuites, see [[here|Ciphersuites]].
 
 {{{
 SUITE_NAME = "????????" # 8-character string uniquely naming the ciphersuite
