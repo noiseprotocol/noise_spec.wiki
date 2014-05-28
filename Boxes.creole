@@ -30,8 +30,8 @@ H_BLOCK_LEN = 128
 PAD(dh):
   return dh || zeros[H_BLOCK_LEN - (DH_LEN % H_BLOCK_LEN)]
 
-# Take a kdf number (to unique-ify the KDF), a chaining variable, and DH data:
-# Returns a cipher context of length and a chaining variable
+# Take a kdf number (to unique-ify the KDF), a chaining variable, and DH data.
+# Returns a cipher context and a chaining variable.
 KDF(kdf_num, cv, dh):
   output_len = CV_LEN + CC_NONZERO_LEN
   for count = 0...ceil(output_len / H_LEN)
