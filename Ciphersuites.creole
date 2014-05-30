@@ -30,7 +30,7 @@ DH(privkey, pubkey):
   return curve25519(privkey, pubkey)
 
 # Noise448
-SUITE_NAME = "Noise488" || zeros[16]
+SUITE_NAME = "Noise448" || zeros[16]
 DH_LEN = 56
 DH(privkey, pubkey):
   return goldilocks448(privkey, pubkey)
