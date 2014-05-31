@@ -15,6 +15,7 @@ Noise offers a simple and efficient cryptographic core which can be used in diff
 * **[[Noise properties and protocol comparisons]]**
 * **[[Boxes]]**
 * **[[Pipes]]**
+* **[[Ciphersuites]]**
 
 == IPR
 The Noise specification (this wiki) is hereby placed in the public domain.
