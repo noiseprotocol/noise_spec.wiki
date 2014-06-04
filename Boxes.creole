@@ -43,10 +43,11 @@ KDF(kdf_num, dh, cv):
 # Returns two cipher contexts
 # Used for Pipes
 EXPAND(cv):
-  output_len = 2 * CC_LEN
+  output_len = 2 * CC_NONZERO_LEN
   for count = 0...ceil(output_len / H_LEN)
     output = output || H(cv)
-  return output[0 : CC_LEN], output[CC_LEN : 2*CC_LEN]  
+  return output[0 : CC_NONZERO_LEN] || zeros[CC_LEN - CC_NONZERO_LEN],
+         output[CC_NONZERO_LEN : 2*CC_NONZERO_LEN] || zeros[CC_LEN - CC_NONZERO_LEN]
 }}}
 
 == Box Format
