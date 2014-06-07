@@ -34,10 +34,10 @@ PAD(dh):
 # Returns a cipher context and a chaining variable.
 KDF(kdf_num, dh, cv):
   output_len = CV_LEN + CC_NONZERO_LEN
-  digest = zeros[H_LEN]
+  t = zeros[H_LEN]
   for count = 0...ceil(output_len / H_LEN)
-    digest = H(PAD(DH) || SUITE_NAME || (byte)kdf_num || (byte)count || digest[0:16] || cv)
-    output = output || digest
+    t = H(PAD(DH) || SUITE_NAME || (byte)kdf_num || (byte)count || t[0:16] || cv)
+    output = output || t
   return output[0 : CV_LEN], 
          output[CV_LEN : CV_LEN + CC_NONZERO_LEN] || zeros[CC_LEN - CC_NONZERO_LEN]
 
@@ -46,10 +46,10 @@ KDF(kdf_num, dh, cv):
 # Used for Pipes
 EXPAND(cv):
   output_len = 2 * CC_NONZERO_LEN
-  digest = zeros[H_LEN]
+  t = zeros[H_LEN]
   for count = 0...ceil(output_len / H_LEN)
-    digest = H(PAD(cv) || SUITE_NAME || (byte)0xFF || (byte)count) || digest)
-    output = output || hash
+    t = H(PAD(cv) || SUITE_NAME || (byte)0xFF || (byte)count) || t)
+    output = output || t
   return output[0 : CC_NONZERO_LEN] || zeros[CC_LEN - CC_NONZERO_LEN],
          output[CC_NONZERO_LEN : 2*CC_NONZERO_LEN] || zeros[CC_LEN - CC_NONZERO_LEN]
 }}}
