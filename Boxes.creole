@@ -22,10 +22,11 @@ ENCRYPT(cc, authtext, plaintext):
 == Key Derivation
 All Noise ciphersuites use the following SHA2-512 based key derivation functions:
 {{{
-CV_LEN = 48    # <= H_LEN
+CV_LEN = 48            # <= H_LEN
 H = SHA2-512
-H_LEN = 64
-H_IN_BLOCK_LEN = 128
+H_LEN = 64             # output length of hash
+H_IN_BLOCK_LEN = 128   # input block length of hash
+OFB_LEN = 32           # feedback length
 
 PAD(dh):
   return dh || zeros[H_IN_BLOCK_LEN - (DH_LEN % H_IN_BLOCK_LEN)]
@@ -36,7 +37,7 @@ KDF(kdf_num, dh, cv):
   output_len = H_LEN + CC_NONZERO_LEN
   t = zeros[H_LEN]
   for count = 0...(ceil(output_len / H_LEN) - 1)
-    t = H(PAD(DH) || SUITE_NAME || (byte)kdf_num || (byte)count || t[0:32] || cv)
+    t = H(PAD(DH) || SUITE_NAME || (byte)kdf_num || (byte)count || t[0:OFB_LEN] || cv)
     output = output || t
   return output[0 : CV_LEN], 
          output[H_LEN : H_LEN + CC_NONZERO_LEN] || zeros[CC_LEN - CC_NONZERO_LEN]
