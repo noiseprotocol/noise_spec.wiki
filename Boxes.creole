@@ -36,8 +36,8 @@ PAD(dh):
 KDF(kdf_num, dh, cv):
   output_len = H_LEN + CC_NONZERO_LEN
   t = zeros[H_LEN]
-  for count = 0...(ceil(output_len / H_LEN) - 1)
-    t = H(PAD(DH) || SUITE_NAME || (byte)kdf_num || (byte)count || t[0:OFB_LEN] || cv)
+  for c = 0...(ceil(output_len / H_LEN) - 1)
+    t = H(PAD(DH) || SUITE_NAME || (byte)kdf_num || (byte)c || t[0:OFB_LEN] || cv)
     output = output || t
   return output[0 : CV_LEN], 
          output[H_LEN : H_LEN + CC_NONZERO_LEN] || zeros[CC_LEN - CC_NONZERO_LEN]
@@ -48,8 +48,8 @@ KDF(kdf_num, dh, cv):
 EXPAND(cv):
   output_len = 2 * CC_NONZERO_LEN
   t = zeros[H_LEN]
-  for count = 0...(ceil(output_len / H_LEN) - 1)
-    t = H(PAD(cv) || SUITE_NAME || (byte)0xFF || (byte)count) || t)
+  for c = 0...(ceil(output_len / H_LEN) - 1)
+    t = H(PAD(cv) || SUITE_NAME || (byte)0xFF || (byte)c || t)
     output = output || t
   return output[0 : CC_NONZERO_LEN] || zeros[CC_LEN - CC_NONZERO_LEN],
          output[CC_NONZERO_LEN : 2*CC_NONZERO_LEN] || zeros[CC_LEN - CC_NONZERO_LEN]
