@@ -31,7 +31,7 @@ PAD(dh):
   return dh || zeros[H_IN_BLOCK_LEN - (DH_LEN % H_IN_BLOCK_LEN)]
 
 # Take a kdf number (to unique-ify the KDF), DH data, and a chaining variable.
-# Returns a cipher context and a chaining variable.
+# Returns a chaining variable and cipher context.
 KDF(kdf_num, dh, cv):
   output_len = CV_LEN + CC_NONZERO_LEN
   t = zeros[H_LEN]
