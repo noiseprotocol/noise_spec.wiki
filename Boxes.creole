@@ -22,7 +22,7 @@ ENCRYPT(cc, authtext, plaintext):
 == Key Derivation
 All Noise ciphersuites use the following SHA2-512 based key derivation functions:
 {{{
-CV_LEN = 64
+CV_LEN = 48    # <= H_LEN
 H = SHA2-512
 H_LEN = 64
 H_IN_BLOCK_LEN = 128
@@ -33,13 +33,13 @@ PAD(dh):
 # Take a kdf number (to unique-ify the KDF), DH data, and a chaining variable.
 # Returns a chaining variable and cipher context.
 KDF(kdf_num, dh, cv):
-  output_len = CV_LEN + CC_NONZERO_LEN
+  output_len = H_LEN + CC_NONZERO_LEN
   t = zeros[H_LEN]
-  for count = 0...ceil(output_len / H_LEN)
-    t = H(PAD(DH) || SUITE_NAME || (byte)kdf_num || (byte)count || t[0:16] || cv)
+  for count = 0...(ceil(output_len / H_LEN) - 1)
+    t = H(PAD(DH) || SUITE_NAME || (byte)kdf_num || (byte)count || t[0:32] || cv)
     output = output || t
   return output[0 : CV_LEN], 
-         output[CV_LEN : CV_LEN + CC_NONZERO_LEN] || zeros[CC_LEN - CC_NONZERO_LEN]
+         output[H_LEN : H_LEN + CC_NONZERO_LEN] || zeros[CC_LEN - CC_NONZERO_LEN]
 
 # Takes a chaining variable
 # Returns two cipher contexts
@@ -47,7 +47,7 @@ KDF(kdf_num, dh, cv):
 EXPAND(cv):
   output_len = 2 * CC_NONZERO_LEN
   t = zeros[H_LEN]
-  for count = 0...ceil(output_len / H_LEN)
+  for count = 0...(ceil(output_len / H_LEN) - 1)
     t = H(PAD(cv) || SUITE_NAME || (byte)0xFF || (byte)count) || t)
     output = output || t
   return output[0 : CC_NONZERO_LEN] || zeros[CC_LEN - CC_NONZERO_LEN],
