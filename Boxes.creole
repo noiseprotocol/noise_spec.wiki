@@ -25,17 +25,19 @@ All Noise ciphersuites use the following SHA2-512 based key derivation functions
 CV_LEN = 64
 H = SHA2-512
 H_LEN = 64
-H_BLOCK_LEN = 128
+H_IN_BLOCK_LEN = 128
 
 PAD(dh):
-  return dh || zeros[H_BLOCK_LEN - (DH_LEN % H_BLOCK_LEN)]
+  return dh || zeros[H_IN_BLOCK_LEN - (DH_LEN % H_IN_BLOCK_LEN)]
 
 # Take a kdf number (to unique-ify the KDF), DH data, and a chaining variable.
 # Returns a cipher context and a chaining variable.
 KDF(kdf_num, dh, cv):
   output_len = CV_LEN + CC_NONZERO_LEN
+  digest = zeros[H_LEN]
   for count = 0...ceil(output_len / H_LEN)
-    output = output || H(PAD(DH) || SUITE_NAME || (byte)kdf_num || (byte)count || cv)
+    digest = H(PAD(DH) || SUITE_NAME || (byte)kdf_num || (byte)count || digest[0:16] || cv)
+    output = output || digest
   return output[0 : CV_LEN], 
          output[CV_LEN : CV_LEN + CC_NONZERO_LEN] || zeros[CC_LEN - CC_NONZERO_LEN]
 
@@ -44,8 +46,10 @@ KDF(kdf_num, dh, cv):
 # Used for Pipes
 EXPAND(cv):
   output_len = 2 * CC_NONZERO_LEN
+  digest = zeros[H_LEN]
   for count = 0...ceil(output_len / H_LEN)
-    output = output || H(cv)
+    digest = H(PAD(cv) || SUITE_NAME || (byte)0xFF || (byte)count) || digest)
+    output = output || hash
   return output[0 : CC_NONZERO_LEN] || zeros[CC_LEN - CC_NONZERO_LEN],
          output[CC_NONZERO_LEN : 2*CC_NONZERO_LEN] || zeros[CC_LEN - CC_NONZERO_LEN]
 }}}
