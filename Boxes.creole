@@ -80,8 +80,8 @@ noise_box(eph_key, sender_key, recvr_pubkey, pad_len, app_data,
           kdf_num=0x00, cv=zeros[CV_LEN]):
   dh1 = DH(eph_privkey, recvr_pubkey)
   dh2 = DH(sender_privkey, recvr_pubkey)
-  cc1, cv1 = KDF(kdf_num+0, dh1, cv)
-  cc2, cv2 = KDF(kdf_num+1, dh2, cv1)
+  cv1, cc1 = KDF(kdf_num+0, dh1, cv)
+  cv2, cc2 = KDF(kdf_num+1, dh2, cv1)
   header = eph_pubkey || ENCRYPT(cc1, eph_pubkey, sender_pubkey)
   body = noise_body(cc2, pad_len, app_data, header)
   return (header || body), cv2
