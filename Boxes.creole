@@ -28,7 +28,7 @@ KDF(secret, extra_data, info, output_len):
   output = []
   t = zeros[H_LEN]
   for c = 0...(ceil(output_len / H_LEN) - 1)
-    t = HMAC-SHA2-512(secret, t[0:32] || info || (byte)c || extra_data)
+    t = HMAC-SHA2-512(secret, info || (byte)c || t[0:32] || extra_data)
     output = output || t
   return output
 }}}
