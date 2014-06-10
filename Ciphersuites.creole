@@ -3,7 +3,6 @@ These are the default ciphersuites.  They use ChaCha20/Poly1305 for encryption. 
 
 {{{
 CC_LEN = 40
-CC_NONZERO_LEN = 40
 MAC_LEN = 16
 
 PAD16(data):
@@ -44,7 +43,6 @@ SUITE_NAME = "Noise255/AES128-GCM" || zeros[5]
 SUITE_NAME = "Noise488/AES128-GCM" || zeros[5]
 
 CC_LEN = 28
-CC_NONZERO_LEN = 20
 MAC_LEN = 16
 
 # Produce an authenticated encryption using a cipher state
@@ -52,14 +50,13 @@ MAC_LEN = 16
 ENCRYPT(cc, authtext, plaintext):
   cipher_key = cc[0:16]
   iv = cc[16:28]
-  cc[16:28] = iv + 1
+  cc[20:28] = (uint64)cc[20:28]+1
   return AES128-GCM(iv, authtext, plaintext)
 
 SUITE_NAME = "Noise255/AES256-GCM" || zeros[5]
 SUITE_NAME = "Noise488/AES256-GCM" || zeros[5]
 
 CC_LEN = 44
-CC_NONZERO_LEN = 36
 MAC_LEN = 16
 
 # Produce an authenticated encryption using a cipher state
@@ -67,7 +64,7 @@ MAC_LEN = 16
 ENCRYPT(cc, authtext, plaintext):
   cipher_key = cc[0:32]
   iv = cc[32:44]
-  cc[32:44] = iv + 1
+  cc[36:44] = (uint64)cc[36:44]+1
   return AES256-GCM(iv, authtext, plaintext)
 }}}
 
