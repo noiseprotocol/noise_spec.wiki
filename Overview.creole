@@ -73,7 +73,7 @@ Noise boxes are a "hybrid" or "KEM/DEM" encryption of a plaintext, where the "KE
 Noise pipes begin with a [[Triple Diffie-Hellman|https://whispersystems.org/blog/simplifying-otr-deniability/]] key agreement, as sketched above.  This key agreement is similar to the variant of "Protocol 1" from [[Kudla and Paterson, section 5.1|http://www.isg.rhul.ac.uk/~kp/ModularProofs.pdf]] where forward-secrecy is added via a DH between the two ephemeral keys.  However, the parties' identities are encrypted, accomplishing "identity-hiding" in the style of [[SIGMA-I|http://www.iacr.org/cryptodb/archive/2003/CRYPTO/1495/1495.pdf]].  Since signatures are not used, Noise offers smaller messages, simpler cryptography, and stronger deniability than SIGMA-I.
 
 === KDF
-Key derivation from ECDH results is done using SHA2-512.
+Key derivation from ECDH results is done using HMAC-SHA2-512 in a manner inspired by [[HKDF-Expand|https://eprint.iacr.org/2010/264].
 
 === Cipher and MAC
 Noise ciphersuites can be defined to use any authentication encryption algorithm.  Currently ciphersuites are defined for ChaCha20/Poly1305 and AES-GCM.
