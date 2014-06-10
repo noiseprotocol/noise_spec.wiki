@@ -20,17 +20,16 @@ ENCRYPT(cc, authtext, plaintext):
 }}}
 
 == Key Derivation
-All Noise ciphersuites use the following SHA2-512 based key derivation functions:
+All Noise ciphersuites use the following HMAC-SHA2-512 based key derivation functions:
 {{{
 CV_LEN = 48
-H = SHA2-512
 H_LEN = 64  # output length of hash, >= 32
 
 KDF(secret, extra_data, info, output_len):
   output = []
   t = zeros[H_LEN]
   for c = 0...(ceil(output_len / H_LEN) - 1)
-    t = HMAC(secret, info || (byte)c || t[0:32] || extra_data)
+    t = HMAC-SHA2-512(secret, info || (byte)c || t[0:32] || extra_data)
     output = output || t
   return output
 }}}
