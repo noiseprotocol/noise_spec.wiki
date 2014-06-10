@@ -22,37 +22,17 @@ ENCRYPT(cc, authtext, plaintext):
 == Key Derivation
 All Noise ciphersuites use the following SHA2-512 based key derivation functions:
 {{{
-CV_LEN = 48            # <= H_LEN
+CV_LEN = 48
 H = SHA2-512
-H_LEN = 64             # output length of hash
-H_IN_BLOCK_LEN = 128   # input block length of hash
-OFB_LEN = 32           # feedback length
+H_LEN = 64  # output length of hash, >= 32
 
-PAD(dh):
-  return dh || zeros[H_IN_BLOCK_LEN - (DH_LEN % H_IN_BLOCK_LEN)]
-
-# Take a kdf number (to unique-ify the KDF), DH data, and a chaining variable.
-# Returns a chaining variable and cipher context.
-KDF(kdf_num, dh, cv):
-  output_len = H_LEN + CC_NONZERO_LEN
+KDF(secret, extra_data, info, output_len):
+  output = []
   t = zeros[H_LEN]
   for c = 0...(ceil(output_len / H_LEN) - 1)
-    t = H(PAD(DH) || SUITE_NAME || (byte)kdf_num || (byte)c || t[0:OFB_LEN] || cv)
+    t = HMAC(secret, info || (byte)c || t[0:32] || extra_data)
     output = output || t
-  return output[0 : CV_LEN], 
-         output[H_LEN : H_LEN + CC_NONZERO_LEN] || zeros[CC_LEN - CC_NONZERO_LEN]
-
-# Takes a chaining variable
-# Returns two cipher contexts
-# Used for Pipes
-EXPAND(cv):
-  output_len = 2 * CC_NONZERO_LEN
-  t = zeros[H_LEN]
-  for c = 0...(ceil(output_len / H_LEN) - 1)
-    t = H(PAD(cv) || SUITE_NAME || (byte)0xFF || (byte)c || t)
-    output = output || t
-  return output[0 : CC_NONZERO_LEN] || zeros[CC_LEN - CC_NONZERO_LEN],
-         output[CC_NONZERO_LEN : 2*CC_NONZERO_LEN] || zeros[CC_LEN - CC_NONZERO_LEN]
+  return output
 }}}
 
 == Box Format
@@ -85,8 +65,8 @@ noise_box(eph_key, sender_key, recvr_pubkey, pad_len, app_data,
           kdf_num=0x00, cv=zeros[CV_LEN]):
   dh1 = DH(eph_privkey, recvr_pubkey)
   dh2 = DH(sender_privkey, recvr_pubkey)
-  cv1, cc1 = KDF(kdf_num+0, dh1, cv)
-  cv2, cc2 = KDF(kdf_num+1, dh2, cv1)
+  cv1, cc1 = KDF(dh1, cv, SUITE_NAME || kdf_num, CV_LEN + CC_LEN)
+  cv2, cc2 = KDF(dh2, cv1, SUITE_NAME || kdf_num + 1, CV_LEN + CC_LEN)
   header = eph_pubkey || ENCRYPT(cc1, eph_pubkey, sender_pubkey)
   body = noise_body(cc2, pad_len, app_data, header)
   return (header || body), cv2
