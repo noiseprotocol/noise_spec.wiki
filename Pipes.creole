@@ -46,7 +46,7 @@ If the underlying connection is closed (e.g. TCP connection close), a Noise part
 === Performance
 For a mutually-authenticated pipe, each party performs 3 variable-base ECDH operations.  If either side is "anonymous", then this count is reduced to 2 or even 1.  (Generating the ephemeral key requires an additional fixed-base operation, which can be optimized to a fraction of the speed of a variable-base operation).
 
-This is the same number of public-key operations performed by CurveCP or SIGMA.  Simpler protocols (such as MTI/AO) require 2 DH ops, but lack some of the properties of Noise.  MQV is particularly efficient at 1.5 DH ops, but lacks identity-hiding and is patented.
+This is the same number of public-key operations performed by CurveCP or SIGMA.  Simpler protocols (such as MTI/AO) require 2 DH ops, but lack some of the properties of Noise.  MQV/HMQV is particularly efficient at between 1 and 1.5 DH ops, but lacks identity-hiding and is patented.
 
 The handshake adds 1 round-trip before the client can send data.
 
