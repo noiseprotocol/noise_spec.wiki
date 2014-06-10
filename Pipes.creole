@@ -7,7 +7,7 @@ A pipe starts with a 3-step handshake:
 
 The Noise boxes can contain an initial exchange of plaintext (which could be used to send certificates, or other negotiation data).
 
-After the handshake the chain secret is expanded into two, one for each direction.  After this, either side can send Noise bodies.
+After the handshake the chain variable is expanded into two, one for each direction.  After this, either side can send Noise bodies.
 
 {{{
 (C,c)   : client's public key C and private key c
@@ -41,7 +41,7 @@ This allows Noise pipes to be "mutually-authenticated", "server-authenticated", 
 
 === Error handling
 
-If the underlying connection is closed (e.g. TCP connection close), a Noise party should delete its chain secrets.  If any error is detected, the party should delete its chain secrets and close the connection.
+If the underlying connection is closed (e.g. TCP connection close), a Noise party should erase its cipher contexts.  If any error is detected, the party should erase its cipher contexts and close the connection.
 
 === Performance
 For a mutually-authenticated pipe, each party performs 3 variable-base ECDH operations.  If either side is "anonymous", then this count is reduced to 2 or even 1.  (Generating the ephemeral key requires an additional fixed-base operation, which can be optimized to a fraction of the speed of a variable-base operation).
