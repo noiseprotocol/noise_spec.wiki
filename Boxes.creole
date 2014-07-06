@@ -24,11 +24,18 @@ All Noise ciphersuites use the following HMAC-SHA2-512 based key derivation func
 CV_LEN = 48
 H_LEN = 64  # output length of hash, >= 32
 
-KDF(secret, extra_data, info, output_len):
+KDF(secret, extra_secret, info, output_len):
+  # Outputs a byte sequence that the caller typically splits into multiple variables
+  # such as a chain variable and cipher context, or two cipher contexts.
+  #
+  # The 'extra_secret' is used to pass a chaining variable to mix into the KDF.
+  # The 'info' is used to make this KDF unique.  If the KDF is applied to the same
+  # secrets it MUST use different 'info' values (using different output_len values
+  # is not sufficient).
   output = []
   t = zeros[H_LEN]
   for c = 0...(ceil(output_len / H_LEN) - 1)
-    t = HMAC-SHA2-512(secret, info || (byte)c || t[0:32] || extra_data)
+    t = HMAC-SHA2-512(secret, info || (byte)c || t[0:32] || extra_secret)
     output = output || t
   return output
 }}}
