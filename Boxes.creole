@@ -29,9 +29,9 @@ KDF(secret, extra_secret, info, output_len):
   # such as a chain variable and cipher context, or two cipher contexts.
   #
   # The 'extra_secret' is used to pass a chaining variable to mix into the KDF.
-  # The 'info' is used to make this KDF unique.  If the KDF is applied to the same
-  # secrets it MUST use different 'info' values (using different output_len values
-  # is not sufficient).
+  # The 'info' ensures that applying the KDF to the same secret values will 
+  # produce independent output, provided 'info' is different.
+
   output = []
   t = zeros[H_LEN]
   for c = 0...(ceil(output_len / H_LEN) - 1)
