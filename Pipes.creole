@@ -23,7 +23,7 @@ Client<-Server: noise_box((S',s'), (S,s), C', pad_len, app_data, 2)
 Client->Server: noise_box((C',c'), (C,c), S', pad_len, app_data, 4, cv_h1)
 # outputs cv_h2
 
-cc_client, cc_server = KDF(cv_h2, zeros[CV_LEN], SUITE_NAME || 6, CC_LEN * 2)
+cc_client || cc_server = KDF(cv_h2, zeros[CV_LEN], SUITE_NAME || 6, CC_LEN * 2)
 
 # After this, the following messages can be sent repeatedly in any order:
 
