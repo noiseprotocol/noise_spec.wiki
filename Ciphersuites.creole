@@ -6,7 +6,8 @@ CC_LEN = 40
 MAC_LEN = 16
 
 PAD16(data):
-  return data || zeros[16 - (len(data) % 16)]
+  # Add zero bytes to pad to a multiple of 16, if it's not already.
+  return data || zeros[(16 - (len(data) % 16)) % 16]
 
 # Produce an authenticated encryption using a cipher context
 # Update the cipher context
