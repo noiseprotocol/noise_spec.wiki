@@ -22,7 +22,7 @@ ENCRYPT(cc, authtext, plaintext):
                         (uint64_little_endian)len(plaintext)
   mac_key = keystream[0:32]
   mac = Poly1305(mac_key, to_be_authenticated)
-  cc = ChaCha20(cipher_key, iv)[64:64 + CC_LEN]
+  cc = ChaCha20(cipher_key, iv XOR 0xFF[8])[64:64 + CC_LEN]
   return (ciphertext || mac)
 
 # Noise255
