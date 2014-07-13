@@ -65,7 +65,7 @@ MAC_LEN = 16
 ENCRYPT(cc, authtext, plaintext):
   cipher_key = cc[0:32]
   iv = cc[32:44]
-  cc[36:44] = (uint64)cc[36:44]+1
+  cc[36:44] = (uint64_big_endian)cc[36:44]+1
   return AES256-GCM(iv, authtext, plaintext)
 }}}
 
