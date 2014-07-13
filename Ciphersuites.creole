@@ -53,7 +53,7 @@ MAC_LEN = 16
 ENCRYPT(cc, authtext, plaintext):
   cipher_key = cc[0:16]
   iv = cc[16:28]
-  cc[20:28] = (uint64)cc[20:28]+1
+  cc[20:28] = (uint64_bigendian)cc[20:28]+1
   return AES128-GCM(iv, authtext, plaintext)
 
 SUITE_NAME = "Noise255/AES256-GCM" || zeros[5]
