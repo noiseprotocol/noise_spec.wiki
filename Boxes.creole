@@ -62,7 +62,7 @@ struct {
 
 {{{
 noise_body(cc, pad_len, app_data, header=""):
-  plaintext = app_data || random(pad_len) || (uint32_bigend)pad_len
+  plaintext = app_data || random(pad_len) || (uint32_little_endian)pad_len
   body = ENCRYPT(cc, header, plaintext)
   return body
 
