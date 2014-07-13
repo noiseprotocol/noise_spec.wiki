@@ -15,14 +15,14 @@ PAD16(data):
 ENCRYPT(cc, authtext, plaintext):
   cipher_key = cc[0:32]
   iv = cc[32:40]
-  keystream = ChaCha20(cipher_key, iv)[0:64 + CC_LEN + len(plaintext)]
+  keystream = ChaCha20(cipher_key, iv)[0:64 + len(plaintext)]
   ciphertext = plaintext XOR keystream[64:]
   to_be_authenticated = PAD16(authtext) || PAD16(ciphertext) || 
                         (uint64_little_endian)len(authtext) || 
                         (uint64_little_endian)len(plaintext)
   mac_key = keystream[0:32]
   mac = Poly1305(mac_key, to_be_authenticated)
-  cc = keystream[-CC_LEN:]
+  cc = ChaCha20(cipher_key, iv)[64:64 + CC_LEN]
   return (ciphertext || mac)
 
 # Noise255
