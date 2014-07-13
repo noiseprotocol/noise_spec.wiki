@@ -1,6 +1,7 @@
 == Noise255 and Noise448
-These are the default ciphersuites.  They use ChaCha20/Poly1305 for encryption.  For an elliptic curve, they use either Curve25519 (Noise255) or Goldilocks448 (Noise448).
+These are the default ciphersuites.  They use ChaCha20/Poly1305 for authenticated encryption.  For an elliptic curve, they use either Curve25519 (Noise255) or Goldilocks448 (Noise448).
 
+Every encryption operation replaces the key stored in the cipher context, for forward secrecy.
 {{{
 CC_LEN = 40
 MAC_LEN = 16
