@@ -12,7 +12,7 @@ PAD16(data):
 
 # Produce an authenticated encryption using a cipher context
 # Update the cipher context
-ENCRYPT(cc, authtext, plaintext):
+ENCRYPT(cc, plaintext, authtext):
   cipher_key = cc[0:32]
   iv = cc[32:40]
   keystream = ChaCha20(cipher_key, iv)[0:64 + len(plaintext)]
@@ -50,7 +50,7 @@ MAC_LEN = 16
 
 # Produce an authenticated encryption using a cipher state
 # Update the cipher state
-ENCRYPT(cc, authtext, plaintext):
+ENCRYPT(cc, plaintext, authtext):
   cipher_key = cc[0:16]
   iv = cc[16:28]
   cc[20:28] = (uint64_bigendian)cc[20:28]+1
@@ -64,7 +64,7 @@ MAC_LEN = 16
 
 # Produce an authenticated encryption using a cipher state
 # Update the cipher state
-ENCRYPT(cc, authtext, plaintext):
+ENCRYPT(cc, plaintext, authtext):
   cipher_key = cc[0:32]
   iv = cc[32:44]
   cc[36:44] = (uint64_big_endian)cc[36:44]+1
