@@ -66,14 +66,14 @@ noise_body(cc, pad_len, app_data, authtext=""):
   body = ENCRYPT(cc, plaintext, authtext)
   return body
 
-noise_box(eph_key, sender_key, recvr_pubkey, pad_len, app_data, 
+noise_box(eph_key, sender_key, target_pubkey, pad_len, app_data, 
           kdf_num=0x00, cv=zeros[CV_LEN]):
-  dh1 = DH(eph_key.priv, recvr_pubkey)
-  dh2 = DH(sender_key.priv, recvr_pubkey)
+  dh1 = DH(eph_key.priv, target_pubkey)
+  dh2 = DH(sender_key.priv, target_pubkey)
   cv1 || cc1 = KDF(dh1, cv, SUITE_NAME || (byte)kdf_num, CV_LEN + CC_LEN)
   cv2 || cc2 = KDF(dh2, cv1, SUITE_NAME || (byte)(kdf_num + 1), CV_LEN + CC_LEN)
-  header = eph_key.pub || ENCRYPT(cc1, sender_key.pub, recvr_pubkey || eph_key.pub)
-  body = noise_body(cc2, pad_len, app_data, recvr_pubkey || header)
+  header = eph_key.pub || ENCRYPT(cc1, sender_key.pub, target_pubkey || eph_key.pub)
+  body = noise_body(cc2, pad_len, app_data, target_pubkey || header)
   return (header || body), cv2
 }}}
 
