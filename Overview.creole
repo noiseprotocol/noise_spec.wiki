@@ -48,8 +48,6 @@ Client -> Server : C' || Encrypt(key2, C) || Encrypt(key3, optional_plaintext)
 
 The pipe handshake can be implemented as an exchange of Noise boxes.  The boxes are extended to support a "chaining variable" (CV) input which is used in deriving secret keys, and a CV output which is based on the box's secret keys.  CVs are used to connect the boxes into a pipe handshake.  The output from the first box is the input to the second box:
 {{{
-chain_iv : a constant initial value
-
 Client -> Server : C'
 Client <- Server : noise_box((S',s'), (S,s), C', optional_plaintext)    
 # outputs chain_h1 
